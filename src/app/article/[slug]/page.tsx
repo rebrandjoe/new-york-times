@@ -9,6 +9,8 @@ import { hasActivePremiumAccess } from "@/lib/premium/access";
 import { SUPABASE_LOGO_URL } from "@/components/Wordmark";
 
 const SITE_URL = "https://josephmmwa.com";
+const SUPABASE_STORAGE_ORIGIN = "https://uhkmgirkogzmnkkidcgm.supabase.co";
+const PUBLIC_STORAGE_PATH = "/storage/v1/object/public/";
 /** Fallback share image when an article has no featured image. */
 const DEFAULT_SHARE_IMAGE = `${SITE_URL}/images/joseph-mmwa.jpg`;
 /** Brand mark for publisher logo in schema (prefer square JM logo). */
@@ -20,14 +22,22 @@ export const revalidate = 21600;
 /**
  * Social crawlers often refuse Supabase Storage URLs because responses include
  * `x-robots-tag: none`. Proxy via our domain for Open Graph / Twitter cards only.
- * On-page article images still load directly from Supabase.
+ * On-page article images use the same-domain storage rewrite.
  */
 function toShareImageUrl(sourceUrl: string | undefined | null): string {
   if (!sourceUrl) return DEFAULT_SHARE_IMAGE;
   try {
     const u = new URL(sourceUrl);
-    if (u.hostname.endsWith(".supabase.co") && u.pathname.includes("/storage/v1/object/public/")) {
-      return `${SITE_URL}/share-image?u=${encodeURIComponent(sourceUrl)}`;
+    const isSupabaseStorageUrl =
+      u.origin === SUPABASE_STORAGE_ORIGIN && u.pathname.startsWith(PUBLIC_STORAGE_PATH);
+    const isProxiedStorageUrl =
+      u.origin === SITE_URL && u.pathname.startsWith(PUBLIC_STORAGE_PATH);
+
+    if (isSupabaseStorageUrl || isProxiedStorageUrl) {
+      const storageUrl = isSupabaseStorageUrl
+        ? u
+        : new URL(`${u.pathname}${u.search}`, SUPABASE_STORAGE_ORIGIN);
+      return `${SITE_URL}/share-image?u=${encodeURIComponent(storageUrl.toString())}`;
     }
   } catch {
     // fall through

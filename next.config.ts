@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
       { source: "/rss.xml", destination: "/rss" },
       { source: "/feed.xml", destination: "/rss" },
       { source: "/feed", destination: "/rss" },
+      {
+        source: "/storage/v1/object/public/:path*",
+        destination:
+          "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/:path*",
+      },
     ];
   },
   async headers() {

@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { normalizeMediaUrl } from "@/lib/media-url";
 
-export const SUPABASE_LOGO_URL =
-  "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/WhatsApp%20Image%202026-09-13%20at%2014.28.22%20(1).jpeg";
+export const SUPABASE_LOGO_URL = normalizeMediaUrl(
+  "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/WhatsApp%20Image%202026-09-13%20at%2014.28.22%20(1).jpeg"
+);
 
 /** Circular logo mark only — used in header on /about and beside the About hero name. */
 export function LogoMark({

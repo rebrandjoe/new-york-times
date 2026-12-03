@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ADMIN_EMAIL } from "@/lib/constants";
+import { normalizeMediaUrl } from "@/lib/media-url";
 
 export const runtime = "nodejs";
 
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
       .from("media")
       .insert({
         type,
-        url: publicUrl,
+        url: normalizeMediaUrl(publicUrl),
         alt_text: resolvedAlt,
         caption: caption || null,
         credit: credit || null,
