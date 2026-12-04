@@ -122,6 +122,7 @@ export function LeadNews({ articles }: { articles: Article[] }) {
           <Link
             key={article.id}
             href={`/article/${article.slug}`}
+            prefetch
             className="focus-ring group w-[min(88vw,520px)] shrink-0 touch-manipulation sm:w-[min(70vw,480px)] lg:w-[560px]"
             style={{ scrollSnapAlign: "start" }}
             aria-current={i === index ? "true" : undefined}
