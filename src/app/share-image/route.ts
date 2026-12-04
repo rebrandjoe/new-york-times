@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-/** Allowed origins for share-image proxy — prevents open-proxy abuse. */
-const ALLOWED_HOSTS = new Set([
-  "uhkmgirkogzmnkkidcgm.supabase.co",
-]);
+const SUPABASE_STORAGE_ORIGIN = "https://uhkmgirkogzmnkkidcgm.supabase.co";
+const PUBLIC_STORAGE_PATH = "/storage/v1/object/public/";
 
 /**
  * Proxies public article media for social previews.
@@ -27,12 +25,12 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Invalid URL", { status: 400 });
   }
 
-  if (target.protocol !== "https:" || !ALLOWED_HOSTS.has(target.hostname)) {
+  if (target.origin !== SUPABASE_STORAGE_ORIGIN) {
     return new NextResponse("Host not allowed", { status: 403 });
   }
 
   // Only public storage objects
-  if (!target.pathname.includes("/storage/v1/object/public/")) {
+  if (!target.pathname.startsWith(PUBLIC_STORAGE_PATH)) {
     return new NextResponse("Path not allowed", { status: 403 });
   }
 

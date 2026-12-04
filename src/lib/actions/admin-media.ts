@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/cms/admin-guard";
 import type { CmsMedia } from "@/lib/cms/types";
+import { normalizeMediaUrl } from "@/lib/media-url";
 import type { MediaFormState } from "./form-state";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -60,7 +61,7 @@ export async function uploadMedia(
       .from("media")
       .insert({
         type,
-        url: publicUrl,
+        url: normalizeMediaUrl(publicUrl),
         alt_text: altText,
         caption: caption || null,
         credit: credit || null,
@@ -118,7 +119,7 @@ export async function listMedia(): Promise<CmsMedia[]> {
   return (data ?? []).map((row) => ({
     id: row.id,
     type: row.type === "video" ? "video" : "image",
-    url: row.url,
+    url: normalizeMediaUrl(row.url),
     altText: row.alt_text,
     caption: row.caption,
     credit: row.credit,

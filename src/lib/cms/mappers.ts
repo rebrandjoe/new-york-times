@@ -1,6 +1,7 @@
 import type { Article as HomepageArticle } from "@/lib/types";
 import type { ContentBlock } from "./blocks";
 import type { ArticleSource, ArticleStatus, CmsArticle, CmsMedia, MedicalDisclaimerMode } from "./types";
+import { normalizeMediaUrl } from "@/lib/media-url";
 
 export const ARTICLE_SELECT = `
   id, slug, title, excerpt, body, region, country,
@@ -172,7 +173,7 @@ function mapMedia(row: RawMediaRow | null): CmsMedia | null {
   return {
     id: row.id,
     type: row.type === "video" ? "video" : "image",
-    url: row.url,
+    url: normalizeMediaUrl(row.url),
     altText: row.alt_text,
     caption: row.caption,
     credit: row.credit,
@@ -181,13 +182,20 @@ function mapMedia(row: RawMediaRow | null): CmsMedia | null {
   };
 }
 
+function mapContentBlock(block: ContentBlock): ContentBlock {
+  if (block.type === "image" || block.type === "video") {
+    return { ...block, url: normalizeMediaUrl(block.url) };
+  }
+  return block;
+}
+
 export function mapRowToCmsArticle(row: RawArticleRow): CmsArticle {
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     excerpt: row.excerpt,
-    body: Array.isArray(row.body) ? (row.body as ContentBlock[]) : [],
+    body: Array.isArray(row.body) ? (row.body as ContentBlock[]).map(mapContentBlock) : [],
     featuredImage: mapMedia(row.featured_image),
     category: row.category,
     topics: (row.article_topics ?? [])
