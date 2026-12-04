@@ -60,6 +60,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0A0A0A",
+  width: "device-width",
+  initialScale: 1,
 };
 
 const jsonLd = {
@@ -137,12 +139,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="min-h-full flex flex-col bg-black text-offwhite">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black"
-        >
-          Skip to main content
-        </a>
         <SerwistProvider
           swUrl="/sw.js"
           disable={process.env.NODE_ENV !== "production"}
