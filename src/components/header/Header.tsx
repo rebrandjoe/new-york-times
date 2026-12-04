@@ -95,25 +95,26 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
             </Link>
           </div>
 
-          <button
-            type="button"
-            className="focus-ring flex items-center gap-2 pt-1 text-offwhite md:hidden"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={drawerOpen}
-          >
+          <div className="flex items-center gap-2 pt-1 md:hidden">
             {!isAboutPage && (
               <Link
                 href="/search"
                 aria-label="Search"
-                className="focus-ring mr-1 text-offwhite"
-                onClick={(e) => e.stopPropagation()}
+                className="focus-ring text-offwhite touch-manipulation"
               >
                 <SearchIcon className="h-5 w-5" />
               </Link>
             )}
-            <MenuIcon className="h-6 w-6" />
-          </button>
+            <button
+              type="button"
+              className="focus-ring text-offwhite touch-manipulation"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+            >
+              <MenuIcon className="h-6 w-6" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -220,7 +221,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
                   aria-expanded={topicsExpanded}
                 >
                   TOPICS
-                  <span className="text-accent">{topicsExpanded ? "−" : "+"}</span>
+                  <span className="text-accent">{topicsExpanded ? "\u2212" : "+"}</span>
                 </button>
                 {topicsExpanded && (
                   <div className="flex flex-col gap-2 pb-3 pl-3">
