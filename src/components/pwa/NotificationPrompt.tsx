@@ -117,23 +117,18 @@ export function NotificationPrompt({
     setVisible(true);
   }, [vapidPublicKey]);
 
+  // Show only via a short timer. Do NOT listen for the first pointerdown on
+  // the document — that steals the first tap on article links (especially on
+  // mobile) and makes stories feel like they need a second click to open.
   useEffect(() => {
     if (!canOfferPush(vapidPublicKey)) return;
 
     const timer = window.setTimeout(() => {
       show();
-    }, 1000);
-
-    const onEngage = () => {
-      show();
-      window.clearTimeout(timer);
-    };
-
-    document.addEventListener("pointerdown", onEngage, { once: true, passive: true });
+    }, 3500);
 
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("pointerdown", onEngage);
     };
   }, [show, vapidPublicKey]);
 
