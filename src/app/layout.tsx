@@ -8,7 +8,6 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { getActiveTicker } from "@/lib/cms/ticker";
-import { SUPABASE_LOGO_URL } from "@/components/Wordmark";
 
 const displaySerif = Playfair_Display({
   variable: "--brand-font-serif-display",
@@ -19,19 +18,17 @@ const displaySerif = Playfair_Display({
 
 const SITE_URL = "https://josephmmwa.com";
 const SITE_NAME = "JOSEPH MMWA";
-const SITE_TAGLINE = "If it's health, it's here";
-const SITE_TITLE = `${SITE_NAME} — ${SITE_TAGLINE}`;
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
 
-/** Same JM brand mark as the header logo. */
-const BRAND_LOGO_URL = SUPABASE_LOGO_URL;
+/** Exact brand logo (Supabase public Storage). */
+const BRAND_LOGO_URL =
+  "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/logo.jpeg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: SITE_TITLE,
   title: {
-    default: SITE_TITLE,
+    default: `${SITE_NAME} — If it's health, it's here`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -39,19 +36,19 @@ export const metadata: Metadata = {
   // child page to inherit homepage URLs. Homepage sets its own in page.tsx.
   openGraph: {
     type: "website",
-    siteName: SITE_TITLE,
-    title: SITE_TITLE,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — If it's health, it's here`,
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
+    title: `${SITE_NAME} — If it's health, it's here`,
     description: SITE_DESCRIPTION,
   },
   icons: {
     icon: [
-      { url: BRAND_LOGO_URL, type: "image/jpeg" },
       { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: BRAND_LOGO_URL, type: "image/jpeg" },
       { url: "/favicon.ico", sizes: "any" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
@@ -76,36 +73,12 @@ const jsonLd = {
       url: SITE_URL,
     },
     {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: SITE_TITLE,
-      alternateName: [SITE_NAME, "Joseph Mmwa"],
-      url: SITE_URL,
-      logo: {
-        "@type": "ImageObject",
-        url: BRAND_LOGO_URL,
-      },
-      slogan: SITE_TAGLINE,
-      founder: { "@id": `${SITE_URL}/#person` },
-    },
-    {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: SITE_TITLE,
-      alternateName: SITE_NAME,
-      description: SITE_DESCRIPTION,
-      inLanguage: "en",
-      publisher: { "@id": `${SITE_URL}/#organization` },
+      name: SITE_NAME,
+      publisher: { "@id": `${SITE_URL}/#person` },
       author: { "@id": `${SITE_URL}/#person` },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
     },
   ],
 };
@@ -148,8 +121,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
 
-        <link rel="icon" href={BRAND_LOGO_URL} type="image/jpeg" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href={BRAND_LOGO_URL} type="image/jpeg" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -158,12 +131,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
         <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title={`${SITE_NAME} RSS`}
-          href={`${SITE_URL}/rss`}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -184,9 +151,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* Slim notification tab — top of viewport, first visit only */}
           <NotificationPrompt vapidPublicKey={vapidPublicKey} />
           <SiteChrome ticker={ticker}>{children}</SiteChrome>
-          <div className="fixed inset-x-0 bottom-0 z-40">
-            <InstallPrompt />
-          </div>
+          {/* InstallPrompt is fixed itself when visible; no always-on wrapper that can intercept taps */}
+          <InstallPrompt />
         </SerwistProvider>
         <Analytics />
       </body>
