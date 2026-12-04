@@ -16,6 +16,11 @@ export function LeadNews({ articles }: { articles: Article[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = articles.length;
+  // Distinguish a tap (open article) from a horizontal swipe (scroll carousel).
+  // Without this, many phones treat the first touch as "maybe scroll" and only
+  // navigate on a second tap.
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const didDrag = useRef(false);
 
   const scrollToIndex = useCallback((i: number) => {
     const el = trackRef.current;
@@ -24,6 +29,25 @@ export function LeadNews({ articles }: { articles: Article[] }) {
     if (!child) return;
     el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
     setIndex(i);
+  }, []);
+
+  const onTrackPointerDown = useCallback((e: React.PointerEvent) => {
+    pointerStart.current = { x: e.clientX, y: e.clientY };
+    didDrag.current = false;
+  }, []);
+
+  const onTrackPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!pointerStart.current) return;
+    const dx = Math.abs(e.clientX - pointerStart.current.x);
+    const dy = Math.abs(e.clientY - pointerStart.current.y);
+    if (dx > 8 || dy > 8) didDrag.current = true;
+  }, []);
+
+  const onCardClick = useCallback((e: React.MouseEvent) => {
+    if (didDrag.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   }, []);
 
   useEffect(() => {
@@ -90,15 +114,19 @@ export function LeadNews({ articles }: { articles: Article[] }) {
       <div
         ref={trackRef}
         className="flex gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
-        style={{ scrollSnapType: "x mandatory" }}
+        style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+        onPointerDown={onTrackPointerDown}
+        onPointerMove={onTrackPointerMove}
       >
         {articles.map((article, i) => (
           <Link
             key={article.id}
             href={`/article/${article.slug}`}
-            className="focus-ring group w-[min(88vw,520px)] shrink-0 sm:w-[min(70vw,480px)] lg:w-[560px]"
+            className="focus-ring group w-[min(88vw,520px)] shrink-0 touch-manipulation sm:w-[min(70vw,480px)] lg:w-[560px]"
             style={{ scrollSnapAlign: "start" }}
             aria-current={i === index ? "true" : undefined}
+            onClick={onCardClick}
+            draggable={false}
           >
             <ArticleImage
               image={article.image}

@@ -22,6 +22,9 @@ export function StoryCarousel({
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = articles.length;
+  // Tap vs swipe: first touch must open the article, not wait for a second tap.
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const didDrag = useRef(false);
 
   const scrollToIndex = useCallback((i: number) => {
     const el = trackRef.current;
@@ -30,6 +33,25 @@ export function StoryCarousel({
     if (!child) return;
     el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
     setIndex(i);
+  }, []);
+
+  const onTrackPointerDown = useCallback((e: React.PointerEvent) => {
+    pointerStart.current = { x: e.clientX, y: e.clientY };
+    didDrag.current = false;
+  }, []);
+
+  const onTrackPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!pointerStart.current) return;
+    const dx = Math.abs(e.clientX - pointerStart.current.x);
+    const dy = Math.abs(e.clientY - pointerStart.current.y);
+    if (dx > 8 || dy > 8) didDrag.current = true;
+  }, []);
+
+  const onCardClick = useCallback((e: React.MouseEvent) => {
+    if (didDrag.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   }, []);
 
   useEffect(() => {
@@ -45,7 +67,6 @@ export function StoryCarousel({
         if (el) {
           const child = el.children[next] as HTMLElement | undefined;
           if (child) {
-            // Scroll so the next card moves in from the right (content shifts left)
             el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
           }
         }
@@ -102,14 +123,18 @@ export function StoryCarousel({
         <div
           ref={trackRef}
           className="flex gap-4 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          style={{ scrollSnapType: "x mandatory" }}
+          style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+          onPointerDown={onTrackPointerDown}
+          onPointerMove={onTrackPointerMove}
         >
           {articles.map((article) => (
             <Link
               key={article.id}
               href={`/article/${article.slug}`}
-              className="focus-ring group w-[min(72vw,260px)] shrink-0 sm:w-[240px]"
+              className="focus-ring group w-[min(72vw,260px)] shrink-0 touch-manipulation sm:w-[240px]"
               style={{ scrollSnapAlign: "start" }}
+              onClick={onCardClick}
+              draggable={false}
             >
               <ArticleImage
                 image={article.image}
@@ -122,10 +147,16 @@ export function StoryCarousel({
                     {article.category.name}
                   </span>
                 )}
-                <h3 className="mt-1 font-sans text-sm font-bold leading-snug tracking-tight text-white transition-colors group-hover:text-accent sm:text-[15px]">
+                <h3 className="mt-1 font-sans text-sm font-bold leading-snug tracking-tight text-white transition-colors group-hover:text-accent sm:text-base">
                   {article.headline}
                 </h3>
-                <p className="mt-1 text-[11px] text-gray-muted">{article.publication.date}</p>
+                <p className="mt-1 text-[11px] text-gray-muted">
+                  {article.publication.date}
+                  <span aria-hidden className="mx-1">
+                    ·
+                  </span>
+                  {article.publication.readTime}
+                </p>
               </div>
             </Link>
           ))}
