@@ -92,6 +92,28 @@ article h3,
   outline-offset: 2px;
 }
 
+/*
+ * First-tap navigation on phones and tablets.
+ * 1) touch-action: manipulation — removes the old 300ms double-tap delay
+ *    and stops the browser treating the first tap as "maybe zoom".
+ * 2) Restrict :hover / group-hover to real pointing devices so the first
+ *    tap opens the link instead of only applying a sticky hover style.
+ */
+a,
+button,
+[role="link"],
+[role="button"],
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+  .group:hover .group-hover\:text-accent {
+    color: inherit;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ticker {
     animation: none !important;
