@@ -5,43 +5,24 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import Link from "@tiptap/extension-link";
-import { Fragment, Slice, type Node as PMNode, type Schema } from "@tiptap/pm/model";
+import { Fragment, Slice, type Node as PMNode } from "@tiptap/pm/model";
 import type { ContentBlock } from "@/lib/cms/blocks";
 import type { CmsMedia } from "@/lib/cms/types";
-import { blocksToTiptapDoc, tiptapDocToBlocks, inlineFromText } from "@/lib/cms/tiptap-blocks";
+import { blocksToTiptapDoc, tiptapDocToBlocks } from "@/lib/cms/tiptap-blocks";
 import { ArticleImage } from "./ArticleImageExtension";
 import { ArticleVideo } from "./ArticleVideoExtension";
 import { PullQuote } from "./PullQuoteExtension";
 import { EditorToolbar } from "./EditorToolbar";
 
-/** Build ProseMirror inline nodes from a single paragraph string. */
-function buildInline(schema: Schema, text: string): PMNode[] {
-  const json = inlineFromText(text);
-  const out: PMNode[] = [];
-
-  for (const n of json) {
-    if (n.type === "hardBreak") {
-      if (schema.nodes.hardBreak) out.push(schema.nodes.hardBreak.create());
-      continue;
-    }
-    if (n.type !== "text" || !n.text) continue;
-
-    const marks = (n.marks ?? [])
-      .map((m) => {
-        const markType = schema.marks[m.type];
-        if (!markType) return null;
-        try {
-          return markType.create(m.attrs);
-        } catch {
-          return null;
-        }
-      })
-      .filter((m): m is NonNullable<typeof m> => m != null);
-
-    out.push(schema.text(n.text, marks));
+/** Split pasted draft text into paragraph strings (Word / Docs / Notes / chat). */
+function splitDraftParagraphs(raw: string): string[] {
+  const normalized = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  let parts = normalized.split(/\n{2,}/).map((p) => p.trim());
+  // Many drafts use a single newline between paragraphs
+  if (parts.length === 1 && normalized.includes("\n")) {
+    parts = normalized.split("\n").map((p) => p.trim());
   }
-
-  return out;
+  return parts.filter((p) => p.length > 0);
 }
 
 export function TiptapEditor({
@@ -78,44 +59,40 @@ export function TiptapEditor({
         class: "px-5 py-6 sm:px-8 sm:py-8",
       },
       /**
-       * Prefer text/plain so Word / Docs / Notes / chat drafts always insert.
-       * Never call preventDefault until nodes are built (avoids silent paste loss).
+       * Plain-text drafts (Word / Docs / Notes / email / chat) must always paste.
+       * Build simple paragraph nodes from text/plain only — no markdown parse
+       * on paste (that path could throw and swallow the paste).
+       * On any failure, return false so ProseMirror's default paste runs.
        */
       handlePaste: (view, event) => {
-        const raw = event.clipboardData?.getData("text/plain") ?? "";
-        if (!raw.trim()) return false;
-
         try {
-          const normalized = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+          const clipboard = event.clipboardData;
+          if (!clipboard) return false;
 
-          let parts = normalized.split(/\n{2,}/).map((p) => p.trim());
-          // Drafts often use a single newline between paragraphs
-          if (parts.length === 1 && normalized.includes("\n")) {
-            parts = normalized.split("\n").map((p) => p.trim());
-          }
-          parts = parts.filter((p) => p.length > 0);
+          const raw = clipboard.getData("text/plain") ?? "";
+          if (!raw.trim()) return false;
+
+          const parts = splitDraftParagraphs(raw);
           if (parts.length === 0) return false;
 
           const { schema } = view.state;
-          if (!schema.nodes.paragraph) return false;
+          const paragraph = schema.nodes.paragraph;
+          if (!paragraph) return false;
 
-          const nodes: PMNode[] = parts.map((p) => {
-            const inline = buildInline(schema, p);
-            return schema.nodes.paragraph.create(
-              null,
-              inline.length > 0 ? inline : undefined
-            );
-          });
-
+          const nodes: PMNode[] = [];
+          for (const part of parts) {
+            // schema.text throws on empty string — parts are already non-empty
+            nodes.push(paragraph.create(null, schema.text(part)));
+          }
           if (nodes.length === 0) return false;
 
           event.preventDefault();
-          const fragment = Fragment.fromArray(nodes);
-          const tr = view.state.tr.replaceSelection(new Slice(fragment, 0, 0));
+          const slice = new Slice(Fragment.fromArray(nodes), 0, 0);
+          const tr = view.state.tr.replaceSelection(slice).scrollIntoView();
           view.dispatch(tr);
           return true;
         } catch (err) {
-          console.error("[editor] paste failed, falling back to default", err);
+          console.error("[editor] paste failed, using default handler", err);
           return false;
         }
       },
