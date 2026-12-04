@@ -24,7 +24,7 @@ export function FeaturedCard({
   return (
     <Link
       href={`/article/${article.slug}`}
-      className={`focus-ring group block ${className}`}
+      className={`focus-ring group block touch-manipulation ${className}`}
     >
       <ArticleImage
         image={article.image}
@@ -50,7 +50,7 @@ export function FeaturedCard({
 
 export function SecondaryCard({ article, className = "" }: { article: Article; className?: string }) {
   return (
-    <Link href={`/article/${article.slug}`} className={`focus-ring group block ${className}`}>
+    <Link href={`/article/${article.slug}`} className={`focus-ring group block touch-manipulation ${className}`}>
       <ArticleImage
         image={article.image}
         sizes="(min-width: 1024px) 30vw, 100vw"
@@ -73,7 +73,7 @@ export function ListItemCard({ article, className = "" }: { article: Article; cl
   return (
     <Link
       href={`/article/${article.slug}`}
-      className={`focus-ring group flex items-center gap-4 border-b border-charcoal py-4 sm:gap-6 ${className}`}
+      className={`focus-ring group flex items-center gap-4 border-b border-charcoal py-4 touch-manipulation sm:gap-6 ${className}`}
     >
       <ArticleImage
         image={article.image}
