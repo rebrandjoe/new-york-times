@@ -3,7 +3,7 @@ import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export const metadata: Metadata = {
   title: "Reset Your Password",
-  description: "Reset the password for your JOSEPH MMWA account.",
+  description: "Reset the password for your Mmwa Health Media account.",
 };
 
 export default function ForgotPasswordPage() {
