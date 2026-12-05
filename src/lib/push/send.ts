@@ -35,7 +35,7 @@ export async function sendNewArticlePush(article: { title: string; slug: string 
   if (error || !subscriptions?.length) return;
 
   const payload = JSON.stringify({
-    title: "JOSEPH MMWA",
+    title: "Mmwa Health Bureau",
     body: article.title,
     url: `${process.env.NEXT_PUBLIC_SITE_URL}/article/${article.slug}`,
   });

@@ -19,8 +19,8 @@ export async function generateMetadata({
   if (!region) return { title: "Region" };
 
   return {
-    title: `${region.name} | JOSEPH MMWA`,
-    description: `Health and medical news from ${region.name}, reported by JOSEPH MMWA.`,
+    title: `${region.name} | Mmwa Health Bureau`,
+    description: `Health and medical news from ${region.name}, reported by Mmwa Health Bureau.`,
     alternates: { canonical: `/regions/${region.slug}` },
   };
 }

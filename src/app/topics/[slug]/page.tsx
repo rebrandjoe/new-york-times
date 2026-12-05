@@ -21,7 +21,7 @@ export async function generateMetadata({
 
   return {
     title: topic.name,
-    description: `Health and medical news on ${topic.name}, reported by JOSEPH MMWA.`,
+    description: `Health and medical news on ${topic.name}, reported by Mmwa Health Bureau.`,
     alternates: { canonical: `/topics/${topic.slug}` },
     openGraph: {
       url: `/topics/${topic.slug}`,
