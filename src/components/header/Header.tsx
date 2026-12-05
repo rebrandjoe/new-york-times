@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
-import { Tagline, WordmarkLink } from "@/components/Wordmark";
+import { HeaderBrand, PublicationName, Tagline, WordmarkLink } from "@/components/Wordmark";
 import { signOutAction } from "@/lib/actions/auth";
 import { ADMIN_EMAIL } from "@/lib/constants";
 import { useAuthUser } from "@/lib/hooks/useAuthUser";
@@ -32,36 +32,59 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
     <header className="sticky top-0 z-50 bg-black">
       <LiveTicker headline={ticker?.headline ?? null} href={ticker?.href ?? null} />
 
-      {/* Brand row — hidden on /about so the page logo leads; actions stay on the right */}
+      {/* Brand row: logo left; two-line publication name + actions top-right */}
       <div
         className={`mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 ${
           isAboutPage ? "py-3" : "py-4"
         }`}
       >
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             {!isAboutPage && (
               <>
-                <WordmarkLink className="text-2xl sm:text-3xl" />
-                <Tagline className="mt-1 text-xs text-gray-secondary sm:text-sm" />
+                {/* Mobile/tablet: logo + two-line name together on the left for clarity */}
+                <div className="md:hidden">
+                  <HeaderBrand className="text-xl" />
+                  <Tagline className="mt-1 text-xs text-gray-secondary" />
+                </div>
+                {/* Desktop: logo alone on the left */}
+                <div className="hidden md:block">
+                  <Link href="/" className="focus-ring inline-flex" aria-label="The Mmwa Health Bureau home">
+                    <span className="relative block h-10 w-10 overflow-hidden rounded-full border border-charcoal bg-black">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/WhatsApp%20Image%202026-09-13%20at%2014.28.22%20(1).jpeg"
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </span>
+                  </Link>
+                  <Tagline className="mt-1 text-xs text-gray-secondary sm:text-sm" />
+                </div>
               </>
             )}
           </div>
 
-          <div className="hidden items-center gap-5 pt-1 md:flex">
+          {/* Desktop: two-line publication name top-right, then actions */}
+          <div className="hidden items-start gap-5 pt-0.5 md:flex">
+            {!isAboutPage && (
+              <Link href="/" className="focus-ring shrink-0" aria-label="The Mmwa Health Bureau home">
+                <PublicationName align="right" className="text-xl lg:text-2xl" />
+              </Link>
+            )}
             {!isAboutPage && (
               <Link
                 href="/search"
                 aria-label="Search"
-                className="focus-ring text-offwhite transition-colors hover:text-accent"
+                className="focus-ring mt-1 text-offwhite transition-colors hover:text-accent"
               >
                 <SearchIcon className="h-5 w-5" />
               </Link>
             )}
             {user === undefined ? (
-              <span className="inline-block h-5 w-14" aria-hidden="true" />
+              <span className="mt-1 inline-block h-5 w-14" aria-hidden="true" />
             ) : user ? (
-              <div className="flex items-center gap-5">
+              <div className="mt-1 flex items-center gap-5">
                 {isAdmin && (
                   <Link
                     href="/admin"
@@ -82,14 +105,14 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
             ) : (
               <Link
                 href="/sign-in"
-                className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
+                className="focus-ring mt-1 text-sm font-semibold text-offwhite transition-colors hover:text-accent"
               >
                 Sign in
               </Link>
             )}
             <Link
               href="/premium"
-              className="focus-ring bg-accent px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90"
+              className="focus-ring mt-0.5 bg-accent px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90"
             >
               Subscribe
             </Link>

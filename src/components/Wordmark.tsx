@@ -19,7 +19,7 @@ export function LogoMark({
     >
       <Image
         src={SUPABASE_LOGO_URL}
-        alt="Mmwa Health Bureau Logo"
+        alt="The Mmwa Health Bureau Logo"
         fill
         className="object-cover"
         sizes={`${size}px`}
@@ -36,9 +36,27 @@ export function LogoMarkLink({
   className?: string;
 }) {
   return (
-    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="Mmwa Health Bureau home">
+    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="The Mmwa Health Bureau home">
       <LogoMark size={size} />
     </Link>
+  );
+}
+
+/** Two-line publication name: "The Mmwa Health" / "Bureau". */
+export function PublicationName({
+  className = "",
+  align = "left",
+}: {
+  className?: string;
+  align?: "left" | "right";
+}) {
+  return (
+    <span
+      className={`inline-flex flex-col font-serif font-extrabold tracking-tight leading-[1.05] ${align === "right" ? "items-end text-right" : "items-start text-left"} ${className}`}
+    >
+      <span className="text-white">The Mmwa Health</span>
+      <span className="text-accent">Bureau</span>
+    </span>
   );
 }
 
@@ -46,10 +64,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-3 font-serif font-extrabold tracking-tight ${className}`}>
       <LogoMark size={36} />
-      <span>
-        <span className="text-white">Mmwa Health</span>{" "}
-        <span className="text-accent">Bureau</span>
-      </span>
+      <PublicationName />
     </span>
   );
 }
@@ -67,6 +82,16 @@ export function WordmarkLink({ className = "" }: { className?: string }) {
   return (
     <Link href="/" className="focus-ring inline-block">
       <Wordmark className={className} />
+    </Link>
+  );
+}
+
+/** Logo left + two-line name right-aligned — used in the main header brand row. */
+export function HeaderBrand({ className = "" }: { className?: string }) {
+  return (
+    <Link href="/" className={`focus-ring inline-flex items-center gap-3 ${className}`} aria-label="The Mmwa Health Bureau home">
+      <LogoMark size={40} />
+      <PublicationName className="text-lg sm:text-xl" />
     </Link>
   );
 }

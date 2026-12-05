@@ -17,7 +17,7 @@ const displaySerif = Playfair_Display({
 });
 
 const SITE_URL = "https://josephmmwa.com";
-const SITE_NAME = "Mmwa Health Bureau";
+const SITE_NAME = "The Mmwa Health Bureau";
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
 
@@ -75,11 +75,19 @@ const jsonLd = {
       url: SITE_URL,
     },
     {
+      "@type": "NewsMediaOrganization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: BRAND_LOGO_URL,
+      founder: { "@id": `${SITE_URL}/#person" },
+    },
+    {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      publisher: { "@id": `${SITE_URL}/#person` },
+      publisher: { "@id": `${SITE_URL}/#organization` },
       author: { "@id": `${SITE_URL}/#person` },
     },
   ],
