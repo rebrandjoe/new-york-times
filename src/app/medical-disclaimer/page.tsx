@@ -10,10 +10,10 @@ import {
 export const metadata: Metadata = {
   title: "Medical Disclaimer",
   description:
-    "Health information on JOSEPH MMWA is for public understanding. Medical decisions require appropriate professional guidance.",
+    "Health information on Mmwa Health Bureau is for public understanding. Medical decisions require appropriate professional guidance.",
   alternates: { canonical: "/medical-disclaimer" },
   openGraph: {
-    title: "Medical Disclaimer — Joseph Mmwa",
+    title: "Medical Disclaimer — Mmwa Health Bureau",
     description:
       "Health information is for public understanding. Medical decisions require appropriate professional guidance.",
     url: "/medical-disclaimer",
@@ -30,7 +30,7 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="1. Purpose of This Disclaimer">
         <PolicyParagraph>
-          JOSEPH MMWA publishes health journalism, medical news, scientific research, public-health
+          Mmwa Health Bureau publishes health journalism, medical news, scientific research, public-health
           information and analysis to help readers understand developments affecting health, medicine
           and healthcare in Kenya, Africa and around the world.
         </PolicyParagraph>
@@ -40,14 +40,13 @@ export default function MedicalDisclaimerPage() {
           advice, diagnosis, treatment or care.
         </PolicyParagraph>
         <PolicyParagraph>
-          Reading our content does not establish a doctor-patient relationship between you and JOSEPH
-          MMWA or any of its contributors.
+          Reading our content does not establish a doctor-patient relationship between you and Mmwa Health Bureau or any of its contributors.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="2. Not a Substitute for Medical Advice">
         <PolicyParagraph>
-          Information published on JOSEPH MMWA should not be used to diagnose a medical condition,
+          Information published on Mmwa Health Bureau should not be used to diagnose a medical condition,
           determine whether you have a particular disease, choose a treatment or make decisions about
           your individual healthcare without appropriate professional guidance.
         </PolicyParagraph>
@@ -65,7 +64,7 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="3. Medical Research and Scientific Findings">
         <PolicyParagraph>
-          JOSEPH MMWA reports on medical research, clinical trials, scientific discoveries,
+          Mmwa Health Bureau reports on medical research, clinical trials, scientific discoveries,
           medicines, vaccines, medical technologies and emerging treatments.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -125,16 +124,16 @@ export default function MedicalDisclaimerPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           <strong className="text-white">
-            If you believe you are experiencing a medical emergency, seek immediate medical
-            assistance through the appropriate local emergency services or go to the nearest suitable
-            emergency facility. Do not delay urgent care to read our content or contact us.
+            If you believe you are experiencing a medical emergency, seek immediate medical assistance
+            through the appropriate local emergency services or go to the nearest suitable emergency
+            facility. Do not delay urgent care to read our content or contact us.
           </strong>
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="6. Public Health Alerts and Outbreak Reporting">
         <PolicyParagraph>
-          JOSEPH MMWA covers infectious disease outbreaks, public-health emergencies, health
+          Mmwa Health Bureau covers infectious disease outbreaks, public-health emergencies, health
           advisories and official recommendations.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -168,16 +167,18 @@ export default function MedicalDisclaimerPage() {
           remain complete, current or applicable to every reader at all times.
         </PolicyParagraph>
         <PolicyParagraph>
-          We may update, clarify or correct published material when warranted. Readers can consult
-          our{" "}
-          <Link href="/corrections-and-fact-checking" className="font-semibold text-accent hover:underline">
+          We may update, clarify or correct published material when warranted. Readers can consult our{" "}
+          <Link
+            href="/corrections-and-fact-checking"
+            className="font-semibold text-accent hover:underline"
+          >
             Corrections & Fact-Checking
           </Link>{" "}
           policy to understand how we approach verification and accountability.
         </PolicyParagraph>
         <PolicyParagraph>
-          A disclaimer does not remove our responsibility to follow our editorial standards or
-          address material errors appropriately.
+          A disclaimer does not remove our responsibility to follow our editorial standards or address
+          material errors appropriately.
         </PolicyParagraph>
       </PolicySection>
 
@@ -206,7 +207,7 @@ export default function MedicalDisclaimerPage() {
         <PolicyParagraph>
           These references are intended to help readers understand the evidence, identify original
           information or explore a subject further. A reference or link does not necessarily mean that
-          JOSEPH MMWA endorses every statement, service, product or recommendation provided by that
+          Mmwa Health Bureau endorses every statement, service, product or recommendation provided by that
           source.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -218,12 +219,12 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="10. No Guarantee of Health Outcomes">
         <PolicyParagraph>
-          Health information alone cannot guarantee a particular diagnosis, treatment result or
-          health outcome. Individual outcomes depend on many factors, including the condition
-          involved, the available evidence, access to care and individual circumstances.
+          Health information alone cannot guarantee a particular diagnosis, treatment result or health
+          outcome. Individual outcomes depend on many factors, including the condition involved, the
+          available evidence, access to care and individual circumstances.
         </PolicyParagraph>
         <PolicyParagraph>
-          JOSEPH MMWA does not promise that following information discussed in its reporting will
+          Mmwa Health Bureau does not promise that following information discussed in its reporting will
           prevent disease, improve a medical condition or produce a specific result.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -234,7 +235,7 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="11. Limitation of Responsibility">
         <PolicyParagraph>
-          To the extent permitted by applicable law, JOSEPH MMWA is not responsible for medical
+          To the extent permitted by applicable law, Mmwa Health Bureau is not responsible for medical
           decisions made solely on the basis of general information published on this website, or for
           a reader's failure to seek appropriate professional care.
         </PolicyParagraph>
@@ -263,13 +264,13 @@ export default function MedicalDisclaimerPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           For medical advice, diagnosis or treatment, please contact a qualified healthcare
-          professional rather than JOSEPH MMWA.
+          professional rather than Mmwa Health Bureau.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="Our Commitment">
         <PolicyParagraph>
-          JOSEPH MMWA is committed to reporting health and medical developments with accuracy,
+          Mmwa Health Bureau is committed to reporting health and medical developments with accuracy,
           context, transparency and accountability.
         </PolicyParagraph>
         <PolicyParagraph>
