@@ -2,7 +2,7 @@ import { getPublishedArticles } from "@/lib/cms/queries";
 import { resolveCmsArticleMetaDescription } from "@/lib/cms/seo-description";
 
 const SITE_URL = "https://josephmmwa.com";
-const SITE_NAME = "JOSEPH MMWA";
+const SITE_NAME = "Mmwa Health Bureau";
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
 
