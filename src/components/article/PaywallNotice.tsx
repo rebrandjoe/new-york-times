@@ -7,7 +7,7 @@ export function PaywallNotice() {
       <div className="border border-charcoal bg-charcoal-deep p-8 text-center sm:p-10">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Premium article</p>
         <h2 className="mt-3 font-serif text-2xl font-extrabold text-white sm:text-3xl">
-          Continue reading with Mmwa Health Media Premium
+          Continue reading with Mmwa Health Bureau Premium
         </h2>
         <p className="mx-auto mt-3 max-w-md text-sm text-gray-secondary-light sm:text-base">
           A membership unlocks this story and every other premium article, with no separate purchase

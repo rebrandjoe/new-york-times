@@ -31,7 +31,7 @@ export default function OfflinePage() {
       </h1>
       <p className="mt-6 max-w-md text-base leading-relaxed text-gray-secondary-light sm:text-lg">
         This page hasn&apos;t been saved for offline reading. Reconnect to the internet and try
-        again — anything you&apos;ve already read on Mmwa Health Media stays available offline.
+        again — anything you&apos;ve already read on Mmwa Health Bureau stays available offline.
       </p>
       <div className="mt-10">
         <OfflineRetryButton />
