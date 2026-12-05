@@ -32,45 +32,36 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
     <header className="sticky top-0 z-50 bg-black">
       <LiveTicker headline={ticker?.headline ?? null} href={ticker?.href ?? null} />
 
-      {/* Brand row: logo left; two-line publication name top-right on all breakpoints */}
+      {/* Brand row: logo + two-line publication name top-left; controls top-right */}
       <div
         className={`mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 ${
           isAboutPage ? "py-3" : "py-3 sm:py-4"
         }`}
       >
         <div className="flex items-start justify-between gap-3 sm:gap-4">
-          {/* Left: logo (+ tagline from sm up). Name is never on the left. */}
-          <div className="min-w-0 shrink-0">
+          {/* Left: logo immediately next to two-line publication name */}
+          <div className="min-w-0">
             {!isAboutPage && (
               <>
                 <Link
                   href="/"
-                  className="focus-ring inline-flex"
+                  className="focus-ring inline-flex items-center gap-2.5 sm:gap-3"
                   aria-label="The Mmwa Health Bureau home"
                 >
                   <LogoMark size={36} className="sm:hidden" />
                   <LogoMark size={40} className="hidden sm:block" />
+                  <PublicationName
+                    align="left"
+                    className="text-base sm:text-lg md:text-xl lg:text-2xl"
+                  />
                 </Link>
                 <Tagline className="mt-1 hidden text-xs text-gray-secondary sm:block sm:text-sm" />
               </>
             )}
           </div>
 
-          {/* Right: two-line name + controls. Same name treatment at every width. */}
-          <div className="flex min-w-0 items-start gap-2.5 sm:gap-4 md:gap-5">
-            {!isAboutPage && (
-              <Link
-                href="/"
-                className="focus-ring shrink-0"
-                aria-label="The Mmwa Health Bureau home"
-              >
-                <PublicationName
-                  align="right"
-                  className="text-base sm:text-lg md:text-xl lg:text-2xl"
-                />
-              </Link>
-            )}
-
+          {/* Right: search, auth, subscribe / mobile menu */}
+          <div className="flex shrink-0 items-start gap-2.5 sm:gap-4 md:gap-5">
             {!isAboutPage && (
               <Link
                 href="/search"
