@@ -5,7 +5,7 @@ import { toHomepageArticle } from "@/lib/cms/mappers";
 
 export const metadata: Metadata = {
   title: "Latest",
-  description: "The latest health and medical news from Mmwa Health Bureau.",
+  description: "The latest health and medical news from The Mmwa Health Bureau.",
   alternates: { canonical: "/latest" },
   openGraph: {
     url: "/latest",
@@ -18,7 +18,7 @@ export default async function LatestPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Mmwa Health Bureau</p>
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">The Mmwa Health Bureau</p>
       <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">Latest</h1>
 
       {articles.length === 0 ? (

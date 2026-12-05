@@ -9,15 +9,7 @@ function isConfigured(): boolean {
   );
 }
 
-/** Pushes a "new article" notification to every stored subscriber. Not a
- * server action (no "use server" here) — only ever called from trusted
- * server code (setArticleStatus / createArticle-and-publish in
- * admin-articles.ts), never directly reachable from a client request.
- * Best-effort: a subscription that's gone stale (410/404 from the push
- * service — the browser unsubscribed, cleared data, etc.) is deleted so
- * the list doesn't grow with dead entries; any other single failure is
- * logged and skipped without blocking the rest of the send or the
- * publish action itself. */
+/** Pushes a "new article" notification to every stored subscriber. */
 export async function sendNewArticlePush(article: { title: string; slug: string }) {
   if (!isConfigured()) {
     console.warn("[push] VAPID keys not configured — skipping push send.");
