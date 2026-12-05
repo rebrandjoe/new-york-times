@@ -11,10 +11,10 @@ import {
 export const metadata: Metadata = {
   title: "Editorial Standards",
   description:
-    "JOSEPH MMWA editorial standards — accuracy, evidence, transparency, independence and accountability in health journalism.",
+    "Mmwa Health Media editorial standards — accuracy, evidence, transparency, independence and accountability in health journalism.",
   alternates: { canonical: "/editorial-standards" },
   openGraph: {
-    title: "Editorial Standards — Joseph Mmwa",
+    title: "Editorial Standards — Mmwa Health Media",
     description:
       "Accuracy, evidence, transparency, independence and accountability in health journalism across Kenya, Africa and the world.",
     url: "/editorial-standards",
@@ -30,7 +30,7 @@ export default function EditorialStandardsPage() {
         understands a public-health threat.
       </PolicyParagraph>
       <PolicyParagraph>
-        At JOSEPH MMWA, I treat accuracy, context and accountability as editorial responsibilities,
+        At Mmwa Health Media, I treat accuracy, context and accountability as editorial responsibilities,
         not optional qualities.
       </PolicyParagraph>
       <PolicyParagraph>
@@ -96,9 +96,9 @@ export default function EditorialStandardsPage() {
           publications, researchers and institutions.
         </PolicyParagraph>
         <PolicyParagraph>
-          When my reporting relies on another journalist's work or an external publication, I
-          seek to identify and appropriately attribute the original reporting. Adding context or
-          analysis does not remove my responsibility to acknowledge the source.
+          When my reporting relies on another journalist's work or an external publication, I seek to
+          identify and appropriately attribute the original reporting. Adding context or analysis does
+          not remove my responsibility to acknowledge the source.
         </PolicyParagraph>
       </PolicySection>
 
@@ -107,13 +107,13 @@ export default function EditorialStandardsPage() {
           I write for readers who may not have a medical or scientific background.
         </PolicyParagraph>
         <PolicyParagraph>
-          I aim to make complex information understandable without losing the uncertainty,
-          limitations or context necessary for accuracy. I explain technical terms where needed and
-          avoid unnecessary jargon.
+          I aim to make complex information understandable without losing the uncertainty, limitations
+          or context necessary for accuracy. I explain technical terms where needed and avoid
+          unnecessary jargon.
         </PolicyParagraph>
         <PolicyParagraph>
-          My aim is clarity without oversimplification. Making a story easier to understand must
-          never mean changing what the evidence says.
+          My aim is clarity without oversimplification. Making a story easier to understand must never
+          mean changing what the evidence says.
         </PolicyParagraph>
       </PolicySection>
 
@@ -155,12 +155,12 @@ export default function EditorialStandardsPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           I distinguish confirmed facts from preliminary reports, attributed claims, disputed
-          information and details that remain under verification. I do not manufacture certainty
-          where the evidence is limited or changing.
+          information and details that remain under verification. I do not manufacture certainty where
+          the evidence is limited or changing.
         </PolicyParagraph>
         <PolicyParagraph>
-          When information remains uncertain, I make those limitations clear so readers can
-          understand what is known, what is not known and what remains to be established.
+          When information remains uncertain, I make those limitations clear so readers can understand
+          what is known, what is not known and what remains to be established.
         </PolicyParagraph>
       </PolicySection>
 
@@ -181,8 +181,8 @@ export default function EditorialStandardsPage() {
 
       <PolicySection heading="10. Editorial Independence">
         <PolicyParagraph>
-          I maintain editorial independence from advertisers, sponsors, commercial partners and
-          outside interests.
+          I maintain editorial independence from advertisers, sponsors, commercial partners and outside
+          interests.
         </PolicyParagraph>
         <PolicyParagraph>
           Commercial relationships do not purchase editorial coverage or determine my conclusions.
@@ -196,8 +196,8 @@ export default function EditorialStandardsPage() {
 
       <PolicySection heading="11. Conflicts of Interest">
         <PolicyParagraph>
-          Financial, professional and institutional relationships can affect how health information
-          is produced, interpreted or perceived.
+          Financial, professional and institutional relationships can affect how health information is
+          produced, interpreted or perceived.
         </PolicyParagraph>
         <PolicyParagraph>
           I consider relevant conflicts of interest when assessing sources, research and potential
@@ -222,7 +222,10 @@ export default function EditorialStandardsPage() {
         <PolicyParagraph>
           I take responsibility for the journalism I publish, including errors in AI-assisted or
           externally sourced material. My{" "}
-          <Link href="/corrections-and-fact-checking" className="font-semibold text-accent hover:underline">
+          <Link
+            href="/corrections-and-fact-checking"
+            className="font-semibold text-accent hover:underline"
+          >
             Corrections & Fact-Checking
           </Link>{" "}
           page explains my approach in greater detail.
@@ -231,8 +234,8 @@ export default function EditorialStandardsPage() {
 
       <PolicySection heading="13. Responsible Health Communication">
         <PolicyParagraph>
-          I publish health journalism to inform public understanding of health, medicine and
-          scientific research.
+          I publish health journalism to inform public understanding of health, medicine and scientific
+          research.
         </PolicyParagraph>
         <PolicyParagraph>
           My reporting does not replace individual medical advice, diagnosis or treatment from a
@@ -242,8 +245,7 @@ export default function EditorialStandardsPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           I aim to provide readers with reliable information and appropriate context without making
-          unsupported medical recommendations or presenting uncertain findings as established
-          guidance.
+          unsupported medical recommendations or presenting uncertain findings as established guidance.
         </PolicyParagraph>
       </PolicySection>
 
@@ -265,13 +267,13 @@ export default function EditorialStandardsPage() {
 
       <PolicySection heading="15. Scientific Integrity">
         <PolicyParagraph>
-          Science evolves as new evidence emerges. Further research can strengthen, qualify or
-          overturn previous conclusions.
+          Science evolves as new evidence emerges. Further research can strengthen, qualify or overturn
+          previous conclusions.
         </PolicyParagraph>
         <PolicyParagraph>
-          I do not treat preliminary findings as settled science or present a study's
-          conclusions as stronger than its evidence supports. I consider study limitations and
-          distinguish researchers' interpretations from what the results directly demonstrate.
+          I do not treat preliminary findings as settled science or present a study's conclusions as
+          stronger than its evidence supports. I consider study limitations and distinguish
+          researchers' interpretations from what the results directly demonstrate.
         </PolicyParagraph>
         <PolicyParagraph>
           Revising a report or conclusion in response to stronger evidence is part of responsible
@@ -316,7 +318,7 @@ export default function EditorialStandardsPage() {
           ]}
         />
         <PolicyParagraph>
-          These standards guide how I work at JOSEPH MMWA. They are commitments I strive to uphold in
+          These standards guide how I work at Mmwa Health Media. They are commitments I strive to uphold in
           the journalism I publish and against which my editorial decisions should be assessed.
         </PolicyParagraph>
         <PolicyLead>
