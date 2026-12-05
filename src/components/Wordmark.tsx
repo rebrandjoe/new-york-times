@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { normalizeMediaUrl } from "@/lib/media-url";
 
-export const SUPABASE_LOGO_URL = normalizeMediaUrl(
-  "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/WhatsApp%20Image%202026-09-13%20at%2014.28.22%20(1).jpeg"
-);
+export const SUPABASE_LOGO_URL =
+  "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/WhatsApp%20Image%202026-09-13%20at%2014.28.22%20(1).jpeg";
 
 /** Circular logo mark only — used in header on /about and beside the About hero name. */
 export function LogoMark({
@@ -21,7 +19,7 @@ export function LogoMark({
     >
       <Image
         src={SUPABASE_LOGO_URL}
-        alt="Joseph Mmwa Logo"
+        alt="Mmwa Health Media Logo"
         fill
         className="object-cover"
         sizes={`${size}px`}
@@ -38,7 +36,7 @@ export function LogoMarkLink({
   className?: string;
 }) {
   return (
-    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="Joseph Mmwa home">
+    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="Mmwa Health Media home">
       <LogoMark size={size} />
     </Link>
   );
@@ -49,8 +47,8 @@ export function Wordmark({ className = "" }: { className?: string }) {
     <span className={`inline-flex items-center gap-3 font-serif font-extrabold tracking-tight ${className}`}>
       <LogoMark size={36} />
       <span>
-        <span className="text-white">JOSEPH</span>{" "}
-        <span className="text-accent">MMWA</span>
+        <span className="text-white">Mmwa Health</span>{" "}
+        <span className="text-accent">Media</span>
       </span>
     </span>
   );
