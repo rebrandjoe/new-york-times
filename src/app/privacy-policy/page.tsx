@@ -53,9 +53,7 @@ export default function PrivacyPolicyPage() {
           limited account information such as your name, email address and profile image, depending
           on the permissions granted and the configuration of the integration.
         </PolicyParagraph>
-        <PolicyParagraph>
-          We use this information only to:
-        </PolicyParagraph>
+        <PolicyParagraph>We use this information only to:</PolicyParagraph>
         <PolicyList
           items={[
             "Create or authenticate your Mmwa Health Bureau account",
@@ -283,7 +281,9 @@ export default function PrivacyPolicyPage() {
           encryption in transit where appropriate, and monitoring for abuse.
         </PolicyParagraph>
         <PolicyParagraph>
-          No method of transmission or storage is completely secure. JOSEPH
+          No method of transmission or storage is completely secure. Mmwa Health Bureau therefore cannot
+          promise absolute security but seeks to address risks using measures appropriate to the
+          information and services involved.
         </PolicyParagraph>
       </PolicySection>
 
@@ -312,9 +312,7 @@ export default function PrivacyPolicyPage() {
       </PolicySection>
 
       <PolicySection heading="17. Contact">
-        <PolicyParagraph>
-          For privacy questions, requests or concerns, contact:
-        </PolicyParagraph>
+        <PolicyParagraph>For privacy questions, requests or concerns, contact:</PolicyParagraph>
         <PolicyParagraph>
           <strong className="text-white">Mmwa Health Bureau</strong>
         </PolicyParagraph>
