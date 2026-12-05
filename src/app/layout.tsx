@@ -17,7 +17,7 @@ const displaySerif = Playfair_Display({
 });
 
 const SITE_URL = "https://josephmmwa.com";
-const SITE_NAME = "JOSEPH MMWA";
+const SITE_NAME = "Mmwa Health Media";
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
 
