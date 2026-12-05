@@ -58,13 +58,13 @@ export function Footer() {
 
             <div className="mx-auto mt-10 max-w-2xl space-y-2 border-t border-charcoal pt-8 text-center">
               <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-white">
-                About Mmwa Health Bureau
+                About The Mmwa Health Bureau
               </h4>
               <p className="text-xs leading-relaxed text-gray-secondary-light">
-                Mmwa Health Bureau is a health news publication delivering news, reporting and analysis
+                The Mmwa Health Bureau is a health news publication delivering news, reporting and analysis
                 on the medical and public health developments shaping Kenya, Africa and the world.
                 From disease outbreaks and vaccines to medical breakthroughs, pharmaceutical
-                developments, healthcare policy and scientific research, Mmwa Health Bureau brings readers
+                developments, healthcare policy and scientific research, The Mmwa Health Bureau brings readers
                 credible information, evidence-based reporting and context to understand the stories
                 shaping global health and medicine.
               </p>
@@ -78,13 +78,12 @@ export function Footer() {
           </>
         )}
 
-        {/* Bottom strip: logo / name context + copyright only */}
         <div
           className={`flex flex-col items-center gap-2 text-center ${
             isAboutPage ? "pt-2" : "mt-10 border-t border-charcoal pt-6"
           }`}
         >
-          <p className="text-xs text-gray-muted">© 2026 Mmwa Health Bureau. All rights reserved</p>
+          <p className="text-xs text-gray-muted">© 2026 The Mmwa Health Bureau. All rights reserved</p>
         </div>
       </div>
     </footer>
