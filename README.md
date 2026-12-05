@@ -1,6 +1,6 @@
-# JOSEPH MMWA
+# Mmwa Health Bureau
 
-Homepage for **JOSEPH MMWA** — "If it's health, it's here."
+Homepage for **Mmwa Health Bureau** — "If it's health, it's here."
 
 Built with Next.js (App Router) + TypeScript + Tailwind CSS v4. Deploys to Vercel.
 
