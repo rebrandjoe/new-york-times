@@ -1,7 +1,7 @@
 import { getPublishedArticles } from "@/lib/cms/queries";
 
 const SITE_URL = "https://josephmmwa.com";
-const PUBLICATION_NAME = "Mmwa Health Media";
+const PUBLICATION_NAME = "Mmwa Health Bureau";
 const LANGUAGE = "en";
 
 /** Prefer articles from the last 7 days (publish or update). */

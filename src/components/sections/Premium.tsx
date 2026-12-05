@@ -7,7 +7,7 @@ export function Premium() {
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Premium</p>
           <h2 className="mt-3 font-serif text-3xl font-extrabold text-white sm:text-4xl">
-            Go deeper with a Mmwa Health Media subscription
+            Go deeper with a Mmwa Health Bureau subscription
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-gray-secondary-light sm:text-base">
             Unlock full access to premium reports, deeper analysis and an ad-light reading

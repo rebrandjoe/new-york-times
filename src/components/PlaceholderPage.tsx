@@ -10,7 +10,7 @@ export function PlaceholderPage({
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-center justify-center px-4 py-24 text-center sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-        Mmwa Health Media
+        Mmwa Health Bureau
       </p>
       <h1 className="mt-4 font-serif text-4xl font-extrabold text-white sm:text-5xl">
         {title}
