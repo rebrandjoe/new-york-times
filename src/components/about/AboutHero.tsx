@@ -13,7 +13,7 @@ export function AboutHero() {
         </div>
 
         <h1 className="mt-8 font-serif text-5xl font-extrabold leading-[1.05] tracking-tight text-white sm:mt-10 sm:text-6xl lg:text-7xl">
-          Joseph Mmwa
+          Mmwa Health Media
         </h1>
         <p className="mt-5 text-lg font-medium text-accent sm:mt-6 sm:text-xl">
           If it's health, it's here
