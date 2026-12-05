@@ -28,8 +28,8 @@ const BRAND_LOGO_URL =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — If it's health, it's here`,
-    template: `%s | ${SITE_NAME}`,
+    default: SITE_NAME + " — If it's health, it's here",
+    template: "%s | " + SITE_NAME,
   },
   description: SITE_DESCRIPTION,
   // Do not set root canonical or openGraph.url to "/" — that forces every
@@ -37,12 +37,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — If it's health, it's here`,
+    title: SITE_NAME + " — If it's health, it's here",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — If it's health, it's here`,
+    title: SITE_NAME + " — If it's health, it's here",
     description: SITE_DESCRIPTION,
   },
   icons: {
@@ -64,31 +64,35 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const PERSON_ID = SITE_URL + "/#person";
+const ORG_ID = SITE_URL + "/#organization";
+const WEBSITE_ID = SITE_URL + "/#website";
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
+      "@id": PERSON_ID,
       name: "Joseph Mmwa",
       jobTitle: "Health journalist",
       url: SITE_URL,
     },
     {
       "@type": "NewsMediaOrganization",
-      "@id": `${SITE_URL}/#organization`,
+      "@id": ORG_ID,
       name: SITE_NAME,
       url: SITE_URL,
       logo: BRAND_LOGO_URL,
-      founder: { "@id": `${SITE_URL}/#person" },
+      founder: { "@id": PERSON_ID },
     },
     {
       "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
+      "@id": WEBSITE_ID,
       url: SITE_URL,
       name: SITE_NAME,
-      publisher: { "@id": `${SITE_URL}/#organization` },
-      author: { "@id": `${SITE_URL}/#person` },
+      publisher: { "@id": ORG_ID },
+      author: { "@id": PERSON_ID },
     },
   ],
 };
@@ -104,7 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
   return (
-    <html lang="en" className={`h-full antialiased ${displaySerif.variable}`}>
+    <html lang="en" className={"h-full antialiased " + displaySerif.variable}>
       <head>
         {/* Bing Webmaster Tools Verification */}
         <meta name="msvalidate.01" content="247FF23E5CD84F2D25422610639BE5BF" />
@@ -122,12 +126,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           id="google-analytics"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-0237X6C4K5');
-            `,
+            __html:
+              "window.dataLayer = window.dataLayer || [];" +
+              "function gtag(){dataLayer.push(arguments);}" +
+              "gtag('js', new Date());" +
+              "gtag('config', 'G-0237X6C4K5');",
           }}
         />
 
