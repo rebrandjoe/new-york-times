@@ -6,7 +6,7 @@ export function WhoIAm() {
       <div className="mx-auto max-w-3xl space-y-5 text-base leading-relaxed text-gray-secondary-light sm:text-lg">
         <p>
           Joseph Mmwa is a Kenyan health journalist and the founder and editor of
-          Mmwa Health Bureau, a Kenyan health news publication focused on making health
+          The Mmwa Health Bureau, a Kenyan health news publication focused on making health
           and medical news clear, accessible and meaningful to everyone.
         </p>
         <p>
