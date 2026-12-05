@@ -47,7 +47,7 @@ export function WhyItMatters() {
             <p>
               Artificial intelligence may assist aspects of research and content
               production, but it does not replace editorial responsibility. I remain
-              responsible for the material published under the Joseph Mmwa name.
+              responsible for the material published under the Mmwa Health Media name.
             </p>
             <p>
               Read more about my{" "}
