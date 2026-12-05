@@ -19,7 +19,7 @@ export function LogoMark({
     >
       <Image
         src={SUPABASE_LOGO_URL}
-        alt="Mmwa Health Media Logo"
+        alt="Mmwa Health Bureau Logo"
         fill
         className="object-cover"
         sizes={`${size}px`}
@@ -36,7 +36,7 @@ export function LogoMarkLink({
   className?: string;
 }) {
   return (
-    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="Mmwa Health Media home">
+    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="Mmwa Health Bureau home">
       <LogoMark size={size} />
     </Link>
   );
@@ -48,7 +48,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
       <LogoMark size={36} />
       <span>
         <span className="text-white">Mmwa Health</span>{" "}
-        <span className="text-accent">Media</span>
+        <span className="text-accent">Bureau</span>
       </span>
     </span>
   );
