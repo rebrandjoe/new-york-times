@@ -2,26 +2,24 @@ import Link from "next/link";
 
 export function Premium() {
   return (
-    <section aria-labelledby="premium-heading" className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="flex flex-col items-start gap-6 border border-accent p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            Premium
-          </p>
-          <h2 id="premium-heading" className="mt-3 font-serif text-2xl font-extrabold text-white sm:text-3xl">
-            Go deeper with a JOSEPH MMWA subscription
+    <section className="border-y border-charcoal bg-charcoal-deep">
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Premium</p>
+          <h2 className="mt-3 font-serif text-3xl font-extrabold text-white sm:text-4xl">
+            Go deeper with a Mmwa Health Media subscription
           </h2>
-          <p className="mt-3 max-w-xl text-sm text-gray-secondary-light sm:text-base">
-            Unlock full access to in-depth reporting, expert analysis, and the complete
-            archive.
+          <p className="mt-4 text-sm leading-relaxed text-gray-secondary-light sm:text-base">
+            Unlock full access to premium reports, deeper analysis and an ad-light reading
+            experience supporting independent health journalism.
           </p>
+          <Link
+            href="/premium"
+            className="focus-ring mt-8 inline-flex items-center justify-center border border-accent bg-accent px-6 py-3 text-sm font-bold uppercase tracking-wider text-black transition-colors hover:bg-transparent hover:text-accent"
+          >
+            View plans
+          </Link>
         </div>
-        <Link
-          href="/premium"
-          className="focus-ring shrink-0 bg-accent px-6 py-3 text-sm font-bold text-black transition-opacity hover:opacity-90"
-        >
-          Subscribe
-        </Link>
       </div>
     </section>
   );

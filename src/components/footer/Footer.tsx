@@ -58,13 +58,13 @@ export function Footer() {
 
             <div className="mx-auto mt-10 max-w-2xl space-y-2 border-t border-charcoal pt-8 text-center">
               <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-white">
-                About Joseph Mmwa
+                About Mmwa Health Media
               </h4>
               <p className="text-xs leading-relaxed text-gray-secondary-light">
-                Joseph Mmwa is a health journalism platform delivering news, reporting and analysis
+                Mmwa Health Media is a health journalism platform delivering news, reporting and analysis
                 on the medical and public health developments shaping Kenya, Africa and the world.
                 From disease outbreaks and vaccines to medical breakthroughs, pharmaceutical
-                developments, healthcare policy and scientific research, Joseph Mmwa brings readers
+                developments, healthcare policy and scientific research, Mmwa Health Media brings readers
                 credible information, evidence-based reporting and context to understand the stories
                 shaping global health and medicine.
               </p>
@@ -84,7 +84,7 @@ export function Footer() {
             isAboutPage ? "pt-2" : "mt-10 border-t border-charcoal pt-6"
           }`}
         >
-          <p className="text-xs text-gray-muted">© 2026 Joseph Mmwa. All rights reserved</p>
+          <p className="text-xs text-gray-muted">© 2026 Mmwa Health Media. All rights reserved</p>
         </div>
       </div>
     </footer>
