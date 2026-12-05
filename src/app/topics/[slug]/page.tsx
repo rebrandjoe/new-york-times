@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ListItemCard } from "@/components/ArticleCard";
-import { getPublishedArticles, getTopicBySlug } from "@/lib/cms/queries";
+import { getPublishedArticles, getTopics } from "@/lib/cms/queries";
 import { toHomepageArticle } from "@/lib/cms/mappers";
+import { TopicArticlesClient } from "@/components/TopicArticlesClient";
 
-type Props = { params: Promise<{ slug: string }> };
+export async function generateStaticParams() {
+  const topics = await getTopics();
+  return topics.map((topic) => ({ slug: topic.slug }));
+}
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
-  const topic = await getTopicBySlug(slug);
+  const topics = await getTopics();
+  const topic = topics.find((t) => t.slug === slug);
   if (!topic) return { title: "Topic" };
 
   return {
@@ -21,27 +29,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function TopicPage({ params }: Props) {
+export default async function TopicPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-  const topic = await getTopicBySlug(slug);
+  const topics = await getTopics();
+  const topic = topics.find((t) => t.slug === slug);
   if (!topic) notFound();
 
-  const rows = await getPublishedArticles({ topicSlug: topic.slug, limit: 30 });
+  const rows = await getPublishedArticles({ topicSlug: slug, limit: 100 });
   const articles = rows.map(toHomepageArticle);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Topic</p>
-      <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">{topic.name}</h1>
-      {articles.length === 0 ? (
-        <p className="mt-10 text-base text-gray-secondary-light">No stories in this topic yet.</p>
-      ) : (
-        <div className="mt-10">
-          {articles.map((article) => (
-            <ListItemCard key={article.id} article={article} />
-          ))}
-        </div>
-      )}
+      <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">
+        {topic.name}
+      </h1>
+
+      <TopicArticlesClient
+        articles={articles as any}
+        topicName={topic.name}
+        topicSlug={topic.slug}
+      />
     </div>
   );
 }
