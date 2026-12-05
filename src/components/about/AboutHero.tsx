@@ -6,14 +6,13 @@ export function AboutHero() {
   return (
     <section className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-6 lg:px-8 lg:pt-16">
       <div className="mx-auto max-w-3xl text-center">
-        {/* Brand mark first — striking open */}
         <div className="flex justify-center">
           <LogoMark size={168} className="sm:hidden ring-1 ring-charcoal" />
           <LogoMark size={220} className="hidden sm:inline-block ring-1 ring-charcoal" />
         </div>
 
         <h1 className="mt-8 font-serif text-5xl font-extrabold leading-[1.05] tracking-tight text-white sm:mt-10 sm:text-6xl lg:text-7xl">
-          Mmwa Health Bureau
+          The Mmwa Health Bureau
         </h1>
         <p className="mt-5 text-lg font-medium text-accent sm:mt-6 sm:text-xl">
           If it's health, it's here
@@ -25,13 +24,12 @@ export function AboutHero() {
           imageSrc={AUTHOR_PHOTO_SRC}
           imageAlt={AUTHOR_PHOTO_ALT}
         />
-        {/* Name in accent; role in same weight/font as “My approach to journalism is simple:” */}
         <figcaption className="mt-3 text-left">
           <p className="text-base font-semibold tracking-tight text-accent sm:text-lg">
             Joseph Mmwa
           </p>
           <p className="mt-1 text-base font-semibold leading-snug text-offwhite sm:text-lg">
-            Health Journalist and Founder of Mmwa Health Bureau
+            Health Journalist and Founder of The Mmwa Health Bureau
           </p>
         </figcaption>
       </figure>
