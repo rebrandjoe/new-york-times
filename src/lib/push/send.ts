@@ -35,7 +35,7 @@ export async function sendNewArticlePush(article: { title: string; slug: string 
   if (error || !subscriptions?.length) return;
 
   const payload = JSON.stringify({
-    title: "Mmwa Health Bureau",
+    title: "The Mmwa Health Bureau",
     body: article.title,
     url: `${process.env.NEXT_PUBLIC_SITE_URL}/article/${article.slug}`,
   });
@@ -46,21 +46,27 @@ export async function sendNewArticlePush(article: { title: string; slug: string 
     subscriptions.map(async (sub) => {
       try {
         await webpush.sendNotification(
-          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth },
+          },
           payload
         );
       } catch (err: unknown) {
-        const statusCode = (err as { statusCode?: number })?.statusCode;
+        const statusCode =
+          err && typeof err === "object" && "statusCode" in err
+            ? (err as { statusCode?: number }).statusCode
+            : undefined;
         if (statusCode === 404 || statusCode === 410) {
           staleEndpoints.push(sub.endpoint);
         } else {
-          console.error("[push] send failed for one subscriber:", err);
+          console.error("[push] send failed for", sub.endpoint, err);
         }
       }
     })
   );
 
-  if (staleEndpoints.length > 0) {
+  if (staleEndpoints.length) {
     await supabase.from("push_subscriptions").delete().in("endpoint", staleEndpoints);
   }
 }
