@@ -4,7 +4,7 @@ import { getTopics } from "@/lib/cms/queries";
 
 export const metadata: Metadata = {
   title: "Topics",
-  description: "Browse all health topics covered by JOSEPH MMWA.",
+  description: "Browse all health topics covered by Mmwa Health Bureau.",
   alternates: { canonical: "/topics" },
   openGraph: {
     url: "/topics",
@@ -17,7 +17,7 @@ export default async function TopicsIndexPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-        JOSEPH MMWA
+        Mmwa Health Bureau
       </p>
       <h1 className="mt-4 font-serif text-4xl font-extrabold text-white sm:text-5xl">
         All Topics
