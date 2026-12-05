@@ -4,7 +4,7 @@ import { AuthTabsPage } from "@/components/form/AuthTabsPage";
 
 export const metadata: Metadata = {
   title: "Create Your Account",
-  description: "Create your Mmwa Health Bureau account.",
+  description: "Create your account with The Mmwa Health Bureau.",
 };
 
 export default function SignUpPage() {

@@ -4,7 +4,7 @@ import { AuthTabsPage } from "@/components/form/AuthTabsPage";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in to your Mmwa Health Bureau account.",
+  description: "Sign in to your account with The Mmwa Health Bureau.",
 };
 
 export default function SignInPage() {

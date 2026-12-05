@@ -3,7 +3,7 @@ import { CategoryArchive } from "@/components/category/CategoryArchive";
 
 export const metadata: Metadata = {
   title: "Kenya",
-  description: "Health and medical news from Kenya, reported by Mmwa Health Bureau.",
+  description: "Health and medical news from Kenya, reported by The Mmwa Health Bureau.",
   alternates: { canonical: "/kenya" },
 };
 

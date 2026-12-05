@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
-import { HeaderBrand, PublicationName, Tagline, WordmarkLink } from "@/components/Wordmark";
+import { LogoMark, PublicationName, Tagline, WordmarkLink } from "@/components/Wordmark";
 import { signOutAction } from "@/lib/actions/auth";
 import { ADMIN_EMAIL } from "@/lib/constants";
 import { useAuthUser } from "@/lib/hooks/useAuthUser";
@@ -32,105 +32,96 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
     <header className="sticky top-0 z-50 bg-black">
       <LiveTicker headline={ticker?.headline ?? null} href={ticker?.href ?? null} />
 
-      {/* Brand row: logo left; two-line publication name + actions top-right */}
+      {/* Brand row: logo left; two-line publication name top-right on all breakpoints */}
       <div
         className={`mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 ${
-          isAboutPage ? "py-3" : "py-4"
+          isAboutPage ? "py-3" : "py-3 sm:py-4"
         }`}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
+          {/* Left: logo (+ tagline from sm up). Name is never on the left. */}
+          <div className="min-w-0 shrink-0">
             {!isAboutPage && (
               <>
-                {/* Mobile/tablet: logo + two-line name together on the left for clarity */}
-                <div className="md:hidden">
-                  <HeaderBrand className="text-xl" />
-                  <Tagline className="mt-1 text-xs text-gray-secondary" />
-                </div>
-                {/* Desktop: logo alone on the left */}
-                <div className="hidden md:block">
-                  <Link href="/" className="focus-ring inline-flex" aria-label="The Mmwa Health Bureau home">
-                    <span className="relative block h-10 w-10 overflow-hidden rounded-full border border-charcoal bg-black">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/WhatsApp%20Image%202026-09-13%20at%2014.28.22%20(1).jpeg"
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    </span>
-                  </Link>
-                  <Tagline className="mt-1 text-xs text-gray-secondary sm:text-sm" />
-                </div>
+                <Link
+                  href="/"
+                  className="focus-ring inline-flex"
+                  aria-label="The Mmwa Health Bureau home"
+                >
+                  <LogoMark size={36} className="sm:hidden" />
+                  <LogoMark size={40} className="hidden sm:block" />
+                </Link>
+                <Tagline className="mt-1 hidden text-xs text-gray-secondary sm:block sm:text-sm" />
               </>
             )}
           </div>
 
-          {/* Desktop: two-line publication name top-right, then actions */}
-          <div className="hidden items-start gap-5 pt-0.5 md:flex">
-            {!isAboutPage && (
-              <Link href="/" className="focus-ring shrink-0" aria-label="The Mmwa Health Bureau home">
-                <PublicationName align="right" className="text-xl lg:text-2xl" />
-              </Link>
-            )}
+          {/* Right: two-line name + controls. Same name treatment at every width. */}
+          <div className="flex min-w-0 items-start gap-2.5 sm:gap-4 md:gap-5">
             {!isAboutPage && (
               <Link
-                href="/search"
-                aria-label="Search"
-                className="focus-ring mt-1 text-offwhite transition-colors hover:text-accent"
+                href="/"
+                className="focus-ring shrink-0"
+                aria-label="The Mmwa Health Bureau home"
               >
-                <SearchIcon className="h-5 w-5" />
+                <PublicationName
+                  align="right"
+                  className="text-base sm:text-lg md:text-xl lg:text-2xl"
+                />
               </Link>
             )}
-            {user === undefined ? (
-              <span className="mt-1 inline-block h-5 w-14" aria-hidden="true" />
-            ) : user ? (
-              <div className="mt-1 flex items-center gap-5">
-                {isAdmin && (
-                  <Link
-                    href="/admin"
-                    className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
-                  >
-                    Admin
-                  </Link>
-                )}
-                <form action={signOutAction}>
-                  <button
-                    type="submit"
-                    className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
-                  >
-                    Sign out
-                  </button>
-                </form>
-              </div>
-            ) : (
-              <Link
-                href="/sign-in"
-                className="focus-ring mt-1 text-sm font-semibold text-offwhite transition-colors hover:text-accent"
-              >
-                Sign in
-              </Link>
-            )}
-            <Link
-              href="/premium"
-              className="focus-ring mt-0.5 bg-accent px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90"
-            >
-              Subscribe
-            </Link>
-          </div>
 
-          <div className="flex items-center gap-2 pt-1 md:hidden">
             {!isAboutPage && (
               <Link
                 href="/search"
                 aria-label="Search"
-                className="focus-ring text-offwhite touch-manipulation"
+                className="focus-ring mt-1 text-offwhite transition-colors hover:text-accent touch-manipulation"
               >
                 <SearchIcon className="h-5 w-5" />
               </Link>
             )}
+
+            <div className="hidden items-start gap-5 md:flex">
+              {user === undefined ? (
+                <span className="mt-1 inline-block h-5 w-14" aria-hidden="true" />
+              ) : user ? (
+                <div className="mt-1 flex items-center gap-5">
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
+                    >
+                      Admin
+                    </Link>
+                  )}
+                  <form action={signOutAction}>
+                    <button
+                      type="submit"
+                      className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
+                    >
+                      Sign out
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <Link
+                  href="/sign-in"
+                  className="focus-ring mt-1 text-sm font-semibold text-offwhite transition-colors hover:text-accent"
+                >
+                  Sign in
+                </Link>
+              )}
+              <Link
+                href="/premium"
+                className="focus-ring mt-0.5 bg-accent px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90"
+              >
+                Subscribe
+              </Link>
+            </div>
+
             <button
               type="button"
-              className="focus-ring text-offwhite touch-manipulation"
+              className="focus-ring mt-1 text-offwhite touch-manipulation md:hidden"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
               aria-expanded={drawerOpen}

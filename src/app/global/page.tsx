@@ -3,7 +3,7 @@ import { CategoryArchive } from "@/components/category/CategoryArchive";
 
 export const metadata: Metadata = {
   title: "Global",
-  description: "Global health and medical news, reported by Mmwa Health Bureau.",
+  description: "Global health and medical news, reported by The Mmwa Health Bureau.",
   alternates: { canonical: "/global" },
 };
 
