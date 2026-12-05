@@ -12,12 +12,12 @@ import {
 export const metadata: Metadata = {
   title: "Corrections & Fact-Checking",
   description:
-    "How JOSEPH MMWA verifies health and medical claims before publication, and how factual errors are corrected after.",
+    "How Mmwa Health Media verifies health and medical claims before publication, and how factual errors are corrected after.",
   alternates: { canonical: "/corrections-and-fact-checking" },
   openGraph: {
-    title: "Corrections & Fact-Checking — Joseph Mmwa",
+    title: "Corrections & Fact-Checking — Mmwa Health Media",
     description:
-      "How JOSEPH MMWA verifies health and medical claims before publication, and how factual errors are corrected after.",
+      "How Mmwa Health Media verifies health and medical claims before publication, and how factual errors are corrected after.",
     url: "/corrections-and-fact-checking",
   },
 };
@@ -35,7 +35,7 @@ export default function CorrectionsAndFactCheckingPage() {
         lack context. A claim can come from a respected institution and still require scrutiny.
       </PolicyParagraph>
       <PolicyParagraph>
-        At JOSEPH MMWA, fact-checking begins with a fundamental question:
+        At Mmwa Health Media, fact-checking begins with a fundamental question:
       </PolicyParagraph>
       <PolicyLead>
         What evidence supports this claim, and does that evidence justify the way it is presented?
@@ -105,8 +105,7 @@ export default function CorrectionsAndFactCheckingPage() {
         <PolicySubheading>Attribute</PolicySubheading>
         <PolicyParagraph>
           I identify where information originated and distinguish between my own reporting, findings
-          from researchers, statements from institutions and reporting published by other
-          journalists.
+          from researchers, statements from institutions and reporting published by other journalists.
         </PolicyParagraph>
         <PolicyParagraph>
           Where information comes from an external publication or original reporter, I seek to
@@ -116,8 +115,8 @@ export default function CorrectionsAndFactCheckingPage() {
 
         <PolicySubheading>Review</PolicySubheading>
         <PolicyParagraph>
-          Before publication, I assess whether the article's claims, quotations, figures,
-          headline and conclusions are supported by the available evidence.
+          Before publication, I assess whether the article's claims, quotations, figures, headline and
+          conclusions are supported by the available evidence.
         </PolicyParagraph>
         <PolicyParagraph>
           I pay particular attention to details that could materially change the meaning of a story,
@@ -127,10 +126,12 @@ export default function CorrectionsAndFactCheckingPage() {
 
         <PolicySubheading>2. Research must be understood in context</PolicySubheading>
         <PolicyParagraph>
-          Scientific findings can be misrepresented even when individual facts are technically
-          correct. Context matters.
+          Scientific findings can be misrepresented even when individual facts are technically correct.
+          Context matters.
         </PolicyParagraph>
-        <PolicyParagraph>I pay particular attention to distinctions such as:</PolicyParagraph>
+        <PolicyParagraph>
+          I pay particular attention to distinctions such as:
+        </PolicyParagraph>
         <PolicyList
           items={[
             "Laboratory research versus research involving humans.",
@@ -168,14 +169,14 @@ export default function CorrectionsAndFactCheckingPage() {
           institutional affiliations and potential conflicts of interest.
         </PolicyParagraph>
         <PolicyParagraph>
-          I distinguish between an expert's interpretation and established findings. I also
-          consider whether a source has direct knowledge of the issue being discussed.
+          I distinguish between an expert's interpretation and established findings. I also consider
+          whether a source has direct knowledge of the issue being discussed.
         </PolicyParagraph>
         <PolicyParagraph>
           When a material claim requires clarification or a response from a relevant institution or
           individual, I may seek comment from the appropriate source. Where such contact is material
-          to the story, I aim to represent the response fairly and distinguish a response received
-          from a request that remains unanswered.
+          to the story, I aim to represent the response fairly and distinguish a response received from
+          a request that remains unanswered.
         </PolicyParagraph>
         <PolicyParagraph>
           I do not invent expert opinions, interviews, quotations or institutional responses.
@@ -187,16 +188,16 @@ export default function CorrectionsAndFactCheckingPage() {
           of information, but they are not automatically conclusive evidence.
         </PolicyParagraph>
         <PolicyParagraph>
-          I assess what the announcement establishes, what evidence it provides and whether its
-          claims require further verification.
+          I assess what the announcement establishes, what evidence it provides and whether its claims
+          require further verification.
         </PolicyParagraph>
         <PolicyParagraph>
           Where an institution describes a development as a breakthrough, a first, a major advance or
           a success, I seek to establish whether the available evidence supports that description.
         </PolicyParagraph>
         <PolicyParagraph>
-          I distinguish between what an organisation says, what the underlying evidence shows and
-          what remains uncertain.
+          I distinguish between what an organisation says, what the underlying evidence shows and what
+          remains uncertain.
         </PolicyParagraph>
 
         <PolicySubheading>5. Statistics and numerical claims</PolicySubheading>
@@ -213,8 +214,8 @@ export default function CorrectionsAndFactCheckingPage() {
           outcomes and percentages from absolute numbers.
         </PolicyParagraph>
         <PolicyParagraph>
-          I do not knowingly change a figure's meaning through selective presentation,
-          misleading comparisons or the removal of important context.
+          I do not knowingly change a figure's meaning through selective presentation, misleading
+          comparisons or the removal of important context.
         </PolicyParagraph>
         <PolicyParagraph>
           If a statistic cannot be traced to a sufficiently reliable source, I assess whether it can
@@ -226,23 +227,21 @@ export default function CorrectionsAndFactCheckingPage() {
           Breaking health news may emerge before all relevant details are available.
         </PolicyParagraph>
         <PolicyParagraph>
-          In such situations, I distinguish confirmed information from preliminary reports,
-          attributed claims and details that remain under verification.
+          In such situations, I distinguish confirmed information from preliminary reports, attributed
+          claims and details that remain under verification.
         </PolicyParagraph>
         <PolicyParagraph>
           I identify uncertainty where it matters and update stories when material new information
           becomes available.
         </PolicyParagraph>
         <PolicyParagraph>
-          Speed does not justify presenting an unconfirmed claim as established fact. If the
-          available evidence is insufficient, I may wait for confirmation, narrow the claim or
-          explain what remains unknown.
+          Speed does not justify presenting an unconfirmed claim as established fact. If the available
+          evidence is insufficient, I may wait for confirmation, narrow the claim or explain what
+          remains unknown.
         </PolicyParagraph>
 
         <PolicySubheading>7. Viral claims and misinformation</PolicySubheading>
-        <PolicyParagraph>
-          <strong className="text-white">Virality is not verification.</strong>
-        </PolicyParagraph>
+        <PolicyParagraph>Virality is not verification.</PolicyParagraph>
         <PolicyParagraph>
           A claim repeated across social media does not become more reliable because it has attracted
           attention or been shared by prominent accounts.
@@ -270,8 +269,8 @@ export default function CorrectionsAndFactCheckingPage() {
         <PolicyParagraph>
           AI systems can misinterpret research, invent references, omit qualifications and produce
           inaccurate conclusions. Where AI identifies a source or makes a factual claim, I seek to
-          check it against the original material or another appropriate reliable source before
-          relying on it.
+          check it against the original material or another appropriate reliable source before relying
+          on it.
         </PolicyParagraph>
         <PolicyParagraph>
           AI does not replace source verification or editorial judgment. I remain responsible for the
@@ -324,9 +323,9 @@ export default function CorrectionsAndFactCheckingPage() {
         <PolicySubheading>Corrections, updates and clarifications</PolicySubheading>
         <PolicyParagraph>These terms describe different editorial actions.</PolicyParagraph>
         <PolicyParagraph>
-          <strong className="text-white">Correction:</strong> Addresses information that was
-          published inaccurately or incorrectly. For a material error, I aim to identify the
-          correction and explain what has changed.
+          <strong className="text-white">Correction:</strong> Addresses information that was published
+          inaccurately or incorrectly. For a material error, I aim to identify the correction and
+          explain what has changed.
         </PolicyParagraph>
         <PolicyParagraph>
           <strong className="text-white">Update:</strong> Adds new verified information or
@@ -334,8 +333,8 @@ export default function CorrectionsAndFactCheckingPage() {
           necessarily mean the original article was wrong.
         </PolicyParagraph>
         <PolicyParagraph>
-          <strong className="text-white">Clarification:</strong> Makes wording or context clearer
-          where the original presentation could reasonably have caused misunderstanding, even if the
+          <strong className="text-white">Clarification:</strong> Makes wording or context clearer where
+          the original presentation could reasonably have caused misunderstanding, even if the
           underlying facts were not necessarily incorrect.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -364,28 +363,31 @@ export default function CorrectionsAndFactCheckingPage() {
 
         <PolicySubheading>Corrections to developing stories</PolicySubheading>
         <PolicyParagraph>
-          An article may be accurate based on the information available at the time of publication
-          and later require an update as events develop.
+          An article may be accurate based on the information available at the time of publication and
+          later require an update as events develop.
         </PolicyParagraph>
         <PolicyParagraph>
           However, new information does not automatically excuse an earlier factual error. If the
-          original article contained a material inaccuracy, I assess whether a correction is
-          warranted in addition to any update.
+          original article contained a material inaccuracy, I assess whether a correction is warranted
+          in addition to any update.
         </PolicyParagraph>
         <PolicyParagraph>
-          Where a significant change affects the meaning of a story, readers should not be left with
-          a misleading impression of what was originally reported.
+          Where a significant change affects the meaning of a story, readers should not be left with a
+          misleading impression of what was originally reported.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="10. How readers can request a correction">
         <PolicyParagraph>
-          Readers are encouraged to report potential factual errors, misleading claims or problems
-          with source attribution.
+          Readers are encouraged to report potential factual errors, misleading claims or problems with
+          source attribution.
         </PolicyParagraph>
-        <PolicyParagraph>Send correction requests to:</PolicyParagraph>
         <PolicyParagraph>
-          <a href="mailto:contact@josephmmwa.com" className="font-semibold text-accent hover:underline">
+          Send correction requests to:{" "}
+          <a
+            href="mailto:contact@josephmmwa.com"
+            className="font-semibold text-accent hover:underline"
+          >
             contact@josephmmwa.com
           </a>
         </PolicyParagraph>
@@ -407,24 +409,24 @@ export default function CorrectionsAndFactCheckingPage() {
           credible concerns deserve consideration.
         </PolicyParagraph>
         <PolicyParagraph>
-          Where further information is necessary, I may seek clarification before deciding what
-          action is appropriate.
+          Where further information is necessary, I may seek clarification before deciding what action
+          is appropriate.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="11. Accountability and transparency">
         <PolicyParagraph>
-          I believe trust is strengthened when readers can understand how information was assessed
-          and when mistakes are acknowledged.
+          I believe trust is strengthened when readers can understand how information was assessed and
+          when mistakes are acknowledged.
         </PolicyParagraph>
         <PolicyParagraph>
-          I aim to make corrections clear enough for readers to understand what changed and why. I
-          also seek to preserve the distinction between an error, a legitimate update and a change in
+          I aim to make corrections clear enough for readers to understand what changed and why. I also
+          seek to preserve the distinction between an error, a legitimate update and a change in
           scientific understanding.
         </PolicyParagraph>
         <PolicyParagraph>
-          A correction is not proof that all journalism has failed. Refusing to address a known
-          material error undermines accountability.
+          A correction is not proof that all journalism has failed. Refusing to address a known material
+          error undermines accountability.
         </PolicyParagraph>
         <PolicyParagraph>
           When evidence shows that a report was wrong, I will seek to correct the record rather than
@@ -451,13 +453,13 @@ export default function CorrectionsAndFactCheckingPage() {
           promptly?
         </PolicyLead>
         <PolicyParagraph>
-          These questions guide my approach to fact-checking and corrections at JOSEPH MMWA.
+          These questions guide my approach to fact-checking and corrections at Mmwa Health Media.
         </PolicyParagraph>
-        <PolicyLead>
+        <PolicyParagraph>
           The objective is not to claim that errors are impossible. It is to make evidence central to
           publication, treat readers fairly and take responsibility when the record needs to be
           corrected.
-        </PolicyLead>
+        </PolicyParagraph>
       </PolicySection>
     </PolicyPage>
   );
