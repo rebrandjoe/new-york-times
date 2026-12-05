@@ -114,7 +114,7 @@ export function LeadNews({ articles }: { articles: Article[] }) {
       <div
         ref={trackRef}
         className="flex gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
-        style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+        style={{ scrollSnapType: "x mandatory", touchAction: "pan-x pan-y" }}
         onPointerDown={onTrackPointerDown}
         onPointerMove={onTrackPointerMove}
       >
@@ -135,43 +135,36 @@ export function LeadNews({ articles }: { articles: Article[] }) {
               priority={i === 0}
               className="aspect-[16/10] w-full rounded-sm"
             />
-            <div className="mt-4">
-              {article.category?.name && (
-                <span className="text-xs font-bold uppercase tracking-wider text-accent">
-                  {article.category.name}
-                </span>
-              )}
-              <h3 className="mt-2 font-sans text-xl font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-accent sm:text-2xl">
-                {article.headline}
-              </h3>
-              {article.description && (
-                <p className="mt-2 line-clamp-2 text-sm text-gray-secondary-light">
-                  {article.description}
-                </p>
-              )}
-              <p className="mt-2 text-xs text-gray-muted">
-                {article.publication.date}
-                <span aria-hidden className="mx-1.5">
-                  ·
-                </span>
-                {article.publication.readTime}
+            {article.category?.name && (
+              <span className="mt-3 block text-xs font-bold uppercase tracking-wider text-accent">
+                {article.category.name}
+              </span>
+            )}
+            <h3 className="mt-2 font-serif text-xl font-extrabold leading-snug text-white transition-colors group-hover:text-accent sm:text-2xl">
+              {article.title}
+            </h3>
+            {article.dek && (
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-gray-secondary-light sm:text-base">
+                {article.dek}
               </p>
-            </div>
+            )}
           </Link>
         ))}
       </div>
 
       {count > 1 && (
-        <div className="mt-5 flex justify-center gap-1.5" aria-hidden>
+        <div className="mt-5 flex justify-center gap-2" role="tablist" aria-label="Top stories">
           {articles.map((_, i) => (
             <button
               key={i}
               type="button"
-              onClick={() => scrollToIndex(i)}
-              className={`h-1.5 rounded-full transition-all ${
-                i === index ? "w-6 bg-accent" : "w-1.5 bg-charcoal hover:bg-gray-muted"
-              }`}
+              role="tab"
+              aria-selected={i === index}
               aria-label={`Go to story ${i + 1}`}
+              onClick={() => scrollToIndex(i)}
+              className={`h-2 w-2 rounded-full transition-colors ${
+                i === index ? "bg-accent" : "bg-charcoal hover:bg-gray-muted"
+              }`}
             />
           ))}
         </div>
