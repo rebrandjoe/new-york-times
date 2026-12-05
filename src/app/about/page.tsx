@@ -7,14 +7,14 @@ import { WhyItMatters } from "@/components/about/WhyItMatters";
 import { AboutContactCta } from "@/components/about/AboutContactCta";
 
 export const metadata: Metadata = {
-  title: "About Mmwa Health Media",
+  title: "About Mmwa Health Bureau",
   description:
-    "Joseph Mmwa is a Kenyan health journalist and the founder and editor of Mmwa Health Media, a Kenyan health journalism publication covering Kenya, Africa and the world.",
+    "Joseph Mmwa is a Kenyan health journalist and the founder and editor of Mmwa Health Bureau, a Kenyan health news publication covering Kenya, Africa and the world.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About Mmwa Health Media",
+    title: "About Mmwa Health Bureau",
     description:
-      "Joseph Mmwa is a Kenyan health journalist and the founder and editor of Mmwa Health Media, a Kenyan health journalism publication covering Kenya, Africa and the world.",
+      "Joseph Mmwa is a Kenyan health journalist and the founder and editor of Mmwa Health Bureau, a Kenyan health news publication covering Kenya, Africa and the world.",
     url: "/about",
   },
 };
