@@ -36,7 +36,7 @@ export function AboutContactCta() {
 
       <div className="mx-auto mt-16 max-w-2xl border-t border-charcoal pt-12 text-center">
         <h2 className="font-serif text-2xl font-extrabold text-white sm:text-3xl">
-          Advertise with Mmwa Health Bureau
+          Advertise with The Mmwa Health Bureau
         </h2>
         <p className="mt-4 text-base leading-relaxed text-gray-secondary-light sm:text-lg">
           Reach audiences engaged with the stories shaping health and medicine through
@@ -46,7 +46,7 @@ export function AboutContactCta() {
           href="/advertise"
           className="focus-ring mt-6 inline-block border border-charcoal px-6 py-3 text-sm font-semibold text-offwhite transition-colors hover:border-accent hover:text-accent"
         >
-          Advertise with Mmwa Health Bureau →
+          Advertise with The Mmwa Health Bureau →
         </Link>
       </div>
 
@@ -57,7 +57,7 @@ export function AboutContactCta() {
 
       <div className="mt-20 flex flex-col items-center border-t border-charcoal pt-12 text-center">
         <LogoMark size={72} className="ring-1 ring-charcoal" />
-        <p className="mt-4 font-serif text-lg font-bold text-white">Mmwa Health Bureau</p>
+        <p className="mt-4 font-serif text-lg font-bold text-white">The Mmwa Health Bureau</p>
         <Tagline className="mt-1 text-sm text-gray-secondary sm:text-base" />
       </div>
     </section>
