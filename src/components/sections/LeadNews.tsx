@@ -34,6 +34,8 @@ export function LeadNews({ articles }: { articles: Article[] }) {
   const onTrackPointerDown = useCallback((e: React.PointerEvent) => {
     pointerStart.current = { x: e.clientX, y: e.clientY };
     didDrag.current = false;
+    // Stop auto-swipe so it cannot fight the user's vertical page scroll.
+    setPaused(true);
   }, []);
 
   const onTrackPointerMove = useCallback((e: React.PointerEvent) => {
@@ -53,6 +55,10 @@ export function LeadNews({ articles }: { articles: Article[] }) {
   useEffect(() => {
     if (count < 2 || paused) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    // Phones: auto-swipe competes with vertical page scroll and feels laggy.
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none), (pointer: coarse)").matches) {
       return;
     }
 
@@ -113,8 +119,8 @@ export function LeadNews({ articles }: { articles: Article[] }) {
 
       <div
         ref={trackRef}
-        className="flex gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
-        style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+        className="flex gap-5 overflow-x-auto overscroll-x-contain pb-1 sm:scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
+        style={{ scrollSnapType: "x mandatory", overscrollBehaviorX: "contain" }}
         onPointerDown={onTrackPointerDown}
         onPointerMove={onTrackPointerMove}
       >

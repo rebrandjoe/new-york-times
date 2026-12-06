@@ -5,24 +5,22 @@ import Link from "next/link";
 import { ArticleImage } from "@/components/ArticleImage";
 import type { Article } from "@/lib/types";
 
-const INTERVAL_MS = 4000;
+const INTERVAL_MS = 4500;
 
 /**
- * Horizontal story strip — auto-swipes left every few seconds.
- * Pauses on hover/focus; respects prefers-reduced-motion.
+ * Compact horizontal story strip used on section pages.
  */
 export function StoryCarousel({
+  title,
   articles,
-  title = "More to read",
 }: {
+  title: string;
   articles: Article[];
-  title?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = articles.length;
-  // Tap vs swipe: first touch must open the article, not wait for a second tap.
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const didDrag = useRef(false);
 
@@ -38,6 +36,8 @@ export function StoryCarousel({
   const onTrackPointerDown = useCallback((e: React.PointerEvent) => {
     pointerStart.current = { x: e.clientX, y: e.clientY };
     didDrag.current = false;
+    // Stop auto-swipe so it cannot fight the user's vertical page scroll.
+    setPaused(true);
   }, []);
 
   const onTrackPointerMove = useCallback((e: React.PointerEvent) => {
@@ -59,6 +59,10 @@ export function StoryCarousel({
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
+    // Phones: auto-swipe competes with vertical page scroll and feels laggy.
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+      return;
+    }
 
     const id = window.setInterval(() => {
       setIndex((prev) => {
@@ -66,9 +70,7 @@ export function StoryCarousel({
         const el = trackRef.current;
         if (el) {
           const child = el.children[next] as HTMLElement | undefined;
-          if (child) {
-            el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
-          }
+          if (child) el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
         }
         return next;
       });
@@ -122,8 +124,8 @@ export function StoryCarousel({
 
         <div
           ref={trackRef}
-          className="flex gap-4 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+          className="flex gap-4 overflow-x-auto overscroll-x-contain pb-1 sm:scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ scrollSnapType: "x mandatory", overscrollBehaviorX: "contain" }}
           onPointerDown={onTrackPointerDown}
           onPointerMove={onTrackPointerMove}
         >
@@ -138,16 +140,16 @@ export function StoryCarousel({
             >
               <ArticleImage
                 image={article.image}
-                sizes="240px"
+                sizes="(min-width: 640px) 240px, 72vw"
                 className="aspect-[16/10] w-full rounded-sm"
               />
-              <div className="mt-2.5">
+              <div className="mt-3">
                 {article.category?.name && (
                   <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
                     {article.category.name}
                   </span>
                 )}
-                <h3 className="mt-1 font-sans text-sm font-bold leading-snug tracking-tight text-white transition-colors group-hover:text-accent sm:text-base">
+                <h3 className="mt-1 font-sans text-sm font-bold leading-snug text-white transition-colors group-hover:text-accent sm:text-base">
                   {article.headline}
                 </h3>
                 <p className="mt-1 text-[11px] text-gray-muted">
