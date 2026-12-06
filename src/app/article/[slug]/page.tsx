@@ -6,15 +6,17 @@ import { resolveCmsArticleMetaDescription } from "@/lib/cms/seo-description";
 import { getPublicComments } from "@/lib/actions/comments";
 import { createClient } from "@/lib/supabase/server";
 import { hasActivePremiumAccess } from "@/lib/premium/access";
-import { SUPABASE_LOGO_URL } from "@/components/Wordmark";
+import {
+  articleCanonicalUrl,
+  buildArticleBreadcrumbs,
+  buildBreadcrumbListSchema,
+  buildNewsArticleSchema,
+  serializeJsonLd,
+} from "@/lib/seo/schema";
+import { DEFAULT_SHARE_IMAGE, SITE_URL } from "@/lib/seo/constants";
 
-const SITE_URL = "https://josephmmwa.com";
 const SUPABASE_STORAGE_ORIGIN = "https://uhkmgirkogzmnkkidcgm.supabase.co";
 const PUBLIC_STORAGE_PATH = "/storage/v1/object/public/";
-/** Fallback share image when an article has no featured image. */
-const DEFAULT_SHARE_IMAGE = `${SITE_URL}/images/joseph-mmwa.jpg`;
-/** Brand mark for publisher logo in schema (prefer square JM logo). */
-const PUBLISHER_LOGO_URL = SUPABASE_LOGO_URL;
 
 // Cache public article HTML for 6 hours — publish still revalidates paths.
 export const revalidate = 21600;
@@ -57,10 +59,11 @@ export async function generateMetadata({
   const article = await getArticleBySlug(slug);
   if (!article) return { title: "Article" };
 
-  const title = article.title;
+  const title = article.seoTitle?.trim() || article.title;
+  // Dedicated SEO meta description only — never excerpt or body.
   const description = resolveCmsArticleMetaDescription(article);
   const canonical = `/article/${article.slug}`;
-  const image = toShareImageUrl(article.featuredImage?.url);
+  const image = toShareImageUrl(article.socialImage?.url || article.featuredImage?.url);
   const alt = article.featuredImage?.altText || article.title;
 
   return {
@@ -118,88 +121,26 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       : Promise.resolve(true),
   ]);
 
-  const canonicalUrl = `${SITE_URL}${articlePath}`;
-  const imageUrl = toShareImageUrl(article.featuredImage?.url);
-  const metaDescription = resolveCmsArticleMetaDescription(article);
-  const sectionName =
-    article.category?.name ||
-    article.topics[0]?.name ||
-    (article.region ? article.region : null) ||
-    "Health";
-  const keywords = [
-    ...article.topics.map((t) => t.name),
-    article.category?.name,
-    article.region,
-    article.country,
-  ].filter((v): v is string => Boolean(v && v.trim()));
+  const canonicalUrl = articleCanonicalUrl(article);
+  const imageUrl = toShareImageUrl(article.socialImage?.url || article.featuredImage?.url);
+  // Dedicated SEO field only — independent of excerpt.
+  const seoDescription = resolveCmsArticleMetaDescription(article);
 
-  const newsArticleLd = {
-    "@context": "https://schema.org",
-    "@type": "NewsArticle",
-    headline: article.title,
-    description: metaDescription,
-    image: [imageUrl],
-    datePublished: article.publicationDate,
-    dateModified: article.updatedAt || article.publicationDate,
-    inLanguage: "en",
-    isAccessibleForFree: !article.premium,
-    articleSection: sectionName,
-    keywords: keywords.length ? keywords.join(", ") : undefined,
-    author: {
-      "@type": "Person",
-      name: article.author?.name || "Joseph Mmwa",
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "The Mmwa Health Bureau",
-      logo: {
-        "@type": "ImageObject",
-        url: PUBLISHER_LOGO_URL,
-      },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonicalUrl,
-    },
-  };
-
-  const breadcrumbLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: sectionName,
-        item: article.category?.slug
-          ? `${SITE_URL}/${article.category.slug === "kenya" || article.category.slug === "global" ? article.category.slug : `topics/${article.category.slug}`}`
-          : `${SITE_URL}/latest`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: article.title,
-        item: canonicalUrl,
-      },
-    ],
-  };
+  const newsArticleLd = buildNewsArticleSchema(article, {
+    imageUrl,
+    seoDescription,
+  });
+  const breadcrumbLd = buildBreadcrumbListSchema(buildArticleBreadcrumbs(article));
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(newsArticleLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
 
       <ArticleView
