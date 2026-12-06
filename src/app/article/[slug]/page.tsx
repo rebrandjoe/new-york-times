@@ -72,7 +72,7 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
-      siteName: "Mmwa Health Bureau",
+      siteName: "The Mmwa Health Bureau",
       images: [
         {
           url: image,
@@ -152,7 +152,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     },
     publisher: {
       "@type": "Organization",
-      name: "Mmwa Health Bureau",
+      name: "The Mmwa Health Bureau",
       logo: {
         "@type": "ImageObject",
         url: PUBLISHER_LOGO_URL,
