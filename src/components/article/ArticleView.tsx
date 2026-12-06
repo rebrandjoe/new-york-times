@@ -205,7 +205,7 @@ export function ArticleView({
 
         {article.topics.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {article.topics.map((topic cont) => (
+            {article.topics.map((topic) => (
               <Link
                 key={topic.id}
                 href={`/topics/${topic.slug}`}
@@ -253,7 +253,7 @@ export function ArticleView({
       ) : null}
 
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-        <BlockBlockRenderer blocks={bodyFirst} sources={bodySources} />
+        <BlockRenderer blocks={bodyFirst} sources={bodySources} />
 
         {/* Mobile/tablet: mid-article swipe (hidden on desktop) */}
         {!premiumLocked && alsoRead.length > 0 && <AlsoReadMid articles={alsoRead} />}
