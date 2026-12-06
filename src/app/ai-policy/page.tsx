@@ -10,12 +10,12 @@ import {
 export const metadata: Metadata = {
   title: "AI Policy",
   description:
-    "How Mmwa Health Bureau uses artificial intelligence — human editorial responsibility, verification standards, and accountability in health journalism.",
+    "How The Mmwa Health Bureau uses artificial intelligence — human editorial responsibility, verification standards, and accountability in health journalism.",
   alternates: { canonical: "/ai-policy" },
   openGraph: {
-    title: "AI Policy — Mmwa Health Bureau",
+    title: "AI Policy — The Mmwa Health Bureau",
     description:
-      "How Mmwa Health Bureau uses artificial intelligence — human editorial responsibility, verification standards, and accountability in health journalism.",
+      "How The Mmwa Health Bureau uses artificial intelligence — human editorial responsibility, verification standards, and accountability in health journalism.",
     url: "/ai-policy",
   },
 };
@@ -27,7 +27,7 @@ export default function AiPolicyPage() {
 
       <PolicyParagraph>
         Artificial intelligence is changing how information is researched, produced, translated and
-        presented. At Mmwa Health Bureau, AI tools may be used to support parts of the editorial process,
+        presented. At The Mmwa Health Bureau, AI tools may be used to support parts of the editorial process,
         including research assistance, information organisation, drafting, editing, transcription,
         translation and the development of editorial workflows.
       </PolicyParagraph>
@@ -42,7 +42,7 @@ export default function AiPolicyPage() {
 
       <PolicySection heading="1. Editorial responsibility">
         <PolicyParagraph>
-          <strong className="text-white">AI tools do not hold editorial authority at Mmwa Health Bureau.</strong>
+          <strong className="text-white">AI tools do not hold editorial authority at The Mmwa Health Bureau.</strong>
         </PolicyParagraph>
         <PolicyParagraph>
           Decisions about which stories to pursue, how to interpret evidence, which sources to trust,
@@ -301,7 +301,7 @@ export default function AiPolicyPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           <strong className="text-white">
-            The responsibility for published journalism remains with Mmwa Health Bureau. It cannot be
+            The responsibility for published journalism remains with The Mmwa Health Bureau. It cannot be
             transferred to an AI system, a software provider or a generated response.
           </strong>
         </PolicyParagraph>
