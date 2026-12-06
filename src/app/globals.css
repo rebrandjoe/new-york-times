@@ -120,27 +120,6 @@ summary {
   }
 }
 
-/* Newspaper-style drop cap for the opening paragraph of an article only */
-.article-body > p:first-of-type::first-letter {
-  float: left;
-  font-family: var(--brand-font-serif);
-  font-size: 3.75em;
-  font-weight: 700;
-  line-height: 0.85;
-  padding-right: 0.12em;
-  padding-top: 0.05em;
-  color: var(--brand-offwhite);
-  /* Keep drop cap balanced on small screens */
-}
-
-@media (max-width: 640px) {
-  .article-body > p:first-of-type::first-letter {
-    font-size: 3.1em;
-    line-height: 0.88;
-    padding-right: 0.1em;
-  }
-}
-
 /* Article body rich-text editor */
 .tiptap-editor .ProseMirror {
   min-height: 50vh;

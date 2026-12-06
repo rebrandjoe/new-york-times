@@ -6,16 +6,13 @@ import type { ArticleSource } from "@/lib/cms/types";
 export function BlockRenderer({
   blocks,
   sources,
-  dropCap = false,
 }: {
   blocks: ContentBlock[];
   /** When provided, source publication/author names in body text become subtle links. */
   sources?: ArticleSource[];
-  /** Apply newspaper-style drop cap to the first paragraph only (opening of the article). */
-  dropCap?: boolean;
 }) {
   return (
-    <div className={dropCap ? "article-body space-y-0" : "space-y-0"}>
+    <div className="article-body space-y-0">
       {blocks.map((block, i) => (
         <Block key={i} block={block} sources={sources} />
       ))}
