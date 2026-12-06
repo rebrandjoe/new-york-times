@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Meta = {
   status: string;
@@ -38,21 +38,8 @@ export function ArticleAudioPlayer({
 
   const audioUrl = `/api/article/${encodeURIComponent(slug)}/audio`;
 
-  const fetchMeta = useCallback(async () => {
-    try {
-      const res = await fetch(`${audioUrl}?meta=1`, { credentials: "same-origin" });
-      if (!res.ok) return;
-      const data = (await res.json()) as Meta;
-      setMeta(data);
-      if (data.durationSeconds) setDuration(data.durationSeconds);
-    } catch {
-      // ignore
-    }
-  }, [audioUrl]);
-
-  useEffect(() => {
-    void fetchMeta();
-  }, [fetchMeta]);
+  // Audio metadata is fetched only when the reader starts playback
+  // (ensureSrcAndPlay), not on every article page view.
 
   useEffect(() => {
     const el = audioRef.current;
@@ -205,14 +192,9 @@ export function ArticleAudioPlayer({
           : 0;
 
   return (
-    <div
-      className="mt-5 border border-charcoal bg-charcoal-deep/60 px-3 py-3 sm:px-4"
-      role="region"
-      aria-label="Listen to this article"
-    >
+    <div className="rounded-lg border border-charcoal bg-charcoal-deep/60 px-3 py-3 sm:px-4">
       <audio ref={audioRef} preload="none" className="hidden" />
-
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={togglePlay}
