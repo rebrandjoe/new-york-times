@@ -310,7 +310,7 @@ export function ArticleEditor({
               rows={3}
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="Short summary for cards and SEO"
+              placeholder="Short editorial summary for cards and listings"
             />
           </div>
 
@@ -333,7 +333,7 @@ export function ArticleEditor({
               rows={2}
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
-              placeholder="Optional. Shown in Google search results and social shares. Leave blank to use the excerpt."
+              placeholder="Dedicated SEO description for Google and social shares. Independent of the excerpt. Recommended."
             />
             <p className="mt-1 text-xs text-gray-muted">
               {metaLenHint}. Does not overwrite a value you have already written.

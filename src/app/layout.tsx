@@ -8,6 +8,8 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { getActiveTicker } from "@/lib/cms/ticker";
+import { buildSiteGraph, serializeJsonLd } from "@/lib/seo/schema";
+import { BRAND_LOGO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/constants";
 
 const displaySerif = Playfair_Display({
   variable: "--brand-font-serif-display",
@@ -15,15 +17,6 @@ const displaySerif = Playfair_Display({
   weight: ["700", "800", "900"],
   display: "swap",
 });
-
-const SITE_URL = "https://josephmmwa.com";
-const SITE_NAME = "The Mmwa Health Bureau";
-const SITE_DESCRIPTION =
-  "The world's biggest health and medical news explained as they happen.";
-
-/** Exact brand logo (Supabase public Storage). */
-const BRAND_LOGO_URL =
-  "https://uhkmgirkogzmnkkidcgm.supabase.co/storage/v1/object/public/logo/logo.jpeg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -64,38 +57,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const PERSON_ID = SITE_URL + "/#person";
-const ORG_ID = SITE_URL + "/#organization";
-const WEBSITE_ID = SITE_URL + "/#website";
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": PERSON_ID,
-      name: "Joseph Mmwa",
-      jobTitle: "Health journalist",
-      url: SITE_URL,
-    },
-    {
-      "@type": "NewsMediaOrganization",
-      "@id": ORG_ID,
-      name: SITE_NAME,
-      url: SITE_URL,
-      logo: BRAND_LOGO_URL,
-      founder: { "@id": PERSON_ID },
-    },
-    {
-      "@type": "WebSite",
-      "@id": WEBSITE_ID,
-      url: SITE_URL,
-      name: SITE_NAME,
-      publisher: { "@id": ORG_ID },
-      author: { "@id": PERSON_ID },
-    },
-  ],
-};
+const siteGraph = buildSiteGraph();
 
 // 6 hours — public pages stay cached longer; publishing still calls revalidatePath.
 // Longer interval = less Fluid Active CPU and fewer ISR writes on free tier.
@@ -146,7 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href="/site.webmanifest" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-black text-offwhite">

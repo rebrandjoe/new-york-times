@@ -116,36 +116,13 @@ export function ArticleView({
     !premiumLocked &&
     article.medicalDisclaimerMode !== "hide";
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "MedicalWebPage",
-    headline: article.title,
-    description: article.excerpt ?? undefined,
-    datePublished: article.publicationDate,
-    dateModified: article.updatedAt,
-    image: article.featuredImage?.url ?? undefined,
-    url: canonicalUrl,
-    author: {
-      "@type": "Person",
-      name: article.author.name,
-      jobTitle: article.author.title,
-    },
-    publisher: {
-      "@type": "Person",
-      name: "Joseph Mmwa",
-    },
-  };
+  // Structured data (NewsArticle, BreadcrumbList) is emitted by the article page
+  // via the centralized schema builders — not here — to avoid duplicates.
 
   return (
     <article>
       {showMedicalDisclaimer && (
         <MedicalDisclaimerTab enabled articleId={article.id} />
-      )}
-      {interactive && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
       )}
 
       {interactive && <ReadingProgress />}
