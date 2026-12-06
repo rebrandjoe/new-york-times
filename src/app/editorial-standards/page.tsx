@@ -11,10 +11,10 @@ import {
 export const metadata: Metadata = {
   title: "Editorial Standards",
   description:
-    "Mmwa Health Bureau editorial standards — accuracy, evidence, transparency, independence and accountability in health journalism.",
+    "The Mmwa Health Bureau editorial standards — accuracy, evidence, transparency, independence and accountability in health journalism.",
   alternates: { canonical: "/editorial-standards" },
   openGraph: {
-    title: "Editorial Standards — Mmwa Health Bureau",
+    title: "Editorial Standards — The Mmwa Health Bureau",
     description:
       "Accuracy, evidence, transparency, independence and accountability in health journalism across Kenya, Africa and the world.",
     url: "/editorial-standards",
@@ -30,7 +30,7 @@ export default function EditorialStandardsPage() {
         understands a public-health threat.
       </PolicyParagraph>
       <PolicyParagraph>
-        At Mmwa Health Bureau, I treat accuracy, context and accountability as editorial responsibilities,
+        At The Mmwa Health Bureau, I treat accuracy, context and accountability as editorial responsibilities,
         not optional qualities.
       </PolicyParagraph>
       <PolicyParagraph>
@@ -318,7 +318,7 @@ export default function EditorialStandardsPage() {
           ]}
         />
         <PolicyParagraph>
-          These standards guide how I work at Mmwa Health Bureau. They are commitments I strive to uphold in
+          These standards guide how I work at The Mmwa Health Bureau. They are commitments I strive to uphold in
           the journalism I publish and against which my editorial decisions should be assessed.
         </PolicyParagraph>
         <PolicyLead>

@@ -12,12 +12,12 @@ import {
 export const metadata: Metadata = {
   title: "Corrections & Fact-Checking",
   description:
-    "How Mmwa Health Bureau verifies health and medical claims before publication, and how factual errors are corrected after.",
+    "How The Mmwa Health Bureau verifies health and medical claims before publication, and how factual errors are corrected after.",
   alternates: { canonical: "/corrections-and-fact-checking" },
   openGraph: {
-    title: "Corrections & Fact-Checking — Mmwa Health Bureau",
+    title: "Corrections & Fact-Checking — The Mmwa Health Bureau",
     description:
-      "How Mmwa Health Bureau verifies health and medical claims before publication, and how factual errors are corrected after.",
+      "How The Mmwa Health Bureau verifies health and medical claims before publication, and how factual errors are corrected after.",
     url: "/corrections-and-fact-checking",
   },
 };
@@ -35,7 +35,7 @@ export default function CorrectionsAndFactCheckingPage() {
         lack context. A claim can come from a respected institution and still require scrutiny.
       </PolicyParagraph>
       <PolicyParagraph>
-        At Mmwa Health Bureau, fact-checking begins with a fundamental question:
+        At The Mmwa Health Bureau, fact-checking begins with a fundamental question:
       </PolicyParagraph>
       <PolicyLead>
         What evidence supports this claim, and does that evidence justify the way it is presented?
@@ -370,92 +370,6 @@ export default function CorrectionsAndFactCheckingPage() {
           However, new information does not automatically excuse an earlier factual error. If the
           original article contained a material inaccuracy, I assess whether a correction is warranted
           in addition to any update.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          Where a significant change affects the meaning of a story, readers should not be left with a
-          misleading impression of what was originally reported.
-        </PolicyParagraph>
-      </PolicySection>
-
-      <PolicySection heading="10. How readers can request a correction">
-        <PolicyParagraph>
-          Readers are encouraged to report potential factual errors, misleading claims or problems with
-          source attribution.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          Send correction requests to:{" "}
-          <a href="mailto:contact@josephmmwa.com" className="font-semibold text-accent hover:underline">
-            contact@josephmmwa.com
-          </a>
-        </PolicyParagraph>
-        <PolicyParagraph>Where possible, include:</PolicyParagraph>
-        <PolicyList
-          items={[
-            "The article's headline or URL.",
-            "The specific statement or passage in question.",
-            "An explanation of why it may be inaccurate or misleading.",
-            "Supporting evidence, such as an original research paper, official record or relevant source.",
-          ]}
-        />
-        <PolicyParagraph>
-          Providing supporting evidence can help me assess the concern more efficiently.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          I review correction requests against the available evidence and editorial standards. A
-          request does not automatically establish that an error occurred or guarantee a change, but
-          credible concerns deserve consideration.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          Where further information is necessary, I may seek clarification before deciding what action
-          is appropriate.
-        </PolicyParagraph>
-      </PolicySection>
-
-      <PolicySection heading="11. Accountability and transparency">
-        <PolicyParagraph>
-          I believe trust is strengthened when readers can understand how information was assessed and
-          when mistakes are acknowledged.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          I aim to make corrections clear enough for readers to understand what changed and why. I also
-          seek to preserve the distinction between an error, a legitimate update and a change in
-          scientific understanding.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          A correction is not proof that all journalism has failed. Refusing to address a known material
-          error undermines accountability.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          When evidence shows that a report was wrong, I will seek to correct the record rather than
-          defend the original claim without justification.
-        </PolicyParagraph>
-      </PolicySection>
-
-      <PolicySection heading="Our standard">
-        <PolicyParagraph>Before publication, I ask:</PolicyParagraph>
-        <PolicyList
-          items={[
-            "What evidence supports this claim?",
-            "Have I checked the original source where possible?",
-            "Does the evidence justify the wording of the article and headline?",
-            "Have I understood the research and its limitations?",
-            "Have I attributed information fairly?",
-            "Have I communicated uncertainty honestly?",
-            "Would a reader be able to trace important claims to their supporting sources?",
-          ]}
-        />
-        <PolicyParagraph>After publication, I ask a related question:</PolicyParagraph>
-        <PolicyLead>
-          If credible evidence shows that something is wrong, am I prepared to correct it clearly and
-          promptly?
-        </PolicyLead>
-        <PolicyParagraph>
-          These questions guide my approach to fact-checking and corrections at Mmwa Health Bureau.
-        </PolicyParagraph>
-        <PolicyParagraph>
-          The objective is not to claim that errors are impossible. It is to make evidence central to
-          publication, treat readers fairly and take responsibility when the record needs to be
-          corrected.
         </PolicyParagraph>
       </PolicySection>
     </PolicyPage>
