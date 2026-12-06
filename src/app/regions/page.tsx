@@ -3,7 +3,7 @@ import Link from "next/link";
 import { majorRegions } from "@/lib/nav";
 
 export const metadata: Metadata = {
-  title: "Regions | Mmwa Health Bureau",
+  title: "Regions | The Mmwa Health Bureau",
   description: "Browse health journalism coverage across major global regions.",
 };
 

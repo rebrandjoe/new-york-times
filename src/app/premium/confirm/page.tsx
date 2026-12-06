@@ -42,10 +42,10 @@ export default async function PremiumConfirmPage({
       <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-success">Success</p>
         <h1 className="mt-4 font-serif text-3xl font-extrabold text-white sm:text-4xl">
-          Welcome to Mmwa Health Bureau Premium
+          Welcome to The Mmwa Health Bureau Premium
         </h1>
         <p className="mt-4 border-l-2 border-success bg-success/10 px-4 py-3 text-left text-base text-offwhite sm:text-lg">
-          Your subscription is active. You now have access to premium content across Mmwa Health Bureau.
+          Your subscription is active. You now have access to premium content across The Mmwa Health Bureau.
         </p>
         <Link
           href="/latest"

@@ -23,7 +23,7 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Mmwa Health Bureau</p>
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">The Mmwa Health Bureau</p>
       <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">Search</h1>
 
       <form method="get" className="mt-8 flex gap-3">
