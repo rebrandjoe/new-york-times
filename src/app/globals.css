@@ -60,6 +60,16 @@ body {
   font-family: var(--brand-font-sans);
 }
 
+/* Homepage / mobile: keep vertical scroll reliable; avoid sideways page drag. */
+html {
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
+  overscroll-behavior-y: auto;
+}
+
+
 article h1,
 article h2,
 article h3,
