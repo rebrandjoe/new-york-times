@@ -177,7 +177,7 @@ export function NotificationPrompt({
           🔔
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-white/70">josephmmwa.com</p>
+          <p className="text-xs font-medium text-white/70">The Mmwa Health Bureau</p>
           <p className="mt-1 text-sm font-semibold leading-snug text-white">Show notifications</p>
           <p className="mt-1 text-xs leading-relaxed text-white/60">
             Stay ahead of health news that matters. Get notified when we publish.

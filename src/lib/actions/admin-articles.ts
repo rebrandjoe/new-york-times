@@ -201,7 +201,7 @@ export async function updateArticle(
 
 export async function setArticleStatus(
   articleId: string,
-  status: "draft" | "scheduled" | "published" | "unpublished",
+  status: "draft" | "scheduled" | "unpublished" | "published",
   scheduledAt?: string | null
 ): Promise<{ ok: true } | { error: string }> {
   const { supabase, user } = await requireAdmin();
@@ -223,10 +223,23 @@ export async function setArticleStatus(
     try {
       const { data: article } = await supabase
         .from("articles")
-        .select("title, slug")
+        .select(
+          "title, slug, excerpt, featured_image:media!articles_featured_image_id_fkey(url)"
+        )
         .eq("id", articleId)
         .single();
-      if (article) await sendNewArticlePush(article);
+      if (article) {
+        const featured = article.featured_image as { url?: string } | { url?: string }[] | null;
+        const imageUrl = Array.isArray(featured)
+          ? featured[0]?.url ?? null
+          : featured?.url ?? null;
+        await sendNewArticlePush({
+          title: article.title,
+          slug: article.slug,
+          excerpt: article.excerpt,
+          imageUrl,
+        });
+      }
     } catch (err) {
       console.error("[push] failed to send new-article notification:", err);
     }
