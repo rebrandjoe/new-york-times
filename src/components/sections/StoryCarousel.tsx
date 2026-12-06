@@ -5,22 +5,24 @@ import Link from "next/link";
 import { ArticleImage } from "@/components/ArticleImage";
 import type { Article } from "@/lib/types";
 
-const INTERVAL_MS = 4500;
+const INTERVAL_MS = 4000;
 
 /**
- * Compact horizontal story strip used on section pages.
+ * Horizontal story strip — auto-swipes left every few seconds.
+ * Pauses on hover/focus; respects prefers-reduced-motion.
  */
 export function StoryCarousel({
-  title,
   articles,
+  title = "More to read",
 }: {
-  title: string;
   articles: Article[];
+  title?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = articles.length;
+  // Tap vs swipe: first touch must open the article, not wait for a second tap.
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const didDrag = useRef(false);
 
@@ -70,7 +72,9 @@ export function StoryCarousel({
         const el = trackRef.current;
         if (el) {
           const child = el.children[next] as HTMLElement | undefined;
-          if (child) el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
+          if (child) {
+            el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
+          }
         }
         return next;
       });
@@ -140,16 +144,16 @@ export function StoryCarousel({
             >
               <ArticleImage
                 image={article.image}
-                sizes="(min-width: 640px) 240px, 72vw"
+                sizes="240px"
                 className="aspect-[16/10] w-full rounded-sm"
               />
-              <div className="mt-3">
+              <div className="mt-2.5">
                 {article.category?.name && (
                   <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
                     {article.category.name}
                   </span>
                 )}
-                <h3 className="mt-1 font-sans text-sm font-bold leading-snug text-white transition-colors group-hover:text-accent sm:text-base">
+                <h3 className="mt-1 font-sans text-sm font-bold leading-snug tracking-tight text-white transition-colors group-hover:text-accent sm:text-base">
                   {article.headline}
                 </h3>
                 <p className="mt-1 text-[11px] text-gray-muted">
