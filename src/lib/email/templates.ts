@@ -33,7 +33,7 @@ export function subscriptionActivatedEmail(params: { planName: string; renewsOn:
      <p style="font-size:16px;line-height:1.6;color:#f0ede7;">Your ${params.planName} membership is active. You now have full access to premium content across The Mmwa Health Bureau.</p>
      <p style="color:#a39d93;font-size:14px;">Renews: ${params.renewsOn}</p>`
   );
-  return { subject: "Your The Mmwa Health Bureau Premium membership is active", html, text };
+  return { subject: "Your Mmwa Health Bureau Premium membership is active", html, text };
 }
 
 export function paymentFailedEmail(params: { planName: string }) {
@@ -43,24 +43,24 @@ export function paymentFailedEmail(params: { planName: string }) {
      <p style="font-size:16px;line-height:1.6;color:#f0ede7;">We couldn't confirm your payment for the ${params.planName} membership. No subscription was activated.</p>
      <p style="margin-top:20px;"><a href="https://josephmmwa.com/premium" style="color:#f0a83a;">Try again</a></p>`
   );
-  return { subject: "We couldn't complete your The Mmwa Health Bureau payment", html, text };
+  return { subject: "We couldn't complete your Mmwa Health Bureau payment", html, text };
 }
 
 export function renewalReminderEmail(params: { planName: string; renewsOn: string }) {
-  const text = `Your ${params.planName} The Mmwa Health Bureau membership renews on ${params.renewsOn}. No action needed if you'd like it to continue.`;
+  const text = `Your ${params.planName} Mmwa Health Bureau membership renews on ${params.renewsOn}. No action needed if you'd like it to continue.`;
   const html = wrap(
     `<h1 style="font-size:22px;font-weight:normal;margin:0 0 16px;color:#f0ede7;">Your membership renews soon</h1>
      <p style="font-size:16px;line-height:1.6;color:#f0ede7;">Your ${params.planName} membership renews on ${params.renewsOn}.</p>`
   );
-  return { subject: "Your The Mmwa Health Bureau membership renews soon", html, text };
+  return { subject: "Your Mmwa Health Bureau membership renews soon", html, text };
 }
 
 export function subscriptionEndedEmail(params: { planName: string; reason: "cancelled" | "expired" }) {
   const verb = params.reason === "cancelled" ? "has been cancelled" : "has expired";
-  const text = `Your ${params.planName} The Mmwa Health Bureau membership ${verb}. You can rejoin anytime at josephmmwa.com/premium.`;
+  const text = `Your ${params.planName} Mmwa Health Bureau membership ${verb}. You can rejoin anytime at josephmmwa.com/premium.`;
   const html = wrap(
     `<h1 style="font-size:22px;font-weight:normal;margin:0 0 16px;color:#f0ede7;">Your membership ${verb}</h1>
      <p style="margin-top:20px;"><a href="https://josephmmwa.com/premium" style="color:#f0a83a;">Rejoin anytime</a></p>`
   );
-  return { subject: `Your The Mmwa Health Bureau membership ${verb}`, html, text };
+  return { subject: `Your Mmwa Health Bureau membership ${verb}`, html, text };
 }
