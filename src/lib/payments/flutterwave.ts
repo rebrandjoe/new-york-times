@@ -60,7 +60,7 @@ export async function createStandardCheckout(params: {
       redirect_url: params.redirectUrl,
       customer: { email: params.email, name: params.fullName },
       customizations: {
-        title: "JOSEPH MMWA Premium",
+        title: "The Mmwa Health Network Premium",
         description: "Membership subscription",
       },
     }),
