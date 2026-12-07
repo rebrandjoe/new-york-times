@@ -59,10 +59,10 @@ self.addEventListener("push", (event: PushEvent) => {
   try {
     payload = event.data.json() as PushPayload;
   } catch {
-    payload = { title: "The Mmwa Health Bureau", body: event.data.text() };
+    payload = { title: "The Mmwa Health Network", body: event.data.text() };
   }
 
-  const title = (payload.title || "The Mmwa Health Bureau").trim() || "The Mmwa Health Bureau";
+  const title = (payload.title || "The Mmwa Health Network").trim() || "The Mmwa Health Network";
   const body = (payload.body || "New story published.").trim();
   const path = safeSameOriginPath(payload.path || payload.url, "/");
   const tag = payload.tag || "mmwa-news";
