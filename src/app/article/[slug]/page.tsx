@@ -75,7 +75,7 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
-      siteName: "The Mmwa Health Bureau",
+      siteName: "The Mmwa Health Network",
       images: [
         {
           url: image,
