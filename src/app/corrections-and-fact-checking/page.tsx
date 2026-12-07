@@ -12,12 +12,12 @@ import {
 export const metadata: Metadata = {
   title: "Corrections & Fact-Checking",
   description:
-    "How The Mmwa Health Bureau verifies health and medical claims before publication, and how factual errors are corrected after.",
+    "How The Mmwa Health Network verifies health and medical claims before publication, and how factual errors are corrected after.",
   alternates: { canonical: "/corrections-and-fact-checking" },
   openGraph: {
-    title: "Corrections & Fact-Checking — The Mmwa Health Bureau",
+    title: "Corrections & Fact-Checking — The Mmwa Health Network",
     description:
-      "How The Mmwa Health Bureau verifies health and medical claims before publication, and how factual errors are corrected after.",
+      "How The Mmwa Health Network verifies health and medical claims before publication, and how factual errors are corrected after.",
     url: "/corrections-and-fact-checking",
   },
 };
@@ -35,7 +35,7 @@ export default function CorrectionsAndFactCheckingPage() {
         lack context. A claim can come from a respected institution and still require scrutiny.
       </PolicyParagraph>
       <PolicyParagraph>
-        At The Mmwa Health Bureau, fact-checking begins with a fundamental question:
+        At The Mmwa Health Network, fact-checking begins with a fundamental question:
       </PolicyParagraph>
       <PolicyLead>
         What evidence supports this claim, and does that evidence justify the way it is presented?
