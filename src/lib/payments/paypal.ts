@@ -71,7 +71,7 @@ export async function createOrder(params: {
         },
       ],
       application_context: {
-        brand_name: "JOSEPH MMWA",
+        brand_name: "The Mmwa Health Network",
         return_url: params.returnUrl,
         cancel_url: params.cancelUrl,
         user_action: "PAY_NOW",
