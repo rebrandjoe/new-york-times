@@ -47,9 +47,15 @@ export function WhoIAm() {
         </div>
 
         <p className="!mt-8">
-          I envision a health news platform that takes African health stories to
-          the world and brings important global health developments to African
-          audiences, making health and medicine better understood across borders.
+          I envision The Mmwa Health Network as a global platform that connects African health
+          and medical research with audiences around the world, while bringing important global
+          health developments to African audiences. I also aim to make it a trusted source of
+          credible health news for policymakers, healthcare professionals, researchers and the
+          general public, connecting the people, knowledge and evidence shaping health and
+          medicine worldwide. Through this network, I hope to bridge the gap between research,
+          policy and public understanding, ensuring that important health and medical stories
+          shaping our world do not go unnoticed and reach the audiences, decision-makers and
+          communities who need to know about them.
         </p>
       </div>
     </section>

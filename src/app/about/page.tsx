@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   description:
     "Joseph Mmwa is a Kenyan health journalist and the founder and editor of The Mmwa Health Network, a Kenyan health news publication covering Kenya, Africa and the world.",
   alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About The Mmwa Health Network | The Mmwa Health Network",
+    description:
+      "Joseph Mmwa is a Kenyan health journalist and the founder and editor of The Mmwa Health Network.",
+    url: "/about",
+  },
 };
 
 export default function AboutPage() {

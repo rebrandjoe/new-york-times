@@ -22,7 +22,7 @@ export function AboutContactCta() {
             href="/contact"
             className="focus-ring mt-6 inline-flex items-center border border-accent bg-accent px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-black transition-colors hover:bg-transparent hover:text-accent"
           >
-            Contact Joseph Mmwa
+            Contact The Mmwa Health Network
           </Link>
           <p className="mt-3 text-sm text-gray-muted">
             Share a tip, suggest a story or discuss a professional enquiry.
@@ -46,6 +46,10 @@ export function AboutContactCta() {
         </div>
 
         <div className="border-t border-charcoal pt-10 text-center">
+          <p className="mb-4 text-sm font-semibold text-offwhite">
+            Connect with The Mmwa Health Network on social media
+          </p>
+          <p className="mb-4 text-xs text-gray-muted">(click to visit)</p>
           <SocialFollow align="center" iconSize="md" />
           <p className="mt-4 font-serif text-lg font-bold text-white">The Mmwa Health Network</p>
           <p className="mt-1 font-sans text-sm text-gray-muted">
