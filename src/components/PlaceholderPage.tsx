@@ -2,25 +2,27 @@ import Link from "next/link";
 
 export function PlaceholderPage({
   title,
-  message = "This page is coming soon.",
+  description,
 }: {
   title: string;
-  message?: string;
+  description?: string;
 }) {
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-center justify-center px-4 py-24 text-center sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-        The Mmwa Health Bureau
+        The Mmwa Health Network
       </p>
-      <h1 className="mt-4 font-serif text-4xl font-extrabold text-white sm:text-5xl">
-        {title}
-      </h1>
-      <p className="mt-4 max-w-md text-base text-gray-secondary-light">{message}</p>
+      <h1 className="mt-4 font-serif text-4xl font-extrabold text-white sm:text-5xl">{title}</h1>
+      {description && (
+        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-gray-secondary-light sm:text-lg">
+          {description}
+        </p>
+      )}
       <Link
         href="/"
-        className="focus-ring mt-8 border border-accent px-6 py-3 text-sm font-semibold text-accent transition-opacity hover:opacity-80"
+        className="focus-ring mt-10 inline-flex border border-accent px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-accent transition-colors hover:bg-accent hover:text-black"
       >
-        Back to homepage
+        Back to home
       </Link>
     </div>
   );
