@@ -1,7 +1,7 @@
 import { getPublishedArticles } from "@/lib/cms/queries";
 
 const SITE_URL = "https://josephmmwa.com";
-const PUBLICATION_NAME = "The Mmwa Health Bureau";
+const PUBLICATION_NAME = "The Mmwa Health Network";
 const LANGUAGE = "en";
 
 /** Prefer articles from the last 7 days (publish or update). */
@@ -66,39 +66,32 @@ export async function GET() {
   const urls = recent
     .map((article) => {
       const loc = `${SITE_URL}/article/${article.slug}`;
-      const title = escapeXml(article.title.trim());
-      const publicationDate = new Date(article.publicationDate).toISOString();
-
-      return [
-        "  <url>",
-        `    <loc>${escapeXml(loc)}</loc>`,
-        "    <news:news>",
-        "      <news:publication>",
-        `        <news:name>${escapeXml(PUBLICATION_NAME)}</news:name>`,
-        `        <news:language>${LANGUAGE}</news:language>`,
-        "      </news:publication>",
-        `      <news:publication_date>${publicationDate}</news:publication_date>`,
-        `      <news:title>${title}</news:title>`,
-        "    </news:news>",
-        "  </url>",
-      ].join("\n");
+      const pubDate = new Date(article.publicationDate).toISOString();
+      return `  <url>
+    <loc>${escapeXml(loc)}</loc>
+    <news:news>
+      <news:publication>
+        <news:name>${escapeXml(PUBLICATION_NAME)}</news:name>
+        <news:language>${LANGUAGE}</news:language>
+      </news:publication>
+      <news:publication_date>${pubDate}</news:publication_date>
+      <news:title>${escapeXml(article.title)}</news:title>
+    </news:news>
+  </url>`;
     })
     .join("\n");
 
-  const body = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    '        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">',
-    urls,
-    "</urlset>",
-    "",
-  ].join("\n");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+${urls}
+</urlset>
+`;
 
-  return new Response(body, {
-    status: 200,
+  return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }
