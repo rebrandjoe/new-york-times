@@ -7,7 +7,7 @@
 import { normalizeMediaUrl } from "@/lib/media-url";
 
 export const SITE_URL = "https://josephmmwa.com";
-export const SITE_NAME = "The Mmwa Health Bureau";
+export const SITE_NAME = "The Mmwa Health Network";
 export const SITE_DESCRIPTION =
   "A health news publication covering health policy, public health, medical research, healthcare systems and developments across Africa and around the world.";
 
