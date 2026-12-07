@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     if (userLookup.user?.email) {
       const plan = sub.plan as unknown as { name: string } | null;
       const email = renewalReminderEmail({
-        planName: plan?.name ?? "JOSEPH MMWA Premium",
+        planName: plan?.name ?? "The Mmwa Health Network Premium",
         renewsOn: new Date(sub.current_period_end!).toLocaleDateString("en-US", {
           month: "long",
           day: "numeric",
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
     const { data: userLookup } = await supabase.auth.admin.getUserById(sub.user_id);
     if (userLookup.user?.email) {
       const plan = sub.plan as unknown as { name: string } | null;
-      const email = subscriptionEndedEmail({ planName: plan?.name ?? "JOSEPH MMWA Premium", reason: "expired" });
+      const email = subscriptionEndedEmail({ planName: plan?.name ?? "The Mmwa Health Network Premium", reason: "expired" });
       await sendTransactionalEmail({ to: userLookup.user.email, ...email });
     }
     expired += 1;
