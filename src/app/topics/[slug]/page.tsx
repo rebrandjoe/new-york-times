@@ -1,59 +1,33 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublishedArticles, getTopics } from "@/lib/cms/queries";
-import { toHomepageArticle } from "@/lib/cms/mappers";
-import { TopicArticlesClient } from "@/components/TopicArticlesClient";
+import { healthTopics } from "@/lib/mock-data";
 
-export async function generateStaticParams() {
-  const topics = await getTopics();
-  return topics.map((topic) => ({ slug: topic.slug }));
-}
+type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const topics = await getTopics();
-  const topic = topics.find((t) => t.slug === slug);
+  const topic = healthTopics.find((t) => t.slug === slug);
   if (!topic) return { title: "Topic" };
-
   return {
     title: topic.name,
-    description: `Health and medical news on ${topic.name}, reported by The Mmwa Health Bureau.`,
-    alternates: { canonical: `/topics/${topic.slug}` },
-    openGraph: {
-      url: `/topics/${topic.slug}`,
-    },
+    description: `Health and medical news on ${topic.name}, reported by The Mmwa Health Network.`,
   };
 }
 
-export default async function TopicPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function TopicPage({ params }: Props) {
   const { slug } = await params;
-  const topics = await getTopics();
-  const topic = topics.find((t) => t.slug === slug);
+  const topic = healthTopics.find((t) => t.slug === slug);
   if (!topic) notFound();
 
-  const rows = await getPublishedArticles({ topicSlug: slug, limit: 100 });
-  const articles = rows.map(toHomepageArticle);
-
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Topic</p>
-      <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">
+      <h1 className="mt-2 font-serif text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
         {topic.name}
       </h1>
-
-      <TopicArticlesClient
-        articles={articles as any}
-        topicName={topic.name}
-        topicSlug={topic.slug}
-      />
+      <p className="mt-4 max-w-2xl text-base text-gray-secondary-light">
+        Coverage of {topic.name} from The Mmwa Health Network.
+      </p>
     </div>
   );
 }
