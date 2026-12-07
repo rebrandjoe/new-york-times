@@ -10,12 +10,12 @@ import {
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Mmwa Health Bureau collects, uses, stores and protects personal information on JosephMmwa.com, including Google Sign-In and account data.",
+    "How Mmwa Health Network collects, uses, stores and protects personal information on JosephMmwa.com, including Google Sign-In and account data.",
   alternates: { canonical: "/privacy-policy" },
   openGraph: {
-    title: "Privacy Policy — Mmwa Health Bureau",
+    title: "Privacy Policy — Mmwa Health Network",
     description:
-      "How Mmwa Health Bureau collects, uses, stores and protects personal information on JosephMmwa.com.",
+      "How Mmwa Health Network collects, uses, stores and protects personal information on JosephMmwa.com.",
     url: "/privacy-policy",
   },
 };
@@ -24,12 +24,12 @@ export default function PrivacyPolicyPage() {
   return (
     <PolicyPage title="Privacy Policy" effectiveOn="2026-10-24">
       <PolicyParagraph>
-        Your privacy matters to Mmwa Health Bureau. This Privacy Policy explains what personal information
+        Your privacy matters to Mmwa Health Network. This Privacy Policy explains what personal information
         may be collected when you use JosephMmwa.com, how that information is used and protected,
         when it may be shared, how long it may be retained and the choices available to you.
       </PolicyParagraph>
       <PolicyParagraph>
-        Mmwa Health Bureau is a health news platform providing news, reporting, research, analysis and
+        Mmwa Health Network is a health news platform providing news, reporting, research, analysis and
         explanations of health and medical developments across Kenya, Africa and the world.
       </PolicyParagraph>
       <PolicyParagraph>
@@ -41,12 +41,12 @@ export default function PrivacyPolicyPage() {
         <PolicySubheading>Account information</PolicySubheading>
         <PolicyParagraph>
           When you create an account, we may collect your name, email address and a password for the
-          website. Passwords are not intentionally stored in plain text by Mmwa Health Bureau.
+          website. Passwords are not intentionally stored in plain text by Mmwa Health Network.
         </PolicyParagraph>
 
         <PolicySubheading>Google Sign-In information</PolicySubheading>
         <PolicyParagraph>
-          You may have the option to create or access your Mmwa Health Bureau account using Google Sign-In.
+          You may have the option to create or access your Mmwa Health Network account using Google Sign-In.
         </PolicyParagraph>
         <PolicyParagraph>
           When you choose Google Sign-In, Google authenticates your identity and may provide us with
@@ -56,7 +56,7 @@ export default function PrivacyPolicyPage() {
         <PolicyParagraph>We use this information only to:</PolicyParagraph>
         <PolicyList
           items={[
-            "Create or authenticate your Mmwa Health Bureau account",
+            "Create or authenticate your Mmwa Health Network account",
             "Display your account identity on the website",
             "Communicate with you about your account where necessary",
             "Maintain account security",
@@ -78,7 +78,7 @@ export default function PrivacyPolicyPage() {
 
         <PolicySubheading>Newsletter and communication information</PolicySubheading>
         <PolicyParagraph>
-          If you subscribe to a Mmwa Health Bureau newsletter, we may collect your email address and
+          If you subscribe to a Mmwa Health Network newsletter, we may collect your email address and
           related subscription preferences.
         </PolicyParagraph>
 
@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
 
         <PolicySubheading>Contact and correspondence</PolicySubheading>
         <PolicyParagraph>
-          When you contact Mmwa Health Bureau through a website form or email, we may receive:
+          When you contact Mmwa Health Network through a website form or email, we may receive:
         </PolicyParagraph>
         <PolicyList
           items={[
@@ -108,7 +108,7 @@ export default function PrivacyPolicyPage() {
           money details according to their own privacy practices.
         </PolicyParagraph>
         <PolicyParagraph>
-          Where payment is processed by a third party, Mmwa Health Bureau typically receives limited
+          Where payment is processed by a third party, Mmwa Health Network typically receives limited
           transaction information such as payment status, amount, currency and a transaction
           reference, rather than full payment card numbers.
         </PolicyParagraph>
@@ -155,25 +155,25 @@ export default function PrivacyPolicyPage() {
 
       <PolicySection heading="4. Service providers and third parties">
         <PolicyParagraph>
-          Mmwa Health Bureau may use third-party service providers to operate and maintain parts of the
+          Mmwa Health Network may use third-party service providers to operate and maintain parts of the
           website, including hosting, authentication, analytics, email delivery, payment processing
           and security services.
         </PolicyParagraph>
         <PolicyParagraph>
-          These providers may process personal information on behalf of Mmwa Health Bureau to deliver their
+          These providers may process personal information on behalf of Mmwa Health Network to deliver their
           services. They are expected to process information only for the purposes for which it was
           provided and in accordance with applicable contractual and legal obligations.
         </PolicyParagraph>
         <PolicyParagraph>
           Independent third-party platforms linked from the website, including social media services,
-          operate under their own privacy policies. Mmwa Health Bureau does not control the independent privacy practices
+          operate under their own privacy policies. Mmwa Health Network does not control the independent privacy practices
           of external websites.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="5. Payments and subscriptions">
         <PolicyParagraph>
-          Where payment processing is handled directly by an authorised provider, Mmwa Health Bureau does
+          Where payment processing is handled directly by an authorised provider, Mmwa Health Network does
           not intentionally store full payment card numbers on its own systems.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -194,7 +194,7 @@ export default function PrivacyPolicyPage() {
       </PolicySection>
 
       <PolicySection heading="7. Advertising">
-        <PolicyParagraph>Mmwa Health Bureau may introduce advertising services in the future.</PolicyParagraph>
+        <PolicyParagraph>Mmwa Health Network may introduce advertising services in the future.</PolicyParagraph>
         <PolicyParagraph>
           If advertising is introduced, this Privacy Policy will be updated to explain the categories
           of information used, the role of advertising partners and the choices available to users.
@@ -206,7 +206,7 @@ export default function PrivacyPolicyPage() {
       </PolicySection>
 
       <PolicySection heading="8. How we share personal information">
-        <PolicyParagraph>Mmwa Health Bureau does not sell personal information.</PolicyParagraph>
+        <PolicyParagraph>Mmwa Health Network does not sell personal information.</PolicyParagraph>
         <PolicyParagraph>
           Personal information may be shared only in limited circumstances, including:
         </PolicyParagraph>
@@ -229,14 +229,14 @@ export default function PrivacyPolicyPage() {
           security, legal compliance and dispute resolution.
         </PolicyParagraph>
         <PolicyParagraph>
-          When information is no longer required, Mmwa Health Bureau seeks to delete it or anonymise it
+          When information is no longer required, Mmwa Health Network seeks to delete it or anonymise it
           where practicable, subject to legal retention requirements.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="10. Account deletion">
         <PolicyParagraph>
-          Users may request deletion of their Mmwa Health Bureau accounts and associated personal
+          Users may request deletion of their Mmwa Health Network accounts and associated personal
           information by contacting{" "}
           <a href="mailto:contact@josephmmwa.com" className="font-semibold text-accent hover:underline">
             contact@josephmmwa.com
@@ -269,19 +269,19 @@ export default function PrivacyPolicyPage() {
           information in locations outside Kenya.
         </PolicyParagraph>
         <PolicyParagraph>
-          Where personal information is transferred outside Kenya, Mmwa Health Bureau seeks to comply with
+          Where personal information is transferred outside Kenya, Mmwa Health Network seeks to comply with
           applicable legal requirements and to use appropriate safeguards where required.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="13. Security">
         <PolicyParagraph>
-          Mmwa Health Bureau takes reasonable steps to protect personal information against unauthorised
+          Mmwa Health Network takes reasonable steps to protect personal information against unauthorised
           access, alteration, disclosure or destruction. These measures may include access controls,
           encryption in transit where appropriate, and monitoring for abuse.
         </PolicyParagraph>
         <PolicyParagraph>
-          No method of transmission or storage is completely secure. Mmwa Health Bureau therefore cannot
+          No method of transmission or storage is completely secure. Mmwa Health Network therefore cannot
           promise absolute security but seeks to address risks using measures appropriate to the
           information and services involved.
         </PolicyParagraph>
@@ -289,7 +289,7 @@ export default function PrivacyPolicyPage() {
 
       <PolicySection heading="14. Children's privacy">
         <PolicyParagraph>
-          Mmwa Health Bureau does not knowingly collect children's personal information for purposes
+          Mmwa Health Network does not knowingly collect children's personal information for purposes
           unrelated to general website access. If you believe a child has provided personal
           information inappropriately, please contact us so we can take appropriate action.
         </PolicyParagraph>
@@ -314,7 +314,7 @@ export default function PrivacyPolicyPage() {
       <PolicySection heading="17. Contact">
         <PolicyParagraph>For privacy questions, requests or concerns, contact:</PolicyParagraph>
         <PolicyParagraph>
-          <strong className="text-white">Mmwa Health Bureau</strong>
+          <strong className="text-white">Mmwa Health Network</strong>
         </PolicyParagraph>
         <PolicyParagraph>
           Email:{" "}

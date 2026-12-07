@@ -21,7 +21,7 @@ export function LogoMark({
     >
       <Image
         src={SUPABASE_LOGO_URL}
-        alt="The Mmwa Health Bureau Logo"
+        alt="The Mmwa Health Network Logo"
         fill
         className="object-cover"
         sizes={`${size}px`}
@@ -38,13 +38,13 @@ export function LogoMarkLink({
   className?: string;
 }) {
   return (
-    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="The Mmwa Health Bureau home">
+    <Link href="/" className={`focus-ring inline-flex ${className}`} aria-label="The Mmwa Health Network home">
       <LogoMark size={size} />
     </Link>
   );
 }
 
-/** Two-line publication name: "The Mmwa Health" / "Bureau". */
+/** Two-line publication wordmark: "THE MMWA" / "HEALTH NETWORK". */
 export function PublicationName({
   className = "",
   align = "left",
@@ -56,8 +56,8 @@ export function PublicationName({
     <span
       className={`inline-flex flex-col font-serif font-extrabold tracking-tight leading-[1.05] ${align === "right" ? "items-end text-right" : "items-start text-left"} ${className}`}
     >
-      <span className="text-white">The Mmwa Health</span>
-      <span className="text-accent">Bureau</span>
+      <span className="text-white">THE MMWA</span>
+      <span className="text-accent">HEALTH NETWORK</span>
     </span>
   );
 }
@@ -91,7 +91,7 @@ export function WordmarkLink({ className = "" }: { className?: string }) {
 /** Logo left + two-line name right-aligned — used in the main header brand row. */
 export function HeaderBrand({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`focus-ring inline-flex items-center gap-3 ${className}`} aria-label="The Mmwa Health Bureau home">
+    <Link href="/" className={`focus-ring inline-flex items-center gap-3 ${className}`} aria-label="The Mmwa Health Network home">
       <LogoMark size={40} />
       <PublicationName className="text-lg sm:text-xl" />
     </Link>

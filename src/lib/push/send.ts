@@ -68,7 +68,7 @@ export async function sendNewArticlePush(article: NewArticlePushInput) {
   }
 
   const payload = JSON.stringify({
-    title: "The Mmwa Health Bureau",
+    title: "The Mmwa Health Network",
     body,
     url,
     path: articlePath,

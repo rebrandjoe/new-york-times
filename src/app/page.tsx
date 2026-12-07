@@ -12,7 +12,7 @@ import type { RegionSlug } from "@/lib/types";
 import { SUPABASE_LOGO_URL } from "@/components/Wordmark";
 
 const SITE_URL = "https://josephmmwa.com";
-const SITE_TITLE = "The Mmwa Health Bureau — If it's health, it's here";
+const SITE_TITLE = "The Mmwa Health Network — If it's health, it's here";
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
 /** Prefer hero for share cards; fall back to brand mark. */
@@ -27,13 +27,13 @@ export const metadata: Metadata = {
     images: [
       {
         url: HOME_OG_IMAGE,
-        alt: "The Mmwa Health Bureau — global health news",
+        alt: "The Mmwa Health Network — global health news",
         width: 1200,
         height: 630,
       },
       {
         url: SUPABASE_LOGO_URL,
-        alt: "The Mmwa Health Bureau logo",
+        alt: "The Mmwa Health Network logo",
       },
     ],
   },

@@ -14,7 +14,7 @@ export async function sendTransactionalEmail(params: {
   text: string;
 }): Promise<{ sent: boolean }> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.TRANSACTIONAL_EMAIL_FROM || "The Mmwa Health Bureau <notifications@josephmmwa.com>";
+  const from = process.env.TRANSACTIONAL_EMAIL_FROM || "The Mmwa Health Network <notifications@josephmmwa.com>";
 
   if (!apiKey) {
     console.warn(`[email] RESEND_API_KEY not configured — skipping send to ${params.to}: ${params.subject}`);

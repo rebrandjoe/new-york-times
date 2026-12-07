@@ -5,9 +5,9 @@ import { WhyItMatters } from "@/components/about/WhyItMatters";
 import { AboutContactCta } from "@/components/about/AboutContactCta";
 
 export const metadata: Metadata = {
-  title: "About The Mmwa Health Bureau",
+  title: "About The Mmwa Health Network",
   description:
-    "Joseph Mmwa is a Kenyan health journalist and the founder and editor of The Mmwa Health Bureau, a Kenyan health news publication covering Kenya, Africa and the world.",
+    "Joseph Mmwa is a Kenyan health journalist and the founder and editor of The Mmwa Health Network, a Kenyan health news publication covering Kenya, Africa and the world.",
   alternates: { canonical: "/about" },
 };
 
