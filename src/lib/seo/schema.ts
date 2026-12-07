@@ -1,5 +1,5 @@
 /**
- * Centralized Schema.org JSON-LD builders for The Mmwa Health Bureau.
+ * Centralized Schema.org JSON-LD builders for The Mmwa Health Network.
  *
  * Design principles:
  * - Dynamic: every published article receives NewsArticle structured data from
