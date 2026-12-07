@@ -61,49 +61,59 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
             )}
           </div>
 
-          {/* Right controls */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <Link
-              href="/search"
-              className="focus-ring inline-flex h-10 w-10 items-center justify-center text-gray-secondary-light transition-colors hover:text-white"
-              aria-label="Search"
-            >
-              <SearchIcon className="h-5 w-5" />
-            </Link>
-            <Link
-              href="/premium"
-              className="focus-ring hidden items-center border border-accent px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-accent transition-colors hover:bg-accent hover:text-black sm:inline-flex"
-            >
-              Subscribe
-            </Link>
-            {user ? (
-              <form action={signOutAction}>
-                <button
-                  type="submit"
-                  className="focus-ring hidden text-xs font-semibold uppercase tracking-wider text-gray-secondary-light transition-colors hover:text-white sm:inline-flex"
+          {/* Right: search, auth, subscribe / mobile menu */}
+          <div className="flex shrink-0 items-start gap-2.5 sm:gap-4 md:gap-5">
+            {!isAboutPage && (
+              <Link
+                href="/search"
+                aria-label="Search"
+                className="focus-ring mt-1 text-offwhite transition-colors hover:text-accent touch-manipulation"
+              >
+                <SearchIcon className="h-5 w-5" />
+              </Link>
+            )}
+
+            <div className="hidden items-start gap-5 md:flex">
+              {user === undefined ? (
+                <span className="mt-1 inline-block h-5 w-14" aria-hidden="true" />
+              ) : user ? (
+                <div className="mt-1 flex items-center gap-5">
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
+                    >
+                      Admin
+                    </Link>
+                  )}
+                  <form action={signOutAction}>
+                    <button
+                      type="submit"
+                      className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
+                    >
+                      Sign out
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <Link
+                  href="/sign-in"
+                  className="focus-ring mt-1 text-sm font-semibold text-offwhite transition-colors hover:text-accent"
                 >
-                  Sign out
-                </button>
-              </form>
-            ) : (
+                  Sign in
+                </Link>
+              )}
               <Link
-                href="/sign-in"
-                className="focus-ring hidden text-xs font-semibold uppercase tracking-wider text-gray-secondary-light transition-colors hover:text-white sm:inline-flex"
+                href="/premium"
+                className="focus-ring mt-0.5 bg-accent px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90"
               >
-                Sign in
+                Subscribe
               </Link>
-            )}
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="focus-ring hidden text-xs font-semibold uppercase tracking-wider text-accent transition-colors hover:text-white sm:inline-flex"
-              >
-                Admin
-              </Link>
-            )}
+            </div>
+
             <button
               type="button"
-              className="focus-ring inline-flex h-10 w-10 items-center justify-center text-gray-secondary-light transition-colors hover:text-white lg:hidden"
+              className="focus-ring mt-1 text-offwhite touch-manipulation md:hidden"
               aria-label="Open menu"
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
@@ -114,9 +124,11 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
         </div>
       </div>
 
-      {/* Desktop nav */}
-      <nav aria-label="Primary" className="hidden border-t border-charcoal lg:block">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-4 sm:px-6 lg:px-8">
+      <nav
+        aria-label="Primary"
+        className="hidden border-t border-charcoal md:block"
+      >
+        <div className="mx-auto flex max-w-[1440px] items-center gap-7 px-4 sm:px-6 lg:px-8">
           {primaryNav.map((item) =>
             item.href === "/topics" ? (
               <TopicsMenu key={item.href} />
@@ -139,7 +151,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
 
       {/* Mobile drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <div className="fixed inset-0 z-[60] md:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-black/70"
@@ -204,9 +216,9 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
               <Link
                 href="/premium"
                 onClick={() => setDrawerOpen(false)}
-                className="focus-ring py-3 text-sm font-semibold tracking-wide text-accent"
+                className="focus-ring bg-accent px-4 py-3 text-center text-sm font-bold text-black"
               >
-                SUBSCRIBE
+                Subscribe
               </Link>
               {user ? (
                 <form action={signOutAction}>
