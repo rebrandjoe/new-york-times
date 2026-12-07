@@ -48,7 +48,8 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
                   className="focus-ring inline-flex items-center gap-2.5 sm:gap-3"
                   aria-label="The Mmwa Health Network home"
                 >
-                  <LogoMark size={40} />
+                  <LogoMark size={36} className="sm:hidden" />
+                  <LogoMark size={40} className="hidden sm:inline-block" />
                   <PublicationName className="text-base sm:text-lg" />
                 </Link>
               </>
@@ -104,6 +105,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
               type="button"
               className="focus-ring inline-flex h-10 w-10 items-center justify-center text-gray-secondary-light transition-colors hover:text-white lg:hidden"
               aria-label="Open menu"
+              aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
             >
               <MenuIcon className="h-6 w-6" />
@@ -113,25 +115,25 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
       </div>
 
       {/* Desktop nav */}
-      <nav
-        aria-label="Primary"
-        className="hidden border-t border-charcoal lg:block"
-      >
-        <div className="mx-auto flex max-w-[1440px] items-center gap-1 px-4 sm:px-6 lg:px-8">
-          {primaryNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`focus-ring px-3 py-3 text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
-                pathname === item.href || pathname.startsWith(item.href + "/")
-                  ? "text-accent"
-                  : "text-gray-secondary-light hover:text-white"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <TopicsMenu />
+      <nav aria-label="Primary" className="hidden border-t border-charcoal lg:block">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-4 sm:px-6 lg:px-8">
+          {primaryNav.map((item) =>
+            item.href === "/topics" ? (
+              <TopicsMenu key={item.href} />
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`focus-ring py-4 text-[13px] font-semibold tracking-wide transition-colors ${
+                  pathname === item.href || pathname.startsWith(item.href + "/")
+                    ? "text-accent"
+                    : "text-offwhite hover:text-accent"
+                }`}
+              >
+                {item.label.toUpperCase()}
+              </Link>
+            )
+          )}
         </div>
       </nav>
 
@@ -144,7 +146,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
             aria-label="Close menu"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="absolute inset-y-0 right-0 flex w-full max-w-xs flex-col bg-black border-l border-charcoal">
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-xs flex-col border-l border-charcoal bg-black">
             <div className="flex items-center justify-between border-b border-charcoal px-4 py-3">
               <WordmarkLink className="text-lg" />
               <button
@@ -156,66 +158,85 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
                 <CloseIcon className="h-6 w-6" />
               </button>
             </div>
-            <nav aria-label="Mobile" className="mt-6 flex flex-col divide-y divide-charcoal border-t border-charcoal">
-              {primaryNav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="focus-ring px-4 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-gray-secondary-light"
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <button
-                type="button"
-                className="focus-ring flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-bold uppercase tracking-[0.12em] text-gray-secondary-light"
-                onClick={() => setTopicsExpanded((v) => !v)}
-              >
-                Topics
-                <span className="text-accent">{topicsExpanded ? "−" : "+"}</span>
-              </button>
-              {topicsExpanded && (
-                <div className="bg-charcoal-deep px-4 py-2">
-                  <TopicsMenu mobile onNavigate={() => setDrawerOpen(false)} />
-                </div>
+            <nav aria-label="Mobile" className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
+              {primaryNav.map((item) =>
+                item.href === "/topics" ? (
+                  <div key={item.href}>
+                    <button
+                      type="button"
+                      className="focus-ring flex w-full items-center justify-between py-3 text-sm font-semibold tracking-wide text-offwhite"
+                      onClick={() => setTopicsExpanded((v) => !v)}
+                      aria-expanded={topicsExpanded}
+                    >
+                      TOPICS
+                      <span className="text-accent">{topicsExpanded ? "\u2212" : "+"}</span>
+                    </button>
+                    {topicsExpanded && (
+                      <div className="flex flex-col gap-2 pb-3 pl-3">
+                        <Link
+                          href="/topics"
+                          onClick={() => setDrawerOpen(false)}
+                          className="focus-ring text-sm text-accent"
+                        >
+                          All topics
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setDrawerOpen(false)}
+                    className="focus-ring py-3 text-sm font-semibold tracking-wide text-offwhite transition-colors hover:text-accent"
+                  >
+                    {item.label.toUpperCase()}
+                  </Link>
+                )
               )}
               <Link
-                href="/premium"
-                className="focus-ring px-4 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-accent"
+                href="/about"
                 onClick={() => setDrawerOpen(false)}
+                className="focus-ring py-3 text-sm font-semibold tracking-wide text-offwhite transition-colors hover:text-accent"
               >
-                Subscribe
+                ABOUT
+              </Link>
+              <Link
+                href="/premium"
+                onClick={() => setDrawerOpen(false)}
+                className="focus-ring py-3 text-sm font-semibold tracking-wide text-accent"
+              >
+                SUBSCRIBE
               </Link>
               {user ? (
                 <form action={signOutAction}>
                   <button
                     type="submit"
-                    className="focus-ring w-full px-4 py-3.5 text-left text-sm font-bold uppercase tracking-[0.12em] text-gray-secondary-light"
+                    className="focus-ring w-full py-3 text-left text-sm font-semibold tracking-wide text-offwhite"
                   >
-                    Sign out
+                    SIGN OUT
                   </button>
                 </form>
               ) : (
                 <Link
                   href="/sign-in"
-                  className="focus-ring px-4 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-gray-secondary-light"
                   onClick={() => setDrawerOpen(false)}
+                  className="focus-ring py-3 text-sm font-semibold tracking-wide text-offwhite"
                 >
-                  Sign in
+                  SIGN IN
                 </Link>
               )}
               {isAdmin && (
                 <Link
                   href="/admin"
-                  className="focus-ring px-4 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-accent"
                   onClick={() => setDrawerOpen(false)}
+                  className="focus-ring py-3 text-sm font-semibold tracking-wide text-accent"
                 >
-                  Admin
+                  ADMIN
                 </Link>
               )}
             </nav>
-            <div className="mt-auto border-t border-charcoal p-4">
+            <div className="border-t border-charcoal p-4">
               <Tagline className="text-sm" />
             </div>
           </div>
