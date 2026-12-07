@@ -10,10 +10,10 @@ import {
 export const metadata: Metadata = {
   title: "Medical Disclaimer",
   description:
-    "Health information on The Mmwa Health Bureau is for public understanding. Medical decisions require appropriate professional guidance.",
+    "Health information on The Mmwa Health Network is for public understanding. Medical decisions require appropriate professional guidance.",
   alternates: { canonical: "/medical-disclaimer" },
   openGraph: {
-    title: "Medical Disclaimer — The Mmwa Health Bureau",
+    title: "Medical Disclaimer — The Mmwa Health Network",
     description:
       "Health information is for public understanding. Medical decisions require appropriate professional guidance.",
     url: "/medical-disclaimer",
@@ -30,7 +30,7 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="1. Purpose of This Disclaimer">
         <PolicyParagraph>
-          The Mmwa Health Bureau publishes health journalism, medical news, scientific research, public-health
+          The Mmwa Health Network publishes health journalism, medical news, scientific research, public-health
           information and analysis to help readers understand developments affecting health, medicine
           and healthcare in Kenya, Africa and around the world.
         </PolicyParagraph>
@@ -40,13 +40,13 @@ export default function MedicalDisclaimerPage() {
           advice, diagnosis, treatment or care.
         </PolicyParagraph>
         <PolicyParagraph>
-          Reading our content does not establish a doctor-patient relationship between you and The Mmwa Health Bureau or any of its contributors.
+          Reading our content does not establish a doctor-patient relationship between you and The Mmwa Health Network or any of its contributors.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="2. Not a Substitute for Medical Advice">
         <PolicyParagraph>
-          Information published on The Mmwa Health Bureau should not be used to diagnose a medical condition,
+          Information published on The Mmwa Health Network should not be used to diagnose a medical condition,
           determine whether you have a particular disease, choose a treatment or make decisions about
           your individual healthcare without appropriate professional guidance.
         </PolicyParagraph>
@@ -64,7 +64,7 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="3. Medical Research and Scientific Findings">
         <PolicyParagraph>
-          The Mmwa Health Bureau reports on medical research, clinical trials, scientific discoveries,
+          The Mmwa Health Network reports on medical research, clinical trials, scientific discoveries,
           medicines, vaccines, medical technologies and emerging treatments.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -133,7 +133,7 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="6. Public Health Alerts and Outbreak Reporting">
         <PolicyParagraph>
-          The Mmwa Health Bureau covers infectious disease outbreaks, public-health emergencies, health
+          The Mmwa Health Network covers infectious disease outbreaks, public-health emergencies, health
           advisories and official recommendations.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -207,7 +207,7 @@ export default function MedicalDisclaimerPage() {
         <PolicyParagraph>
           These references are intended to help readers understand the evidence, identify original
           information or explore a subject further. A reference or link does not necessarily mean that
-          The Mmwa Health Bureau endorses every statement, service, product or recommendation provided by that
+          The Mmwa Health Network endorses every statement, service, product or recommendation provided by that
           source.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -224,7 +224,7 @@ export default function MedicalDisclaimerPage() {
           available evidence, access to care and individual circumstances.
         </PolicyParagraph>
         <PolicyParagraph>
-          The Mmwa Health Bureau does not promise that following information discussed in its reporting will
+          The Mmwa Health Network does not promise that following information discussed in its reporting will
           prevent disease, improve a medical condition or produce a specific result.
         </PolicyParagraph>
         <PolicyParagraph>
@@ -235,9 +235,9 @@ export default function MedicalDisclaimerPage() {
 
       <PolicySection heading="11. Limitation of Responsibility">
         <PolicyParagraph>
-          To the extent permitted by applicable law, The Mmwa Health Bureau is not responsible for medical
+          To the extent permitted by applicable law, The Mmwa Health Network is not responsible for medical
           decisions made solely on the basis of general information published on this website, or for
-          a reader&apos;s failure to seek appropriate professional care.
+          a reader's failure to seek appropriate professional care.
         </PolicyParagraph>
         <PolicyParagraph>
           Nothing in this disclaimer excludes or limits liability, consumer rights or other legal
@@ -264,13 +264,13 @@ export default function MedicalDisclaimerPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           For medical advice, diagnosis or treatment, please contact a qualified healthcare
-          professional rather than The Mmwa Health Bureau.
+          professional rather than The Mmwa Health Network.
         </PolicyParagraph>
       </PolicySection>
 
       <PolicySection heading="Our Commitment">
         <PolicyParagraph>
-          The Mmwa Health Bureau is committed to reporting health and medical developments with accuracy,
+          The Mmwa Health Network is committed to reporting health and medical developments with accuracy,
           context, transparency and accountability.
         </PolicyParagraph>
         <PolicyParagraph>
