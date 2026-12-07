@@ -20,6 +20,7 @@ const displaySerif = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: SITE_NAME + " — If it's health, it's here",
     template: "%s | " + SITE_NAME,
