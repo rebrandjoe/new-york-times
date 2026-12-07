@@ -21,7 +21,28 @@ export default function robots(): MetadataRoute.Robots {
           "/reset-password",
         ],
       },
+      {
+        userAgent: "Googlebot",
+        allow: "/",
+        disallow: [
+          "/admin",
+          "/admin/",
+          "/account",
+          "/preview",
+          "/preview/",
+          "/api",
+          "/api/",
+          "/sign-in",
+          "/sign-up",
+          "/reset-password",
+        ],
+      },
+      {
+        userAgent: "Googlebot-News",
+        allow: "/",
+      },
     ],
     sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/news-sitemap.xml`],
+    host: SITE_URL,
   };
 }

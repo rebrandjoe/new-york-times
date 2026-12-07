@@ -9,7 +9,7 @@ import { normalizeMediaUrl } from "@/lib/media-url";
 export const SITE_URL = "https://josephmmwa.com";
 export const SITE_NAME = "The Mmwa Health Network";
 export const SITE_DESCRIPTION =
-  "A health news publication covering health policy, public health, medical research, healthcare systems and developments across Africa and around the world.";
+  "The Mmwa Health Network — health news, medical research, public health and healthcare policy covering Kenya, Africa and the world. If it's health, it's here.";
 
 /** Stable Schema.org entity IDs (fragment identifiers on the site origin). */
 export const ORG_ID = `${SITE_URL}/#organization`;
