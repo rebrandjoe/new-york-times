@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SignInForm } from "./SignInForm";
+import { Suspense } from "react";
+import { AuthTabsPage } from "@/components/form/AuthTabsPage";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function SignInPage() {
-  return <SignInForm />;
+  return (
+    <Suspense>
+      <AuthTabsPage defaultTab="sign-in" />
+    </Suspense>
+  );
 }

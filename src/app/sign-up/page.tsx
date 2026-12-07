@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { SignUpForm } from "./SignUpForm";
+import { Suspense } from "react";
+import { AuthTabsPage } from "@/components/form/AuthTabsPage";
 
 export const metadata: Metadata = {
-  title: "Create Account",
-  description: "Create an account with The Mmwa Health Network.",
+  title: "Create Your Account",
+  description: "Create your account with The Mmwa Health Network.",
 };
 
 export default function SignUpPage() {
-  return <SignUpForm />;
+  return (
+    <Suspense>
+      <AuthTabsPage defaultTab="sign-up" />
+    </Suspense>
+  );
 }
