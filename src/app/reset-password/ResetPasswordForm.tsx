@@ -15,7 +15,7 @@ export function ResetPasswordForm() {
   return (
     <AuthShell
       heading="Set a new password"
-      subtext="Choose a new password for your JOSEPH MMWA account."
+      subtext="Choose a new password for your Mmwa Health Network account."
       footer={<AuthLink href="/sign-in">Back to sign in</AuthLink>}
     >
       {state.status === "success" && state.message ? (

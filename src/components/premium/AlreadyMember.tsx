@@ -5,7 +5,7 @@ export function AlreadyMember() {
     <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-success">Premium member</p>
       <h1 className="mt-4 font-serif text-3xl font-extrabold text-white sm:text-4xl">
-        You&apos;re already a JOSEPH MMWA Premium member
+        You&apos;re already a Mmwa Health Network Premium member
       </h1>
       <p className="mt-4 text-base text-gray-secondary-light">
         Thank you for supporting independent health journalism. You have full access to every story.
