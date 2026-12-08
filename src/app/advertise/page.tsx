@@ -21,7 +21,7 @@ const h2 = "font-serif text-2xl font-extrabold tracking-tight text-white sm:text
 const reasons = [
   {
     title: "An established digital audience",
-    text: "Reach a combined following of over 180,000 across multiple platforms, extending your organisation's visibility beyond a single channel.",
+    text: "Reach audiences across multiple digital platforms, extending your organisation's visibility beyond a single channel.",
   },
   {
     title: "A specialised health audience",
@@ -29,7 +29,7 @@ const reasons = [
   },
   {
     title: "Reach across Kenya, Africa and beyond",
-    text: "Communicate with audiences following health developments locally, regionally and internationally through a platform with a global health news focus.",
+    text: "Communicate with audiences following health developments locally, regionally and internationally through a publication with a global health news focus.",
   },
   {
     title: "Relevant brand visibility",
@@ -70,32 +70,41 @@ export default function AdvertisePage() {
 
       <div className={`mt-8 space-y-5 ${body}`}>
         <p>
-          Are you a brand or organisation seeking to reach an audience interested in health, medicine
-          and public health? The Mmwa Health Network offers advertising and partnership opportunities
-          to connect your organisation with an established digital audience across Kenya, Africa and
-          around the world.
+          Are you a brand or organisation seeking to reach audiences interested in health, medicine
+          and public health?
         </p>
         <p>
-          With a combined following of{" "}
-          <strong className="font-semibold text-offwhite">over 180,000</strong>, The Mmwa Health
-          Network provides a platform for organisations looking to increase visibility, raise
-          awareness and communicate with audiences interested in healthcare, medical research,
-          pharmaceuticals, health technology and public health.
+          The Mmwa Health Network offers advertising and partnership opportunities for organisations
+          looking to connect with a growing digital audience across Kenya, Africa and around the
+          world.
+        </p>
+        <p>
+          With a combined following of over 180,000 across our digital platforms, we provide
+          opportunities to increase visibility, raise awareness and communicate with audiences
+          interested in healthcare, medical research, pharmaceuticals, health technology and public
+          health.
         </p>
       </div>
 
       <section className="mt-14 border-t border-charcoal pt-10">
         <h2 className={h2}>About The Mmwa Health Network</h2>
-        <p className={`mt-5 ${body}`}>
-          The Mmwa Health Network is a health news platform reporting on the biggest stories shaping
-          Kenya, Africa and the world. We help people understand the latest health developments
-          globally, how they affect them — making health information clear, credible and accessible
-          across borders.
-        </p>
-        <p className={`mt-4 ${body}`}>
-          This focus creates opportunities for relevant brands and organisations to connect their
-          messages with an audience that actively follows health and medical developments.
-        </p>
+        <div className={`mt-5 space-y-4 ${body}`}>
+          <p>
+            The Mmwa Health Network is an independent health news publication covering the
+            developments shaping healthcare, medical research and public health in Kenya, Africa and
+            around the world.
+          </p>
+          <p>
+            Our reporting connects important health developments with the people, institutions and
+            communities they affect. From medical discoveries and healthcare innovation to public
+            health challenges and policy developments, we bring health stories into focus for
+            audiences across borders.
+          </p>
+          <p>
+            This editorial focus provides a relevant platform for organisations seeking to communicate
+            with audiences interested in health, medicine and scientific progress.
+          </p>
+        </div>
         <Link
           href="/about"
           className="focus-ring mt-6 inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-accent transition-colors hover:text-white"
@@ -160,7 +169,8 @@ export default function AdvertisePage() {
           <p>
             Whether you are promoting a healthcare product, launching a campaign, raising awareness of
             a public health initiative or communicating a medical innovation, The Mmwa Health Network
-            can help you explore ways to reach an audience interested in health and medicine.
+            offers opportunities to connect your message with audiences interested in health and
+            medicine.
           </p>
           <p className="font-semibold text-offwhite">Are you ready to reach your audience?</p>
         </div>
