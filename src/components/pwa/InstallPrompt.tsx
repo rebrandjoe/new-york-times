@@ -11,7 +11,10 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 /**
- * Fixed bottom install bar — Install + dismiss.
+ * Fixed bottom install bar.
+ * - When Chrome/Edge provides beforeinstallprompt, Install runs the native dialog.
+ * - When that event is unavailable (iOS, Firefox, already-prompted Chrome), Install
+ *   expands short device-specific instructions so the button never appears dead.
  */
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -19,6 +22,8 @@ export function InstallPrompt() {
   const [dismissed, setDismissed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [ready, setReady] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const nav = window.navigator as Navigator & { standalone?: boolean };
@@ -38,6 +43,8 @@ export function InstallPrompt() {
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
+      // Native prompt is available — hide the fallback help panel.
+      setShowHelp(false);
     }
 
     function handleAppInstalled() {
@@ -64,21 +71,29 @@ export function InstallPrompt() {
   }
 
   async function install() {
+    if (busy) return;
+
     if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      setDeferredPrompt(null);
-      dismiss();
+      setBusy(true);
+      try {
+        await deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        setDeferredPrompt(null);
+        dismiss();
+      } catch {
+        // User closed the dialog or the browser rejected prompt() — show help.
+        setShowHelp(true);
+      } finally {
+        setBusy(false);
+      }
       return;
     }
-    // iOS / browsers without the install event: nothing to prompt programmatically.
-    // User follows Share → Add to Home Screen (iOS) or browser Install menu.
+
+    // No native install event: expand instructions instead of doing nothing.
+    setShowHelp((prev) => !prev);
   }
 
   if (!hydrated || dismissed || !ready) return null;
-
-  // Hide only when already installed; otherwise always offer the bar.
-  // iOS cannot use the native prompt API — still show Install as guidance + same copy.
 
   return (
     <div
@@ -88,27 +103,48 @@ export function InstallPrompt() {
         paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
       }}
     >
-      <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
-        <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">
-          Install The Mmwa Health Network app for full offline reading experience
-        </p>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={install}
-            className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
-          >
-            Install
-          </button>
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label="Dismiss install prompt"
-            className="focus-ring p-2 text-gray-secondary-light hover:text-white"
-          >
-            <CloseIcon className="h-4 w-4" />
-          </button>
+      <div className="mx-auto max-w-3xl px-3 py-2.5 sm:px-6 sm:py-3">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">
+            Install The Mmwa Health Network app for full offline reading experience
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={install}
+              disabled={busy}
+              className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-60 sm:px-4 sm:py-2 sm:text-sm"
+            >
+              {busy ? "Opening…" : "Install"}
+            </button>
+            <button
+              type="button"
+              onClick={dismiss}
+              aria-label="Dismiss install prompt"
+              className="focus-ring p-2 text-gray-secondary-light hover:text-white"
+            >
+              <CloseIcon className="h-4 w-4" />
+            </button>
+          </div>
         </div>
+
+        {showHelp && !deferredPrompt && (
+          <div className="mt-2 border-t border-charcoal pt-2 text-[11px] leading-relaxed text-gray-secondary-light sm:text-xs">
+            {isIOS ? (
+              <p>
+                On iPhone or iPad: tap the <strong className="text-offwhite">Share</strong> button,
+                then choose <strong className="text-offwhite">Add to Home Screen</strong>.
+              </p>
+            ) : (
+              <p>
+                Open your browser menu (⋮ or ⋯) and choose{" "}
+                <strong className="text-offwhite">Install app</strong> or{" "}
+                <strong className="text-offwhite">Add to Home screen</strong>. On Chrome desktop,
+                look for the install icon in the address bar.
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
