@@ -63,7 +63,8 @@ export function Footer() {
               <p className="text-xs leading-relaxed text-gray-secondary-light">
                 The Mmwa Health Network is a health news platform reporting on the biggest stories
                 shaping Kenya, Africa and the world. We help people understand the latest health
-                developments globally, how they affect them — making health information clear,
+                developments, their implications for public health and the policies, research and
+                decisions shaping the future of healthcare — making health information clear,
                 credible and accessible across borders.
               </p>
               <Link
