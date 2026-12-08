@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { postComment, type CommentRow } from "@/lib/actions/comments";
 import { initialCommentState } from "@/lib/actions/form-state";
@@ -27,6 +27,57 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+function CommentItem({
+  comment,
+  depth,
+  onReply,
+}: {
+  comment: CommentRow;
+  depth: number;
+  onReply: (id: string, author: string) => void;
+}) {
+  return (
+    <li className={depth > 0 ? "ml-6 border-l border-charcoal pl-4 sm:ml-10" : ""}>
+      <div className="flex gap-3">
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center text-xs font-bold ${
+            comment.isStaff ? "bg-accent text-black" : "bg-charcoal text-accent"
+          }`}
+          aria-hidden
+        >
+          {comment.isStaff ? "N" : initials(comment.authorName)}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-sm font-semibold text-white">
+              {comment.authorName}
+              {comment.isStaff ? (
+                <span className="ml-2 border border-accent/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                  Network
+                </span>
+              ) : null}
+            </span>
+            <span className="text-xs text-gray-muted">{formatCommentDate(comment.createdAt)}</span>
+            {comment.isOwn ? <span className="text-xs text-gray-muted">(you)</span> : null}
+          </div>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-gray-secondary-light">
+            {comment.body}
+          </p>
+          {depth < 3 ? (
+            <button
+              type="button"
+              onClick={() => onReply(comment.id, comment.authorName)}
+              className="focus-ring mt-2 text-xs font-semibold uppercase tracking-wide text-accent hover:text-white"
+            >
+              Reply
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export function Comments({
   articleId,
   articlePath,
@@ -39,18 +90,21 @@ export function Comments({
   const boundPostComment = postComment.bind(null, articleId, articlePath);
   const [state, formAction] = useActionState(boundPostComment, initialCommentState);
   const [body, setBody] = useState(() => {
-    // Restore a draft left behind by a sign-in redirect.
     try {
       return sessionStorage.getItem(draftKey(articleId)) ?? "";
     } catch {
       return "";
     }
   });
+  const [replyTo, setReplyTo] = useState<{ id: string; author: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.status === "success") {
-      const timeout = setTimeout(() => setBody(""), 0);
+      const timeout = setTimeout(() => {
+        setBody("");
+        setReplyTo(null);
+      }, 0);
       try {
         sessionStorage.removeItem(draftKey(articleId));
       } catch {}
@@ -65,6 +119,39 @@ export function Comments({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.status]);
 
+  const roots = useMemo(() => {
+    const byParent = new Map<string | null, CommentRow[]>();
+    for (const c of initialComments) {
+      const key = c.parentId ?? null;
+      const list = byParent.get(key) ?? [];
+      list.push(c);
+      byParent.set(key, list);
+    }
+    return byParent;
+  }, [initialComments]);
+
+  function renderThread(parentId: string | null, depth: number): React.ReactNode {
+    const list = roots.get(parentId) ?? [];
+    if (list.length === 0) return null;
+    return (
+      <ul className={depth === 0 ? "mt-8 space-y-6" : "mt-4 space-y-4"}>
+        {list.map((comment) => (
+          <div key={comment.id}>
+            <CommentItem
+              comment={comment}
+              depth={depth}
+              onReply={(id, author) => {
+                setReplyTo({ id, author });
+                document.getElementById("comment-body")?.focus();
+              }}
+            />
+            {renderThread(comment.id, depth + 1)}
+          </div>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <section className="mx-auto max-w-3xl border-t border-charcoal px-4 py-12 sm:px-6 lg:px-8">
       <h2 className="font-serif text-2xl font-extrabold text-white">
@@ -72,6 +159,21 @@ export function Comments({
       </h2>
 
       <form ref={formRef} action={formAction} className="mt-6">
+        {replyTo ? (
+          <div className="mb-3 flex items-center justify-between gap-3 border border-charcoal bg-charcoal-deep px-3 py-2 text-xs text-gray-secondary-light">
+            <span>
+              Replying to <strong className="text-white">{replyTo.author}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setReplyTo(null)}
+              className="focus-ring font-semibold text-accent hover:text-white"
+            >
+              Cancel
+            </button>
+            <input type="hidden" name="parentId" value={replyTo.id} />
+          </div>
+        ) : null}
         <label htmlFor="comment-body" className="sr-only">
           Write a comment
         </label>
@@ -81,56 +183,41 @@ export function Comments({
           rows={3}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Share your thoughts on this story…"
-          className="focus-ring w-full border border-white/10 bg-charcoal-deep px-4 py-3 text-sm leading-relaxed text-offwhite placeholder:text-gray-muted transition-colors focus:border-accent"
+          placeholder={replyTo ? `Reply to ${replyTo.author}…` : "Share your thoughts on this story…"}
+          className="focus-ring w-full border border-white/10 bg-charcoal-deep px-4 py-3 text-sm text-offwhite placeholder:text-gray-muted"
         />
-
-        {state.status === "auth_required" ? (
-          <div className="mt-3 border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-accent">
-            Only registered users can comment.{" "}
-            <Link
-              href={`/sign-in?redirectTo=${encodeURIComponent(articlePath)}`}
-              className="font-semibold underline underline-offset-2"
-            >
-              Sign in to continue
-            </Link>
-          </div>
-        ) : state.status === "error" && state.message ? (
-          <p role="alert" className="mt-3 border border-live-red/40 bg-live-red/10 px-4 py-3 text-sm text-live-red">
+        {state.status === "error" && (
+          <p className="mt-2 text-sm text-live-red" role="alert">
             {state.message}
           </p>
-        ) : null}
-
-        <div className="mt-3 flex justify-end">
+        )}
+        {state.status === "auth_required" && (
+          <p className="mt-2 text-sm text-gray-secondary-light">
+            Please{" "}
+            <Link href="/sign-in" className="font-semibold text-accent hover:underline">
+              sign in
+            </Link>{" "}
+            to comment.
+          </p>
+        )}
+        {state.status === "success" && (
+          <p className="mt-2 text-sm text-success">Comment posted.</p>
+        )}
+        <div className="mt-3">
           <button
             type="submit"
-            className="focus-ring bg-accent px-6 py-2.5 text-sm font-bold text-black transition-opacity hover:opacity-90"
+            className="focus-ring bg-accent px-4 py-2 text-sm font-bold text-black hover:opacity-90"
           >
-            Post
+            {replyTo ? "Post reply" : "Post comment"}
           </button>
         </div>
       </form>
 
-      <div className="mt-10 divide-y divide-charcoal border-t border-charcoal">
-        {initialComments.length === 0 ? (
-          <p className="py-6 text-sm text-gray-muted">Be the first to comment.</p>
-        ) : (
-          initialComments.map((comment) => (
-            <div key={comment.id} className="flex gap-3 py-6">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-charcoal-deep text-xs font-bold text-gray-secondary-light">
-                {initials(comment.authorName)}
-              </span>
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-sm font-semibold text-offwhite">{comment.authorName}</span>
-                  <span className="text-xs text-gray-muted">{formatCommentDate(comment.createdAt)}</span>
-                </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-secondary-light">{comment.body}</p>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      {initialComments.length === 0 ? (
+        <p className="mt-8 text-sm text-gray-muted">No comments yet. Be the first to share your thoughts.</p>
+      ) : (
+        renderThread(null, 0)
+      )}
     </section>
   );
 }
