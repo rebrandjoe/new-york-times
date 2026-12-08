@@ -13,6 +13,7 @@ import type { ContentBlock } from "@/lib/cms/blocks";
 import type { ArticleSource, CmsArticle, CmsAuthor, CmsMedia, CmsTopic, MedicalDisclaimerMode } from "@/lib/cms/types";
 import { SourcesEditor } from "./SourcesEditor";
 import { TiptapEditor } from "./editor/TiptapEditor";
+import { BlockRenderer } from "@/components/article/BlockRenderer";
 import { MediaPickerField } from "./MediaPickerField";
 import { CountryField } from "./CountryField";
 import { majorRegions } from "@/lib/nav";
@@ -56,6 +57,7 @@ export function ArticleEditor({
   const [mediaList, setMediaList] = useState<CmsMedia[]>(media);
   const [id, setId] = useState(articleId);
   const [status, setStatus] = useState(initial?.status ?? "draft");
+  const [step, setStep] = useState<"edit" | "preview">("edit");
   const [saveState, setSaveState] = useState<SaveState>("idle");
 
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -230,6 +232,15 @@ export function ArticleEditor({
           <h1 className="mt-1 font-serif text-2xl font-bold text-white">
             {id ? "Edit article" : "New article"}
           </h1>
+          {id ? (
+            <p className="mt-1 text-xs text-gray-muted">
+              <span className={step === "edit" ? "text-accent" : ""}>1. Article</span>
+              {" → "}
+              <span className={step === "preview" ? "text-accent" : ""}>2. Preview</span>
+              {" → "}
+              <span className={status === "published" ? "text-accent" : ""}>3. Publish</span>
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {saveState !== "idle" && (
@@ -237,13 +248,35 @@ export function ArticleEditor({
           )}
           {id ? (
             <>
-              <button
-                type="button"
-                onClick={handleSaveNow}
-                className="border border-white/20 px-3 py-1.5 text-sm text-offwhite hover:border-accent hover:text-accent"
-              >
-                Save
-              </button>
+              {step === "preview" ? (
+                <button
+                  type="button"
+                  onClick={() => setStep("edit")}
+                  className="border border-white/20 px-3 py-1.5 text-sm text-offwhite hover:border-accent hover:text-accent"
+                >
+                  Back to editor
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSaveNow}
+                  className="border border-white/20 px-3 py-1.5 text-sm text-offwhite hover:border-accent hover:text-accent"
+                >
+                  Save draft
+                </button>
+              )}
+              {step === "edit" ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await handleSaveNow();
+                    setStep("preview");
+                  }}
+                  className="border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-accent hover:text-black"
+                >
+                  Preview
+                </button>
+              ) : null}
               {status === "published" ? (
                 <button
                   type="button"
@@ -252,7 +285,7 @@ export function ArticleEditor({
                 >
                   Unpublish
                 </button>
-              ) : (
+              ) : step === "preview" ? (
                 <button
                   type="button"
                   onClick={handlePublish}
@@ -260,7 +293,7 @@ export function ArticleEditor({
                 >
                   Publish
                 </button>
-              )}
+              ) : null}
               <button
                 type="button"
                 onClick={handleDelete}
@@ -281,6 +314,44 @@ export function ArticleEditor({
         </div>
       </div>
 
+      {step === "preview" ? (
+        <div className="mx-auto mt-8 max-w-3xl border border-charcoal bg-black px-4 py-10 sm:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Live preview</p>
+          <h2 className="mt-4 font-serif text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+            {title || "Untitled article"}
+          </h2>
+          {excerpt ? (
+            <p className="mt-4 text-lg leading-relaxed text-gray-secondary-light">{excerpt}</p>
+          ) : null}
+          <div className="mt-8 text-base leading-relaxed text-gray-secondary-light">
+            {body.length > 0 ? (
+              <BlockRenderer blocks={body} sources={sources} />
+            ) : (
+              <p className="text-gray-muted">No body content yet.</p>
+            )}
+          </div>
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-charcoal pt-6">
+            <button
+              type="button"
+              onClick={() => setStep("edit")}
+              className="border border-white/20 px-4 py-2 text-sm text-offwhite hover:border-accent"
+            >
+              Back to editor
+            </button>
+            {status !== "published" ? (
+              <button
+                type="button"
+                onClick={handlePublish}
+                className="bg-accent px-4 py-2 text-sm font-bold text-black hover:opacity-90"
+              >
+                Publish article
+              </button>
+            ) : (
+              <span className="self-center text-sm text-success">This article is published.</span>
+            )}
+          </div>
+        </div>
+      ) : (
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <div>
@@ -335,9 +406,6 @@ export function ArticleEditor({
               onChange={(e) => setSeoDescription(e.target.value)}
               placeholder="Dedicated SEO description for Google and social shares. Independent of the excerpt. Recommended."
             />
-            <p className="mt-1 text-xs text-gray-muted">
-              {metaLenHint}. Does not overwrite a value you have already written.
-            </p>
           </div>
 
           <div>
@@ -548,6 +616,7 @@ export function ArticleEditor({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }
