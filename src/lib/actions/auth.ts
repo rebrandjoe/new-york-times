@@ -71,7 +71,7 @@ export async function signInAction(
 ): Promise<AuthFormState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const redirectTo = safeInternalPath(String(formData.get("redirectTo") ?? ""));
+  const redirectTo = String(formData.get("redirectTo") ?? "");
 
   if (!email || !password) {
     return { status: "error", message: "Please enter your email and password." };
@@ -96,7 +96,7 @@ export async function signInAction(
     return { status: "error", message: "Incorrect email or password." };
   }
 
-  redirect(redirectTo);
+  redirect(safeInternalPath(redirectTo));
 }
 
 export async function forgotPasswordAction(
@@ -114,19 +114,19 @@ export async function forgotPasswordAction(
     redirectTo: `${getSiteUrl()}/auth/callback?redirectTo=/reset-password`,
   });
 
-  if (error) {
+  if (error && error.code !== "user_not_found") {
     if (error.status === 429) {
       return {
         status: "error",
         message: "Too many attempts. Please wait a moment and try again.",
       };
     }
-    return { status: "error", message: error.message };
+    return { status: "error", message: "Something went wrong. Please try again." };
   }
 
   return {
     status: "success",
-    message: "If an account exists for that email, a reset link has been sent.",
+    message: "Reset link sent. Check your email to continue.",
   };
 }
 
@@ -138,7 +138,7 @@ export async function updatePasswordAction(
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
   if (!password || !confirmPassword) {
-    return { status: "error", message: "Please fill in every field." };
+    return { status: "error", message: "Please fill in both fields." };
   }
   if (password.length < 8) {
     return { status: "error", message: "Password must be at least 8 characters." };
@@ -148,13 +148,26 @@ export async function updatePasswordAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password });
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  if (error) {
-    return { status: "error", message: error.message };
+  if (!user) {
+    return {
+      status: "error",
+      message: "This reset link has expired or was already used. Request a new one.",
+    };
   }
 
-  return { status: "success", message: "Your password has been updated." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { status: "error", message: "Could not update your password. Please try again." };
+  }
+
+  return {
+    status: "success",
+    message: "Password updated. You're signed in with your new password.",
+  };
 }
 
 export async function signOutAction() {
