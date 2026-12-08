@@ -11,12 +11,12 @@ export function AboutContactCta() {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-gray-secondary-light sm:text-lg">
             If you are a reader, researcher, healthcare professional, institution or organisation with
-            health information worth investigating, a research finding to share, a story tip, a
-            correction or a professional enquiry, I welcome hearing from you.
+            a health story, research finding, news tip, correction or professional enquiry, we would
+            be glad to hear from you.
           </p>
           <p className="mt-4 text-base leading-relaxed text-gray-secondary-light sm:text-lg">
-            Relevant information, expert perspectives and firsthand accounts can help identify
-            important stories and improve public understanding of health and medicine.
+            Relevant information, expert perspectives and firsthand accounts help us identify
+            important stories and strengthen public understanding of health and medicine.
           </p>
           <Link
             href="/contact"
@@ -25,7 +25,7 @@ export function AboutContactCta() {
             Contact The Mmwa Health Network
           </Link>
           <p className="mt-3 text-sm text-gray-muted">
-            Share a tip, suggest a story or discuss a professional enquiry.
+            Share a news tip, suggest a story or make a professional enquiry.
           </p>
         </div>
 
