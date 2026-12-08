@@ -37,10 +37,12 @@ export function AuthTabsPage({ defaultTab }: { defaultTab: Tab }) {
         <WordmarkLink className="text-2xl" />
 
         <h1 className="mt-6 font-serif text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">
-          Your Front Row to Health News That Matters
+          {tab === "sign-in" ? "Welcome back!" : "Join The Mmwa Health Network"}
         </h1>
         <p className="mt-3 text-base text-gray-secondary-light">
-          Sign in or create an account to stay ahead of global health news.
+          {tab === "sign-in"
+            ? "Sign in to stay informed with the latest health news from Kenya, Africa and around the world."
+            : "Create an account to stay informed about the health news and developments shaping Kenya, Africa and the world."}
         </p>
 
         <div role="tablist" aria-label="Sign in or create account" className="mt-10 flex border-b border-charcoal">
@@ -77,7 +79,6 @@ export function AuthTabsPage({ defaultTab }: { defaultTab: Tab }) {
 
           {tab === "sign-in" ? (
             <>
-              <h2 className="mt-4 font-serif text-3xl font-extrabold text-white">Welcome back</h2>
               <form action={signInFormAction} className="mt-6 flex flex-col gap-5" noValidate>
                 {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
                 <FormField id="email" name="email" label="Email" type="email" autoComplete="email" />
@@ -101,12 +102,6 @@ export function AuthTabsPage({ defaultTab }: { defaultTab: Tab }) {
             </>
           ) : (
             <>
-              <h2 className="mt-4 font-serif text-3xl font-extrabold text-white">
-                Create your account
-              </h2>
-              <p className="mt-3 text-sm text-gray-secondary-light">
-                Join JOSEPH MMWA to follow global health and medical journalism.
-              </p>
               <form action={signUpFormAction} className="mt-6 flex flex-col gap-5" noValidate>
                 <FormField id="fullName" name="fullName" label="Full name" autoComplete="name" />
                 <FormField id="email" name="email" label="Email" type="email" autoComplete="email" />
