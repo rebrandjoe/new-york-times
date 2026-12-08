@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { CloseIcon } from "@/components/icons";
 
 const DISMISS_KEY = "pwa-install-dismissed";
@@ -12,50 +11,62 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 /**
- * PWA install bar.
- * - Fixed to the bottom of the *viewport* (not the end of the article).
- * - Compact on mobile so it does not interrupt reading.
- * - On mobile, shows while the reader is on an article page.
- * - Dismissible with X; remembered in localStorage.
+ * Fixed bottom install bar for The Mmwa Health Network PWA.
+ * Shows site-wide (not only on article pages).
+ * - Chrome/Edge: native install when beforeinstallprompt fires
+ * - iOS: Add to Home Screen instructions
+ * - Other: short fallback tip if the browser never exposes the install event
  */
 export function InstallPrompt() {
-  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIOS, setIsIOS] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [dismissed, setDismissed] = useState(true);
+  const [dismissed, setDismissed] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [ready, setReady] = useState(false);
-
-  const onArticle = pathname?.startsWith("/article/") ?? false;
+  const [showFallback, setShowFallback] = useState(false);
 
   useEffect(() => {
     const nav = window.navigator as Navigator & { standalone?: boolean };
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
-    if (isStandalone) return;
+
+    if (isStandalone) {
+      setHydrated(true);
+      setDismissed(true);
+      return;
+    }
 
     setDismissed(window.localStorage.getItem(DISMISS_KEY) === "1");
     setIsIOS(/iPad|iPhone|iPod/.test(nav.userAgent) && !("MSStream" in window));
-
-    const mq = window.matchMedia("(max-width: 767px)");
-    setIsMobile(mq.matches);
-    const onMq = () => setIsMobile(mq.matches);
-    mq.addEventListener("change", onMq);
+    setHydrated(true);
 
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
+      setShowFallback(false);
+    }
+
+    function handleAppInstalled() {
+      setDeferredPrompt(null);
+      setDismissed(true);
+      window.localStorage.setItem(DISMISS_KEY, "1");
     }
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
 
-    // Short delay so the bar does not flash over the first paint while reading.
-    const timer = window.setTimeout(() => setReady(true), 2500);
+    // Delay so the bar does not cover first paint.
+    const readyTimer = window.setTimeout(() => setReady(true), 1800);
+    // If the browser never fires beforeinstallprompt, still offer a tip.
+    const fallbackTimer = window.setTimeout(() => {
+      setShowFallback((prev) => prev || true);
+    }, 4500);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-      mq.removeEventListener("change", onMq);
-      window.clearTimeout(timer);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+      window.clearTimeout(readyTimer);
+      window.clearTimeout(fallbackTimer);
     };
   }, []);
 
@@ -72,13 +83,16 @@ export function InstallPrompt() {
     dismiss();
   }
 
-  // Need an install path: Chrome/Edge event, or iOS manual instructions.
-  const canOffer = Boolean(deferredPrompt) || isIOS;
-  if (dismissed || !ready || !canOffer) return null;
+  if (!hydrated || dismissed || !ready) return null;
 
-  // On mobile, only while reading an article (less clutter on home).
-  // Desktop keeps the bar available site-wide when the browser offers install.
-  if (isMobile && !onArticle) return null;
+  const canOffer = Boolean(deferredPrompt) || isIOS || showFallback;
+  if (!canOffer) return null;
+
+  const message = deferredPrompt
+    ? "Install The Mmwa Health Network for faster access and offline reading."
+    : isIOS
+      ? "Add to Home Screen: tap Share, then Add to Home Screen."
+      : "Install this site from your browser menu for a full-screen app experience.";
 
   return (
     <div
@@ -89,11 +103,7 @@ export function InstallPrompt() {
       }}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
-        <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">
-          {deferredPrompt
-            ? "Install JOSEPH MMWA for offline reading."
-            : "Add to Home Screen: Share → Add to Home Screen."}
-        </p>
+        <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">{message}</p>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {deferredPrompt && (
             <button
