@@ -29,8 +29,8 @@ export function Hero({ imageSrc = null, imageAlt = "" }: HeroProps) {
       <div className="relative flex h-full items-center">
         <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <h1 className="max-w-xl font-serif text-[11vw] font-extrabold leading-[0.98] tracking-tight text-white sm:max-w-2xl sm:text-6xl lg:text-7xl">
-            <span className="block text-white">GLOBAL HEALTH NEWS</span>
-            <span className="block text-accent">YOU CAN TRUST</span>
+            <span className="block text-white">YOUR FRONT ROW TO</span>
+            <span className="block text-accent">HEALTH NEWS THAT MATTERS</span>
           </h1>
           <p className="mt-4 max-w-md text-sm text-gray-secondary-light sm:mt-5 sm:max-w-lg sm:text-lg">
             The world&apos;s biggest health and medical stories explained as they happen
