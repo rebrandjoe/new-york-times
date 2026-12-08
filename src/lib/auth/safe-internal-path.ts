@@ -5,17 +5,19 @@
  */
 export function safeInternalPath(raw: string | null | undefined): string {
   if (raw == null) return "/";
-  const path = String(raw).trim();
+  const original = String(raw);
+
+  // Reject before trim so trailing CR/LF cannot be stripped away.
+  if (/[\r\n\t\0]/.test(original)) return "/";
+
+  const path = original.trim();
   if (!path) return "/";
 
   // Must be a path-absolute relative URL on this origin.
   if (!path.startsWith("/") || path.startsWith("//")) return "/";
 
-  // Absolute URLs, scheme-relative residue, Windows-style paths, null bytes.
-  if (path.includes("://") || path.includes("\\") || path.includes("\0")) return "/";
-
-  // Header / log injection via control characters in Location.
-  if (/[\r\n\t]/.test(path)) return "/";
+  // Absolute URLs, scheme-relative residue, Windows-style paths.
+  if (path.includes("://") || path.includes("\\")) return "/";
 
   return path;
 }
