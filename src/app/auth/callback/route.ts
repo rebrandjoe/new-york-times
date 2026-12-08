@@ -1,18 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-
-/**
- * Only allow same-origin relative paths. Rejects protocol-relative URLs
- * (//evil.com), absolute URLs, and paths with backslashes / control chars.
- */
-function safeInternalPath(raw: string | null | undefined): string {
-  if (!raw) return "/";
-  const path = raw.trim();
-  if (!path.startsWith("/") || path.startsWith("//")) return "/";
-  if (path.includes("://") || path.includes("\\") || path.includes("\0")) return "/";
-  if (/[\r\n\t]/.test(path)) return "/";
-  return path;
-}
+import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 
 /** Lands here after Google/Apple OAuth consent and after clicking a
  * password-reset or signup-confirmation email link — Supabase redirects

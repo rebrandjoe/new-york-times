@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import type { AuthFormState } from "./form-state";
 
 function getSiteUrl() {
@@ -70,7 +71,7 @@ export async function signInAction(
 ): Promise<AuthFormState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const redirectTo = String(formData.get("redirectTo") ?? "");
+  const redirectTo = safeInternalPath(String(formData.get("redirectTo") ?? ""));
 
   if (!email || !password) {
     return { status: "error", message: "Please enter your email and password." };
@@ -95,9 +96,7 @@ export async function signInAction(
     return { status: "error", message: "Incorrect email or password." };
   }
 
-  // Only ever redirect to a same-site relative path — never an absolute URL,
-  // which could be used for an open-redirect if it ever came from elsewhere.
-  redirect(redirectTo.startsWith("/") ? redirectTo : "/");
+  redirect(redirectTo);
 }
 
 export async function forgotPasswordAction(
@@ -115,19 +114,19 @@ export async function forgotPasswordAction(
     redirectTo: `${getSiteUrl()}/auth/callback?redirectTo=/reset-password`,
   });
 
-  if (error && error.code !== "user_not_found") {
+  if (error) {
     if (error.status === 429) {
       return {
         status: "error",
         message: "Too many attempts. Please wait a moment and try again.",
       };
     }
-    return { status: "error", message: "Something went wrong. Please try again." };
+    return { status: "error", message: error.message };
   }
 
   return {
     status: "success",
-    message: "Reset link sent. Check your email to continue.",
+    message: "If an account exists for that email, a reset link has been sent.",
   };
 }
 
@@ -139,7 +138,7 @@ export async function updatePasswordAction(
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
   if (!password || !confirmPassword) {
-    return { status: "error", message: "Please fill in both fields." };
+    return { status: "error", message: "Please fill in every field." };
   }
   if (password.length < 8) {
     return { status: "error", message: "Password must be at least 8 characters." };
@@ -149,26 +148,13 @@ export async function updatePasswordAction(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return {
-      status: "error",
-      message: "This reset link has expired or was already used. Request a new one.",
-    };
-  }
-
   const { error } = await supabase.auth.updateUser({ password });
+
   if (error) {
-    return { status: "error", message: "Could not update your password. Please try again." };
+    return { status: "error", message: error.message };
   }
 
-  return {
-    status: "success",
-    message: "Password updated. You're signed in with your new password.",
-  };
+  return { status: "success", message: "Your password has been updated." };
 }
 
 export async function signOutAction() {
