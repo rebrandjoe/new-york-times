@@ -17,7 +17,7 @@ const socialIconMap = {
   TikTok: TikTokIcon,
 };
 
-/** Site-wide social row: Connect with me on social media + icons. */
+/** Site-wide social row: Connect with The Mmwa Health Network + icons. */
 export function SocialFollow({
   className = "",
   align = "left",
@@ -34,7 +34,7 @@ export function SocialFollow({
     <div className={`flex flex-col gap-3 ${alignClass} ${className}`}>
       <div>
         <p className="text-sm font-semibold text-offwhite sm:text-base">
-          Connect with me on social media
+          Connect with The Mmwa Health Network on social media
         </p>
         <p className="mt-0.5 text-xs text-gray-muted/70">(click to visit)</p>
       </div>

@@ -46,10 +46,6 @@ export function AboutContactCta() {
         </div>
 
         <div className="border-t border-charcoal pt-10 text-center">
-          <p className="mb-4 text-sm font-semibold text-offwhite">
-            Connect with The Mmwa Health Network on social media
-          </p>
-          <p className="mb-4 text-xs text-gray-muted">(click to visit)</p>
           <SocialFollow align="center" iconSize="md" />
           <p className="mt-4 font-serif text-lg font-bold text-white">The Mmwa Health Network</p>
           <p className="mt-1 font-sans text-sm text-gray-muted">
