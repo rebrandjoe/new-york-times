@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { WordmarkLink } from "@/components/Wordmark";
 import { FormField } from "@/components/form/FormField";
 import { FormMessage } from "@/components/form/FormMessage";
 import { PasswordField } from "@/components/form/PasswordField";
@@ -34,9 +33,7 @@ export function AuthTabsPage({ defaultTab }: { defaultTab: Tab }) {
   return (
     <div className="mx-auto flex min-h-[80vh] max-w-[1440px] flex-col items-center bg-black px-4 py-16 sm:px-6 lg:px-12">
       <div className="w-full max-w-md">
-        <WordmarkLink className="text-2xl" />
-
-        <h1 className="mt-6 font-serif text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">
+        <h1 className="font-serif text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">
           {tab === "sign-in" ? "Welcome back!" : "Join The Mmwa Health Network"}
         </h1>
         <p className="mt-3 text-base text-gray-secondary-light">
