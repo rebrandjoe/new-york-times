@@ -17,12 +17,15 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function looksLikeHttpUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value.trim());
+}
+
 /** Trim trailing punctuation commonly stuck to pasted URLs. */
 function splitTrailingPunctuation(raw: string): { url: string; trailing: string } {
   let url = raw;
   let trailing = "";
   while (url.length > 0 && /[.,;:!?)]/.test(url[url.length - 1]!)) {
-    // Keep balanced closing ) if an opening ( exists in the URL path/query.
     if (url.endsWith(")") && (url.split("(").length - 1) >= (url.split(")").length - 1)) {
       break;
     }
@@ -32,11 +35,16 @@ function splitTrailingPunctuation(raw: string): { url: string; trailing: string 
   return { url, trailing };
 }
 
-function looksLikeHttpUrl(value: string): boolean {
-  return value.startsWith("http://") || value.startsWith("https://");
+/** Prefer a short host label over a full raw URL when no source name exists. */
+function friendlyUrlLabel(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "");
+    return host || url;
+  } catch {
+    return url;
+  }
 }
 
-/** Build case-insensitive matchers for source publication / author names that have URLs. */
 function buildSourceMatchers(
   sources: ArticleSource[] | undefined
 ): { pattern: RegExp; url: string; label: string }[] {
@@ -61,7 +69,6 @@ function buildSourceMatchers(
     }
   }
 
-  // Longer names first so "World Health Organization" wins over shorter fragments.
   entries.sort((a, b) => b.label.length - a.label.length);
 
   return entries.map(({ label, url }) => ({
@@ -71,7 +78,6 @@ function buildSourceMatchers(
   }));
 }
 
-/** Map source URLs → preferred display label (publication, then author). */
 function buildUrlLabelMap(sources: ArticleSource[] | undefined): Map<string, string> {
   const map = new Map<string, string>();
   if (!sources?.length) return map;
@@ -81,13 +87,38 @@ function buildUrlLabelMap(sources: ArticleSource[] | undefined): Map<string, str
     if (!url || !looksLikeHttpUrl(url)) continue;
     const label = source.publication?.trim() || source.author?.trim();
     if (!label) continue;
-    // Prefer longer / first publication label if the same URL appears twice.
     const existing = map.get(url);
     if (!existing || label.length > existing.length) {
       map.set(url, label);
     }
   }
   return map;
+}
+
+/** Resolve visible label for a link: never prefer a raw URL when a better label exists. */
+function resolveLinkLabel(
+  href: string,
+  explicitText: string | undefined,
+  urlLabels: Map<string, string>
+): { label: string; className: string } {
+  const text = explicitText?.trim() ?? "";
+  const fromSources = urlLabels.get(href);
+
+  // Explicit readable text (not a URL) — use as-is (desired: “a forecast published in The Lancet…”).
+  if (text && !looksLikeHttpUrl(text)) {
+    return { label: text, className: MARKUP_LINK_CLASS };
+  }
+
+  // Text was empty or itself a URL — prefer Sources publication/author.
+  if (fromSources) {
+    return { label: fromSources, className: SOURCE_LINK_CLASS };
+  }
+
+  // Last resort: short hostname, not the full URL with path/query.
+  return {
+    label: text && looksLikeHttpUrl(text) ? friendlyUrlLabel(text) : friendlyUrlLabel(href),
+    className: MARKUP_LINK_CLASS,
+  };
 }
 
 function renderLinkNode(
@@ -117,11 +148,6 @@ function renderLinkNode(
   );
 }
 
-/**
- * Auto-link source names and bare http(s) URLs inside a plain-text slice.
- * Bare URLs that match a Sources entry use the publication/author label
- * so the body never shows a long raw URL when a proper source name exists.
- */
 function linkPlainText(
   text: string,
   matchers: { pattern: RegExp; url: string; label: string }[],
@@ -136,13 +162,11 @@ function linkPlainText(
     start: number;
     end: number;
     url: string;
-    matched: string;
     display: string;
     className: string;
   };
   const hits: Hit[] = [];
 
-  // 1) Source publication / author name mentions
   for (const { pattern, url } of matchers) {
     pattern.lastIndex = 0;
     let m: RegExpExecArray | null;
@@ -154,14 +178,12 @@ function linkPlainText(
         start,
         end,
         url,
-        matched: m[0],
         display: m[0],
         className: SOURCE_LINK_CLASS,
       });
     }
   }
 
-  // 2) Bare URLs pasted into the body
   BARE_URL_PATTERN.lastIndex = 0;
   let urlMatch: RegExpExecArray | null;
   while ((urlMatch = BARE_URL_PATTERN.exec(text)) !== null) {
@@ -171,22 +193,18 @@ function linkPlainText(
     if (!url || !looksLikeHttpUrl(url)) continue;
 
     const start = rawStart;
-    const end = rawStart + url.length; // leave trailing punctuation outside the link
-
+    const end = rawStart + url.length;
     if (hits.some((h) => start < h.end && end > h.start)) continue;
 
-    const preferred = urlLabels.get(url);
+    const resolved = resolveLinkLabel(url, url, urlLabels);
     hits.push({
       start,
       end,
       url,
-      matched: url,
-      display: preferred ?? url,
-      className: preferred ? SOURCE_LINK_CLASS : MARKUP_LINK_CLASS,
+      display: resolved.label,
+      className: resolved.className,
     });
 
-    // If we stripped trailing punctuation, keep scanning after the URL only.
-    // (RegExp lastIndex already advanced past rawFull; adjust if trailing was inside match.)
     if (trailing) {
       BARE_URL_PATTERN.lastIndex = end;
     }
@@ -218,11 +236,9 @@ function linkPlainText(
 }
 
 /**
- * Parses a tiny, safe inline markup subset — **bold**, *italic*, [text](url) —
- * into React nodes. Also auto-links:
- * - source publication/author names from the article Sources list (faded gold)
- * - bare https?:// URLs pasted into the body (never left as dead plain text)
- * Never touches innerHTML.
+ * Parses **bold**, *italic*, [text](url) into React nodes.
+ * Auto-links source names and bare URLs; never shows a full raw URL when a
+ * Sources label or hostname can be used instead.
  */
 export function renderInlineMarkup(
   text: string,
@@ -256,7 +272,8 @@ export function renderInlineMarkup(
       key = inner.nextKey;
     } else if (match[3] !== undefined && match[4] !== undefined) {
       const href = match[4];
-      nodes.push(renderLinkNode(key++, href, match[3], MARKUP_LINK_CLASS));
+      const resolved = resolveLinkLabel(href, match[3], urlLabels);
+      nodes.push(renderLinkNode(key++, href, resolved.label, resolved.className));
     }
     lastIndex = pattern.lastIndex;
   }
