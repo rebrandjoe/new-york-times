@@ -3,86 +3,77 @@ import { SocialFollow } from "@/components/SocialFollow";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact Joseph Mmwa",
+  title: "Contact",
   description:
-    "Get in touch with Joseph Mmwa for news tips, story submissions, corrections, research and media enquiries, partnership opportunities, or other professional matters.",
+    "Contact The Mmwa Health Network for news tips, story submissions, corrections, research and media enquiries, partnerships, or other professional matters.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Contact Joseph Mmwa",
+    title: "Contact | The Mmwa Health Network",
     description:
-      "Get in touch with Joseph Mmwa for news tips, story submissions, corrections, research and media enquiries, partnership opportunities, or other professional matters.",
+      "Contact The Mmwa Health Network for news tips, story submissions, corrections, research and media enquiries, partnerships, or other professional matters.",
     url: "/contact",
   },
 };
 
 export default function ContactPage() {
   return (
-    <>
-      <section className="border-y border-charcoal bg-charcoal-deep">
-        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="mx-auto max-w-2xl">
-            <h1 className="font-serif text-4xl font-extrabold leading-tight text-white sm:text-5xl">
-              Contact Joseph Mmwa
-            </h1>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-gray-secondary-light sm:text-lg">
-              <p>
-                Get in touch with Joseph Mmwa for news tips, story submissions, corrections,
-                research and media enquiries, partnership opportunities, or other professional
-                matters.
-              </p>
-              <p>
-                Whether you have a health story to share, information about a medical
-                development, a correction to report, or a proposal for collaboration, your
-                message is welcome.
-              </p>
-            </div>
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      {/* Header — tight, editorial */}
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Contact</p>
+      <h1 className="mt-3 font-serif text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+        The Mmwa Health Network
+      </h1>
+      <p className="mt-5 max-w-2xl text-base leading-relaxed text-gray-secondary-light sm:text-lg">
+        News tips, story submissions, corrections, research and media enquiries, partnerships and
+        other professional matters. Messages are reviewed by the editorial team.
+      </p>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              <div className="border border-charcoal bg-black/40 p-6 transition-colors hover:border-accent/40">
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-gray-muted">
-                  Email
-                </p>
-                <a
-                  href="mailto:contact@josephmmwa.com"
-                  className="focus-ring mt-3 block break-all text-base font-semibold text-accent transition-opacity hover:opacity-90 sm:text-lg"
-                >
-                  contact@josephmmwa.com
-                </a>
-              </div>
-              <div className="border border-charcoal bg-black/40 p-6 transition-colors hover:border-accent/40">
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-gray-muted">
-                  Phone
-                </p>
-                <a
-                  href="tel:+254729147765"
-                  className="focus-ring mt-3 block text-base font-semibold text-accent transition-opacity hover:opacity-90 sm:text-lg"
-                >
-                  +254 729 147 765
-                </a>
-              </div>
-            </div>
-          </div>
+      {/* Contact channels — minimal rows, not cards */}
+      <div className="mt-10 border-y border-charcoal divide-y divide-charcoal">
+        <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+          <span className="text-xs font-bold uppercase tracking-[0.15em] text-gray-muted">
+            Email
+          </span>
+          <a
+            href="mailto:contact@josephmmwa.com"
+            className="focus-ring text-base font-semibold text-accent transition-opacity hover:opacity-90 sm:text-right"
+          >
+            contact@josephmmwa.com
+          </a>
+        </div>
+        <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+          <span className="text-xs font-bold uppercase tracking-[0.15em] text-gray-muted">
+            Phone
+          </span>
+          <a
+            href="tel:+254729147765"
+            className="focus-ring text-base font-semibold text-accent transition-opacity hover:opacity-90 sm:text-right"
+          >
+            +254 729 147 765
+          </a>
+        </div>
+      </div>
+
+      {/* Form */}
+      <section className="mt-14" aria-labelledby="contact-form-heading">
+        <h2
+          id="contact-form-heading"
+          className="font-serif text-2xl font-extrabold tracking-tight text-white sm:text-3xl"
+        >
+          Send a message
+        </h2>
+        <p className="mt-2 text-sm text-gray-muted">
+          Complete the form below. We aim to respond to editorial enquiries promptly.
+        </p>
+        <div className="mt-8 border-t border-charcoal pt-8">
+          <ContactForm />
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:pb-16 lg:pt-16">
-        <div className="mx-auto max-w-2xl">
-          <h2 className="font-serif text-2xl font-extrabold text-white sm:text-3xl">
-            Send us a message
-          </h2>
-          <p className="mt-3 text-sm text-gray-muted sm:text-base">
-            Fill in the form below and your message will be sent directly.
-          </p>
-          <div className="mt-8 border border-accent/30 bg-charcoal-deep p-6 sm:p-8">
-            <div className="mb-6 h-1 w-16 bg-accent" aria-hidden />
-            <ContactForm />
-          </div>
-
-          <div className="mt-10 border-t border-charcoal pt-8">
-            <SocialFollow iconSize="sm" />
-          </div>
-        </div>
-      </section>
-    </>
+      {/* Social — single instance */}
+      <div className="mt-16 border-t border-charcoal pt-10">
+        <SocialFollow iconSize="sm" />
+      </div>
+    </div>
   );
 }
