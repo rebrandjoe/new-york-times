@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function CorrectionsAndFactCheckingPage() {
   return (
-    <PolicyPage title="Corrections & Fact-Checking" updatedOn="2026-10-24">
+    <PolicyPage title="Corrections & Fact-Checking">
       <PolicyLead>Before we ask readers to believe it, we must examine the evidence.</PolicyLead>
 
       <PolicyParagraph>
@@ -47,8 +47,7 @@ export default function CorrectionsAndFactCheckingPage() {
         clearly and promptly.
       </PolicyParagraph>
 
-      <PolicySection heading="Fact-checking">
-        <PolicySubheading>1. The editorial process</PolicySubheading>
+      <PolicySection heading="1. The editorial process">
         <PolicyParagraph>My working approach is:</PolicyParagraph>
         <p className="font-serif text-base font-bold text-white sm:text-lg">
           Read → Understand → Verify → Attribute → Write → Review → Publish
@@ -109,29 +108,28 @@ export default function CorrectionsAndFactCheckingPage() {
         </PolicyParagraph>
         <PolicyParagraph>
           Where information comes from an external publication or original reporter, I seek to
-          acknowledge that source appropriately. I do not present another journalist's original
+          acknowledge that source appropriately. I do not present another journalist&apos;s original
           reporting as my own.
         </PolicyParagraph>
 
         <PolicySubheading>Review</PolicySubheading>
         <PolicyParagraph>
-          Before publication, I assess whether the article's claims, quotations, figures, headline and
-          conclusions are supported by the available evidence.
+          Before publication, I assess whether the article&apos;s claims, quotations, figures,
+          headline and conclusions are supported by the available evidence.
         </PolicyParagraph>
         <PolicyParagraph>
           I pay particular attention to details that could materially change the meaning of a story,
           especially medical claims, statistics, dates, study findings and statements attributed to
           individuals or institutions.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>2. Research must be understood in context</PolicySubheading>
+      <PolicySection heading="2. Research must be understood in context">
         <PolicyParagraph>
           Scientific findings can be misrepresented even when individual facts are technically correct.
           Context matters.
         </PolicyParagraph>
-        <PolicyParagraph>
-          I pay particular attention to distinctions such as:
-        </PolicyParagraph>
+        <PolicyParagraph>I pay particular attention to distinctions such as:</PolicyParagraph>
         <PolicyList
           items={[
             "Laboratory research versus research involving humans.",
@@ -151,15 +149,16 @@ export default function CorrectionsAndFactCheckingPage() {
         <PolicyParagraph>
           A promising result is not automatically a proven treatment. A study involving a small group
           of participants does not necessarily establish effectiveness across a wider population. A
-          press release's interpretation of a study does not replace examination of the available
+          press release&apos;s interpretation of a study does not replace examination of the available
           evidence.
         </PolicyParagraph>
         <PolicyParagraph>
           My reporting should reflect what the evidence supports, not what would make the story more
           dramatic.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>3. Sources and expertise</PolicySubheading>
+      <PolicySection heading="3. Sources and expertise">
         <PolicyParagraph>
           Experts can help explain complex research, interpret findings and provide context. However,
           expertise does not eliminate the need for verification.
@@ -169,8 +168,8 @@ export default function CorrectionsAndFactCheckingPage() {
           institutional affiliations and potential conflicts of interest.
         </PolicyParagraph>
         <PolicyParagraph>
-          I distinguish between an expert's interpretation and established findings. I also consider
-          whether a source has direct knowledge of the issue being discussed.
+          I distinguish between an expert&apos;s interpretation and established findings. I also
+          consider whether a source has direct knowledge of the issue being discussed.
         </PolicyParagraph>
         <PolicyParagraph>
           When a material claim requires clarification or a response from a relevant institution or
@@ -181,8 +180,9 @@ export default function CorrectionsAndFactCheckingPage() {
         <PolicyParagraph>
           I do not invent expert opinions, interviews, quotations or institutional responses.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>4. Official statements and press releases</PolicySubheading>
+      <PolicySection heading="4. Official statements and press releases">
         <PolicyParagraph>
           Official statements, press releases and institutional announcements can be valuable sources
           of information, but they are not automatically conclusive evidence.
@@ -199,8 +199,9 @@ export default function CorrectionsAndFactCheckingPage() {
           I distinguish between what an organisation says, what the underlying evidence shows and what
           remains uncertain.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>5. Statistics and numerical claims</PolicySubheading>
+      <PolicySection heading="5. Statistics and numerical claims">
         <PolicyParagraph>
           Numbers can be misleading when their definitions, time periods, denominators or limitations
           are omitted.
@@ -214,15 +215,16 @@ export default function CorrectionsAndFactCheckingPage() {
           outcomes and percentages from absolute numbers.
         </PolicyParagraph>
         <PolicyParagraph>
-          I do not knowingly change a figure's meaning through selective presentation, misleading
+          I do not knowingly change a figure&apos;s meaning through selective presentation, misleading
           comparisons or the removal of important context.
         </PolicyParagraph>
         <PolicyParagraph>
           If a statistic cannot be traced to a sufficiently reliable source, I assess whether it can
           responsibly be used, qualified or should be omitted.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>6. Breaking news and developing claims</PolicySubheading>
+      <PolicySection heading="6. Breaking news and developing claims">
         <PolicyParagraph>
           Breaking health news may emerge before all relevant details are available.
         </PolicyParagraph>
@@ -239,8 +241,9 @@ export default function CorrectionsAndFactCheckingPage() {
           evidence is insufficient, I may wait for confirmation, narrow the claim or explain what
           remains unknown.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>7. Viral claims and misinformation</PolicySubheading>
+      <PolicySection heading="7. Viral claims and misinformation">
         <PolicyParagraph>Virality is not verification.</PolicyParagraph>
         <PolicyParagraph>
           A claim repeated across social media does not become more reliable because it has attracted
@@ -256,8 +259,9 @@ export default function CorrectionsAndFactCheckingPage() {
           because evidence is incomplete, nor describe a claim as established simply because it has
           not been disproved.
         </PolicyParagraph>
+      </PolicySection>
 
-        <PolicySubheading>8. AI-assisted fact-checking</PolicySubheading>
+      <PolicySection heading="8. AI-assisted fact-checking">
         <PolicyParagraph>
           AI tools may assist with research organisation, document analysis, identifying claims that
           require checking and reviewing drafts for possible inconsistencies.
