@@ -2,15 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ArticleSource } from "./types";
 
-/** Quiet in-body source link — readable, not loud. */
 const SOURCE_LINK_CLASS =
   "text-accent/65 no-underline decoration-accent/40 underline-offset-[3px] transition-colors hover:text-accent hover:underline";
 
-/** Manual markdown / phrase links stay slightly clearer than auto source links. */
 const MARKUP_LINK_CLASS =
   "text-accent/75 no-underline decoration-accent/45 underline-offset-[3px] transition-colors hover:text-accent hover:underline";
 
-/** Bare http(s) URLs pasted into body text. */
 const BARE_URL_PATTERN = /https?:\/\/[^\s<>\[\]"']+/gi;
 
 function escapeRegExp(value: string): string {
@@ -42,29 +39,25 @@ function friendlyUrlLabel(url: string): string {
   }
 }
 
-/**
- * Take up to two words immediately before `index` (after optional whitespace).
- * Returns the start index of those words and the label to show on the link.
- */
+/** Up to two words immediately before index; used as the visible gold link label. */
 function twoWordsBefore(
   text: string,
   index: number
 ): { start: number; label: string } | null {
   const before = text.slice(0, index);
-  // Optional whitespace between the words and the URL.
-  const match = before.match(/([^\\s]+)(?:\s+([^\\s]+))?\s*$/);
-  if (!match || match.index === undefined) return null;
+  const trimmed = before.replace(/\s+$/, "");
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return null;
 
-  const w1 = match[1];
-  const w2 = match[2];
-  // Prefer two words when present: "published in" from "… forecast published in ".
-  const label = w2 ? `${w1} ${w2}` : w1;
-  if (!label?.trim()) return null;
+  const take = parts.slice(-2);
+  const label = take.join(" ");
+  if (!label.trim() || looksLikeHttpUrl(label) || label.includes("://")) return null;
 
-  // Reject if the "words" are themselves a URL fragment.
-  if (looksLikeHttpUrl(label) || label.includes("://")) return null;
+  const re = new RegExp(`${take.map(escapeRegExp).join("\\s+")}\\s*$`);
+  const located = before.match(re);
+  if (!located || located.index === undefined) return null;
 
-  return { start: match.index, label };
+  return { start: located.index, label };
 }
 
 function buildSourceMatchers(
@@ -170,7 +163,6 @@ function linkPlainText(
   };
   const hits: Hit[] = [];
 
-  // 1) Source publication / author names
   for (const { pattern, url } of matchers) {
     pattern.lastIndex = 0;
     let m: RegExpExecArray | null;
@@ -188,7 +180,6 @@ function linkPlainText(
     }
   }
 
-  // 2) Bare URLs → link the two preceding words; hide the raw URL
   BARE_URL_PATTERN.lastIndex = 0;
   let urlMatch: RegExpExecArray | null;
   while ((urlMatch = BARE_URL_PATTERN.exec(text)) !== null) {
@@ -198,21 +189,18 @@ function linkPlainText(
 
     const urlEnd = rawStart + url.length;
 
-    // Default: only the URL span (fallback label applied below).
     let start = rawStart;
     let display: string;
     let className: string;
 
     const preceding = twoWordsBefore(text, rawStart);
     if (preceding) {
-      // Expand the hit to cover "two words" + URL; only the words are shown.
       const overlaps = hits.some((h) => preceding.start < h.end && urlEnd > h.start);
       if (!overlaps) {
         start = preceding.start;
         display = preceding.label;
         className = MARKUP_LINK_CLASS;
       } else {
-        // Fall back if the two words are already part of another link.
         const resolved = resolveLinkLabel(url, url, urlLabels);
         display = resolved.label;
         className = resolved.className;
@@ -257,11 +245,6 @@ function linkPlainText(
   return { nodes, nextKey: key };
 }
 
-/**
- * Parses **bold**, *italic*, [text](url).
- * Bare URLs: the two words before the URL become the gold clickable label;
- * the raw URL is not shown.
- */
 export function renderInlineMarkup(
   text: string,
   sources?: ArticleSource[]
