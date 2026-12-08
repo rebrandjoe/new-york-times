@@ -11,11 +11,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 /**
- * Fixed bottom install bar for The Mmwa Health Network PWA.
- * Shows site-wide (not only on article pages).
- * - Chrome/Edge: native install when beforeinstallprompt fires
- * - iOS: Add to Home Screen instructions
- * - Other: short fallback tip if the browser never exposes the install event
+ * Fixed bottom install bar — Install + dismiss.
  */
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -23,7 +19,6 @@ export function InstallPrompt() {
   const [dismissed, setDismissed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [ready, setReady] = useState(false);
-  const [showFallback, setShowFallback] = useState(false);
 
   useEffect(() => {
     const nav = window.navigator as Navigator & { standalone?: boolean };
@@ -43,7 +38,6 @@ export function InstallPrompt() {
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
-      setShowFallback(false);
     }
 
     function handleAppInstalled() {
@@ -55,18 +49,12 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
 
-    // Delay so the bar does not cover first paint.
-    const readyTimer = window.setTimeout(() => setReady(true), 1800);
-    // If the browser never fires beforeinstallprompt, still offer a tip.
-    const fallbackTimer = window.setTimeout(() => {
-      setShowFallback((prev) => prev || true);
-    }, 4500);
+    const readyTimer = window.setTimeout(() => setReady(true), 1500);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("appinstalled", handleAppInstalled);
       window.clearTimeout(readyTimer);
-      window.clearTimeout(fallbackTimer);
     };
   }, []);
 
@@ -76,23 +64,21 @@ export function InstallPrompt() {
   }
 
   async function install() {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-    dismiss();
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
+      dismiss();
+      return;
+    }
+    // iOS / browsers without the install event: nothing to prompt programmatically.
+    // User follows Share → Add to Home Screen (iOS) or browser Install menu.
   }
 
   if (!hydrated || dismissed || !ready) return null;
 
-  const canOffer = Boolean(deferredPrompt) || isIOS || showFallback;
-  if (!canOffer) return null;
-
-  const message = deferredPrompt
-    ? "Install The Mmwa Health Network for faster access and offline reading."
-    : isIOS
-      ? "Add to Home Screen: tap Share, then Add to Home Screen."
-      : "Install this site from your browser menu for a full-screen app experience.";
+  // Hide only when already installed; otherwise always offer the bar.
+  // iOS cannot use the native prompt API — still show Install as guidance + same copy.
 
   return (
     <div
@@ -103,17 +89,17 @@ export function InstallPrompt() {
       }}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
-        <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">{message}</p>
+        <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">
+          Install The Mmwa Health Network app for full offline reading experience
+        </p>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {deferredPrompt && (
-            <button
-              type="button"
-              onClick={install}
-              className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
-            >
-              Install
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={install}
+            className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
+          >
+            Install
+          </button>
           <button
             type="button"
             onClick={dismiss}
