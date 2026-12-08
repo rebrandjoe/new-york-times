@@ -10,8 +10,9 @@ export function Premium() {
             Go deeper with The Mmwa Health Network subscription
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-gray-secondary-light sm:text-base">
-            Unlock full access to premium reports, deeper analysis and an ad-light reading
-            experience supporting independent health journalism.
+            Go beyond the headlines. Access in-depth health reporting, expert insights and an
+            ad-light reading experience while supporting independent journalism that keeps you
+            informed.
           </p>
           <Link
             href="/premium"
