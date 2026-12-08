@@ -17,15 +17,19 @@ const socialIconMap = {
   TikTok: TikTokIcon,
 };
 
-/** Site-wide social row: Connect with The Mmwa Health Network + icons. */
+/** Site-wide social row for The Mmwa Health Network. */
 export function SocialFollow({
   className = "",
   align = "left",
   iconSize = "md",
+  title = "Connect with The Mmwa Health Network on social media",
+  description = "(click to visit)",
 }: {
   className?: string;
   align?: "left" | "center";
   iconSize?: "sm" | "md";
+  title?: string;
+  description?: string;
 }) {
   const alignClass = align === "center" ? "items-center text-center" : "items-start text-left";
   const iconClass = iconSize === "sm" ? "h-5 w-5" : "h-6 w-6";
@@ -33,10 +37,10 @@ export function SocialFollow({
   return (
     <div className={`flex flex-col gap-3 ${alignClass} ${className}`}>
       <div>
-        <p className="text-sm font-semibold text-offwhite sm:text-base">
-          Connect with The Mmwa Health Network on social media
-        </p>
-        <p className="mt-0.5 text-xs text-gray-muted/70">(click to visit)</p>
+        <p className="text-sm font-semibold text-offwhite sm:text-base">{title}</p>
+        {description ? (
+          <p className="mt-1 text-xs leading-relaxed text-gray-muted/80 sm:text-sm">{description}</p>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-5">
         {socialLinks.map((social) => {
