@@ -56,18 +56,23 @@ export function Footer() {
               <Tagline className="mt-2 text-sm text-gray-secondary" />
             </div>
 
-            <div className="mx-auto mt-10 max-w-2xl space-y-2 border-t border-charcoal pt-8 text-center">
+            <div className="mx-auto mt-10 max-w-2xl space-y-3 border-t border-charcoal pt-8 text-center">
               <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-white">
                 About The Mmwa Health Network
               </h4>
               <p className="text-xs leading-relaxed text-gray-secondary-light">
-                The Mmwa Health Network is a health news publication delivering news, reporting and analysis
-                on the medical and public health developments shaping Kenya, Africa and the world.
-                From disease outbreaks and vaccines to medical breakthroughs, pharmaceutical
-                developments, healthcare policy and scientific research, The Mmwa Health Network brings readers
-                credible information, evidence-based reporting and context to understand the stories
-                shaping global health and medicine.
+                The Mmwa Health Network is a health news platform reporting on the biggest stories
+                shaping Kenya, Africa and the world. We help people understand the latest health
+                developments globally, how they affect them — making health information clear,
+                credible and accessible across borders.
               </p>
+              <Link
+                href="/about"
+                className="focus-ring inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent transition-colors hover:text-white"
+              >
+                Full about
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
 
             {!isContactPage && (
