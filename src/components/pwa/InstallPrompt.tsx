@@ -49,7 +49,8 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
 
-    const readyTimer = window.setTimeout(() => setReady(true), 1500);
+    // Short delay only to avoid flashing over first paint.
+    const readyTimer = window.setTimeout(() => setReady(true), 400);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -66,19 +67,19 @@ export function InstallPrompt() {
   async function install() {
     if (!deferredPrompt || busy) return;
     setBusy(true);
+    const event = deferredPrompt;
+    // Clear immediately so we do not wait on the slow userChoice promise for UI.
+    setDeferredPrompt(null);
     try {
-      await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      setDeferredPrompt(null);
+      await event.prompt();
+      // Hide bar as soon as the native dialog is shown; finish in the background.
       dismiss();
+      void event.userChoice.catch(() => {});
     } catch {
-      // User closed the native dialog or browser blocked it.
-    } finally {
       setBusy(false);
     }
   }
 
-  // Only show when a one-click native install is available.
   if (!hydrated || dismissed || !ready || !deferredPrompt) return null;
 
   return (
@@ -100,7 +101,7 @@ export function InstallPrompt() {
             disabled={busy}
             className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-60 sm:px-4 sm:py-2 sm:text-sm"
           >
-            {busy ? "Installing…" : "Install"}
+            Install
           </button>
           <button
             type="button"
