@@ -7,6 +7,7 @@ import { HealthTopics } from "@/components/sections/HealthTopics";
 import { Briefing } from "@/components/sections/Briefing";
 import { Premium } from "@/components/sections/Premium";
 import { getPublishedArticles, getTopics } from "@/lib/cms/queries";
+import { getMostReadArticles } from "@/lib/cms/most-read";
 import { toHomepageArticle } from "@/lib/cms/mappers";
 import type { RegionSlug } from "@/lib/types";
 import { SUPABASE_LOGO_URL } from "@/components/Wordmark";
@@ -15,7 +16,6 @@ const SITE_URL = "https://josephmmwa.com";
 const SITE_TITLE = "The Mmwa Health Network — If it's health, it's here";
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
-/** Prefer hero for share cards; fall back to brand mark. */
 const HOME_OG_IMAGE = `${SITE_URL}/images/hero-group.jpg`;
 
 export const metadata: Metadata = {
@@ -51,19 +51,23 @@ const REGIONS: { slug: RegionSlug; label: string; href: string }[] = [
 ];
 
 export default async function Home() {
-  const [latestRows, kenyaRows, globalRows, topics] = await Promise.all([
+  const [latestRows, kenyaRows, globalRows, topics, mostRead] = await Promise.all([
     getPublishedArticles({ limit: 16 }),
     getPublishedArticles({ categorySlug: "kenya", limit: 4 }),
     getPublishedArticles({ categorySlug: "global", limit: 4 }),
     getTopics(),
+    getMostReadArticles(8),
   ]);
 
   const latest = latestRows.map(toHomepageArticle);
 
-  // Top Stories — primary auto-swipe (unchanged selection and LeadNews component)
   const topStories = latest.slice(0, 8);
-  // Editors' Choice — next stories only (no overlap with Top Stories)
   const editorsChoice = latest.slice(8, 16);
+
+  // Prefer unique stories in Most Read vs Editors' Choice when both have data.
+  const editorsIds = new Set(editorsChoice.map((a) => a.id));
+  const mostReadUnique = mostRead.filter((a) => !editorsIds.has(a.id)).slice(0, 8);
+  const mostReadDisplay = mostReadUnique.length > 0 ? mostReadUnique : mostRead.slice(0, 8);
 
   const regionRows: Record<RegionSlug, ReturnType<typeof toHomepageArticle>[]> = {
     kenya: kenyaRows.map(toHomepageArticle),
@@ -85,7 +89,7 @@ export default async function Home() {
         imageAlt="A diverse group of people smiling together"
       />
       {topStories.length > 0 && <LeadNews articles={topStories} />}
-      <EditorsAndMostRead editorsChoice={editorsChoice} />
+      <EditorsAndMostRead editorsChoice={editorsChoice} mostRead={mostReadDisplay} />
       {regionTabs.length > 0 && <RegionalSection regions={regionTabs} />}
       <HealthTopics topics={topics} />
       <Briefing />
