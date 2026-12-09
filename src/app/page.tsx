@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/hero/Hero";
 import { LeadNews } from "@/components/sections/LeadNews";
-import { LatestNews } from "@/components/sections/LatestNews";
+import { EditorsAndMostRead } from "@/components/sections/EditorsAndMostRead";
 import { RegionalSection } from "@/components/sections/RegionalSection";
 import { HealthTopics } from "@/components/sections/HealthTopics";
 import { Briefing } from "@/components/sections/Briefing";
@@ -60,10 +60,10 @@ export default async function Home() {
 
   const latest = latestRows.map(toHomepageArticle);
 
-  // Top Stories — primary auto-swipe (no buried carousel)
+  // Top Stories — primary auto-swipe (unchanged selection and LeadNews component)
   const topStories = latest.slice(0, 8);
-  // Latest list — next stories only (no overlap with Top Stories)
-  const latestNewsArticles = latest.slice(8, 16);
+  // Editors' Choice — next stories only (no overlap with Top Stories)
+  const editorsChoice = latest.slice(8, 16);
 
   const regionRows: Record<RegionSlug, ReturnType<typeof toHomepageArticle>[]> = {
     kenya: kenyaRows.map(toHomepageArticle),
@@ -85,7 +85,7 @@ export default async function Home() {
         imageAlt="A diverse group of people smiling together"
       />
       {topStories.length > 0 && <LeadNews articles={topStories} />}
-      {latestNewsArticles.length > 0 && <LatestNews articles={latestNewsArticles} />}
+      <EditorsAndMostRead editorsChoice={editorsChoice} />
       {regionTabs.length > 0 && <RegionalSection regions={regionTabs} />}
       <HealthTopics topics={topics} />
       <Briefing />
