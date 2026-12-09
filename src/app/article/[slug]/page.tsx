@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleView } from "@/components/article/ArticleView";
+import { TrackArticleView } from "@/components/article/TrackArticleView";
 import { getArticleBySlug, getRelatedArticles } from "@/lib/cms/queries";
 import { resolveCmsArticleMetaDescription } from "@/lib/cms/seo-description";
 import { getPublicComments } from "@/lib/actions/comments";
@@ -18,14 +19,8 @@ import { DEFAULT_SHARE_IMAGE, SITE_URL } from "@/lib/seo/constants";
 const SUPABASE_STORAGE_ORIGIN = "https://uhkmgirkogzmnkkidcgm.supabase.co";
 const PUBLIC_STORAGE_PATH = "/storage/v1/object/public/";
 
-// Cache public article HTML for 6 hours — publish still revalidates paths.
 export const revalidate = 21600;
 
-/**
- * Social crawlers often refuse Supabase Storage URLs because responses include
- * `x-robots-tag: none`. Proxy via our domain for Open Graph / Twitter cards only.
- * On-page article images use the same-domain storage rewrite.
- */
 function toShareImageUrl(sourceUrl: string | undefined | null): string {
   if (!sourceUrl) return DEFAULT_SHARE_IMAGE;
   try {
@@ -60,11 +55,10 @@ export async function generateMetadata({
   if (!article) return { title: "Article" };
 
   const title = article.seoTitle?.trim() || article.title;
-  // Dedicated SEO meta description only — never excerpt or body.
   const description = resolveCmsArticleMetaDescription(article);
-  const canonical = `/article/${article.slug}`;
+  const canonical = articleCanonicalUrl(article);
   const image = toShareImageUrl(article.socialImage?.url || article.featuredImage?.url);
-  const alt = article.featuredImage?.altText || article.title;
+  const alt = article.socialImage?.altText || article.featuredImage?.altText || title;
 
   return {
     title,
@@ -76,14 +70,7 @@ export async function generateMetadata({
       description,
       url: canonical,
       siteName: "The Mmwa Health Network",
-      images: [
-        {
-          url: image,
-          alt,
-          width: 1200,
-          height: 630,
-        },
-      ],
+      images: [{ url: image, alt, width: 1200, height: 630 }],
       publishedTime: article.publicationDate,
       modifiedTime: article.updatedAt,
       authors: [article.author.name],
@@ -104,9 +91,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const articlePath = `/article/${article.slug}`;
 
-  // Avoid session/cookies on free public articles so the page can be cached.
-  // Premium stories still check access when needed.
-  // Fetch extra related for the desktop Just in rail (relevance-ranked).
   const [related, comments, premiumAccess] = await Promise.all([
     getRelatedArticles(article, 8),
     getPublicComments(article.id),
@@ -123,7 +107,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const canonicalUrl = articleCanonicalUrl(article);
   const imageUrl = toShareImageUrl(article.socialImage?.url || article.featuredImage?.url);
-  // Dedicated SEO field only — independent of excerpt.
   const seoDescription = resolveCmsArticleMetaDescription(article);
 
   const newsArticleLd = buildNewsArticleSchema(article, {
@@ -142,6 +125,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
+
+      <TrackArticleView articleId={article.id} />
 
       <ArticleView
         article={article}
