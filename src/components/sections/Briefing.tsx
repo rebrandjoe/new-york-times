@@ -11,7 +11,7 @@ export function Briefing() {
   return (
     <section
       aria-labelledby="briefing-heading"
-      className="border-y border-charcoal bg-charcoal-deep"
+      className="border-t border-charcoal bg-charcoal-deep"
     >
       <div className="mx-auto max-w-[1440px] px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-20">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">

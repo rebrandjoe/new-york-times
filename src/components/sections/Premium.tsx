@@ -2,11 +2,17 @@ import Link from "next/link";
 
 export function Premium() {
   return (
-    <section className="border-y border-charcoal bg-charcoal-deep">
+    <section
+      aria-labelledby="premium-heading"
+      className="border-t border-white/10 bg-charcoal-deep border-b border-charcoal"
+    >
       <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Premium</p>
-          <h2 className="mt-3 font-serif text-3xl font-extrabold text-white sm:text-4xl">
+          <h2
+            id="premium-heading"
+            className="mt-3 font-serif text-3xl font-extrabold text-white sm:text-4xl"
+          >
             Go deeper with The Mmwa Health Network subscription
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-gray-secondary-light sm:text-base">
