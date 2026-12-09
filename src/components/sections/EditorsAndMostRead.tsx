@@ -4,8 +4,8 @@ import type { Article } from "@/lib/types";
 
 /**
  * Two-column homepage rails under Top Stories.
- * - Editors' Choice: recent published stories outside Top Stories.
- * - Most Read: 7-day view rankings when available; otherwise seeded with published stories.
+ * Mobile: Most Read first, then Editors' Choice.
+ * Desktop: Editors' Choice | Most Read.
  */
 export function EditorsAndMostRead({
   editorsChoice,
@@ -20,7 +20,8 @@ export function EditorsAndMostRead({
       className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-0">
-        <div className="min-w-0">
+        {/* Editors' Choice — second on mobile, left on desktop */}
+        <div className="min-w-0 order-2 lg:order-1">
           <h2 id="editors-choice-heading" className="sr-only">
             Editors&apos; Choice
           </h2>
@@ -36,7 +37,8 @@ export function EditorsAndMostRead({
           )}
         </div>
 
-        <div className="min-w-0 border-t border-charcoal pt-12 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+        {/* Most Read — first on mobile, right on desktop */}
+        <div className="min-w-0 order-1 border-b border-charcoal pb-12 lg:order-2 lg:border-b-0 lg:border-l lg:pb-0 lg:pl-12">
           <h2 id="most-read-heading" className="sr-only">
             Most Read
           </h2>
