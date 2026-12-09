@@ -10,6 +10,7 @@ import { getPublishedArticles, getTopics } from "@/lib/cms/queries";
 import { getMostReadArticles } from "@/lib/cms/most-read";
 import { toHomepageArticle } from "@/lib/cms/mappers";
 import type { RegionSlug } from "@/lib/types";
+import type { Article } from "@/lib/types";
 import { SUPABASE_LOGO_URL } from "@/components/Wordmark";
 
 const SITE_URL = "https://josephmmwa.com";
@@ -50,6 +51,23 @@ const REGIONS: { slug: RegionSlug; label: string; href: string }[] = [
   { slug: "global", label: "Global", href: "/global" },
 ];
 
+/** Prefer ranked views; if none yet, fill with real published stories (no empty placeholder). */
+function resolveMostRead(
+  ranked: Article[],
+  pool: Article[],
+  excludeIds: Set<string>,
+  limit = 8
+): Article[] {
+  const fromRanked = ranked.filter((a) => !excludeIds.has(a.id)).slice(0, limit);
+  if (fromRanked.length >= Math.min(limit, 4)) {
+    return fromRanked.slice(0, limit);
+  }
+
+  const used = new Set(fromRanked.map((a) => a.id));
+  const fallback = pool.filter((a) => !excludeIds.has(a.id) && !used.has(a.id));
+  return [...fromRanked, ...fallback].slice(0, limit);
+}
+
 export default async function Home() {
   const [latestRows, kenyaRows, globalRows, topics, mostRead] = await Promise.all([
     getPublishedArticles({ limit: 16 }),
@@ -64,10 +82,9 @@ export default async function Home() {
   const topStories = latest.slice(0, 8);
   const editorsChoice = latest.slice(8, 16);
 
-  // Prefer unique stories in Most Read vs Editors' Choice when both have data.
   const editorsIds = new Set(editorsChoice.map((a) => a.id));
-  const mostReadUnique = mostRead.filter((a) => !editorsIds.has(a.id)).slice(0, 8);
-  const mostReadDisplay = mostReadUnique.length > 0 ? mostReadUnique : mostRead.slice(0, 8);
+  // Seed from Top Stories pool when rankings are still empty so the rail always shows real copy.
+  const mostReadDisplay = resolveMostRead(mostRead, topStories, editorsIds, 8);
 
   const regionRows: Record<RegionSlug, ReturnType<typeof toHomepageArticle>[]> = {
     kenya: kenyaRows.map(toHomepageArticle),

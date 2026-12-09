@@ -5,7 +5,7 @@ import type { Article } from "@/lib/types";
 /**
  * Two-column homepage rails under Top Stories.
  * - Editors' Choice: recent published stories outside Top Stories.
- * - Most Read: rolling 7-day ranking from article_views.
+ * - Most Read: 7-day view rankings when available; otherwise seeded with published stories.
  */
 export function EditorsAndMostRead({
   editorsChoice,
@@ -41,17 +41,11 @@ export function EditorsAndMostRead({
             Most Read
           </h2>
           <SectionHeading title="Most Read" href="/latest" linkLabel="More stories" />
-          {mostRead.length > 0 ? (
-            <div className="mt-2 flex flex-col">
-              {mostRead.map((article) => (
-                <ListItemCard key={article.id} article={article} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-sm leading-relaxed text-gray-secondary-light">
-              Rankings will appear as readers open stories. Check back soon.
-            </p>
-          )}
+          <div className="mt-2 flex flex-col">
+            {mostRead.map((article) => (
+              <ListItemCard key={article.id} article={article} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
