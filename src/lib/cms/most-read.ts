@@ -1,7 +1,6 @@
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { createPublicClient } from "@/lib/supabase/public";
-import { ARTICLE_SELECT, mapRowToCmsArticle, type RawArticleRow } from "./mappers";
-import { toHomepageArticle } from "./mappers";
+import { ARTICLE_SELECT, mapRowToCmsArticle, toHomepageArticle, type RawArticleRow } from "./mappers";
 import type { Article } from "@/lib/types";
 
 const WINDOW_DAYS = 7;
@@ -9,7 +8,7 @@ const WINDOW_DAYS = 7;
 /**
  * Most-read published articles over a rolling 7-day window.
  * Ranked by count of view events (already daily-deduped per visitor).
- * Tie-break: more recent publication_date, then created_at.
+ * Tie-break: more recent publication_date, then updated_at.
  */
 export async function getMostReadArticles(limit = 8): Promise<Article[]> {
   if (!isServiceRoleConfigured()) {
@@ -21,7 +20,6 @@ export async function getMostReadArticles(limit = 8): Promise<Article[]> {
   try {
     const service = createServiceClient();
 
-    // Aggregate in the database via a filtered select; group in app if RPC unavailable.
     const { data: events, error } = await service
       .from("article_views")
       .select("article_id")
@@ -40,7 +38,7 @@ export async function getMostReadArticles(limit = 8): Promise<Article[]> {
     const rankedIds = [...counts.entries()]
       .sort((a, b) => b[1] - a[1])
       .map(([id]) => id)
-      .slice(0, Math.max(limit * 3, limit)); // over-fetch; filter unpublished below
+      .slice(0, Math.max(limit * 3, limit));
 
     if (rankedIds.length === 0) return [];
 
@@ -60,7 +58,6 @@ export async function getMostReadArticles(limit = 8): Promise<Article[]> {
       (rows as unknown as RawArticleRow[]).map((row) => [row.id, mapRowToCmsArticle(row)])
     );
 
-    // Preserve rank order; tie-break already approximated by sort stability + publication_date
     const ordered = rankedIds
       .map((id) => byId.get(id))
       .filter((a): a is NonNullable<typeof a> => Boolean(a))
@@ -71,7 +68,7 @@ export async function getMostReadArticles(limit = 8): Promise<Article[]> {
         const da = new Date(a.publicationDate).getTime();
         const db = new Date(b.publicationDate).getTime();
         if (db !== da) return db - da;
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
       })
       .slice(0, limit);
 
