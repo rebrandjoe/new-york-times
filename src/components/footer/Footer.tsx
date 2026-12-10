@@ -93,7 +93,7 @@ export function Footer() {
           {isArticlePage && (
             <div className="max-w-md space-y-1.5 px-2">
               <p className="text-[11px] font-bold leading-snug text-accent">
-                Need a Professional Website?
+                Need a Professional Website Like This?
               </p>
               <p className="text-[11px] leading-relaxed text-gray-muted/90">
                 I design and develop modern, responsive websites for businesses, organisations and
