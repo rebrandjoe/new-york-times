@@ -92,15 +92,15 @@ export function Footer() {
         >
           {isArticlePage && (
             <div className="max-w-md space-y-1.5 px-2">
-              <p className="text-[11px] font-medium leading-snug text-gray-muted">
+              <p className="text-[11px] font-bold leading-snug text-accent">
                 Need a Professional Website?
               </p>
               <p className="text-[11px] leading-relaxed text-gray-muted/90">
                 I design and develop modern, responsive websites for businesses, organisations and
                 individuals.
               </p>
-              <p className="text-[11px] leading-relaxed text-gray-muted/90">
-                Interested in building a website like this? Get in touch:{" "}
+              <p className="text-[11px] leading-relaxed text-gray-muted/90">Get in touch</p>
+              <p className="text-[11px] leading-relaxed">
                 <a
                   href="mailto:contact@josephmmwa.com"
                   className="text-gray-muted underline decoration-charcoal underline-offset-2 transition-colors hover:text-gray-secondary-light"
