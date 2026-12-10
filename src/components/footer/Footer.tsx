@@ -38,6 +38,7 @@ export function Footer() {
   const pathname = usePathname();
   const isAboutPage = pathname === "/about";
   const isContactPage = pathname === "/contact";
+  const isArticlePage = pathname?.startsWith("/article/") ?? false;
 
   return (
     <footer className="border-t border-charcoal bg-black">
@@ -85,10 +86,30 @@ export function Footer() {
         )}
 
         <div
-          className={`flex flex-col items-center gap-2 text-center ${
+          className={`flex flex-col items-center gap-3 text-center ${
             isAboutPage ? "pt-2" : "mt-10 border-t border-charcoal pt-6"
           }`}
         >
+          {isArticlePage && (
+            <div className="max-w-md space-y-1.5 px-2">
+              <p className="text-[11px] font-medium leading-snug text-gray-muted">
+                Need a Professional Website?
+              </p>
+              <p className="text-[11px] leading-relaxed text-gray-muted/90">
+                I design and develop modern, responsive websites for businesses, organisations and
+                individuals.
+              </p>
+              <p className="text-[11px] leading-relaxed text-gray-muted/90">
+                Interested in building a website like this? Get in touch:{" "}
+                <a
+                  href="mailto:contact@josephmmwa.com"
+                  className="text-gray-muted underline decoration-charcoal underline-offset-2 transition-colors hover:text-gray-secondary-light"
+                >
+                  contact@josephmmwa.com
+                </a>
+              </p>
+            </div>
+          )}
           <p className="text-xs text-gray-muted">© 2026 The Mmwa Health Network. All rights reserved</p>
         </div>
       </div>
