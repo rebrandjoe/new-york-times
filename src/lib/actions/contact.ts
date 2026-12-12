@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { sendTransactionalEmail } from "@/lib/email/send";
+import { EMAIL, emailShell, escapeHtml, hTitle, pBody, pFooter } from "@/lib/email/design";
 import type { ContactFormState } from "./form-state";
 
 const CONTACT_TO = "contact@josephmmwa.com";
@@ -24,15 +25,6 @@ const RATE_LIMIT_MAX = 3;
 const DUPLICATE_WINDOW_MS = 30 * 60 * 1000;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function buildContactEmail(params: {
   name: string;
@@ -56,24 +48,27 @@ function buildContactEmail(params: {
     .filter(Boolean)
     .join("\n");
 
-  const html = `
-    <div style="font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;color:#111;">
-      <p style="margin:0 0 16px;"><strong>New enquiry</strong> via josephmmwa.com/contact</p>
-      <table style="border-collapse:collapse;width:100%;max-width:560px;">
-        <tr><td style="padding:6px 0;color:#555;width:120px;">Name</td><td style="padding:6px 0;">${escapeHtml(params.name)}</td></tr>
-        <tr><td style="padding:6px 0;color:#555;">Email</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(params.email)}">${escapeHtml(params.email)}</a></td></tr>
-        ${
-          params.organisation
-            ? `<tr><td style="padding:6px 0;color:#555;">Organisation</td><td style="padding:6px 0;">${escapeHtml(params.organisation)}</td></tr>`
-            : ""
-        }
-        <tr><td style="padding:6px 0;color:#555;">Subject</td><td style="padding:6px 0;">${escapeHtml(params.subject)}</td></tr>
-      </table>
-      <p style="margin:20px 0 8px;color:#555;">Message</p>
-      <div style="white-space:pre-wrap;border-left:3px solid #f0a83a;padding:8px 12px;background:#fafafa;">${escapeHtml(params.message)}</div>
-      <p style="margin:20px 0 0;font-size:12px;color:#888;">Reply to this email to respond directly to the sender.</p>
-    </div>
-  `.trim();
+  const row = (label: string, value: string) =>
+    `<tr>
+      <td style="padding:8px 12px 8px 0;font-family:${EMAIL.fontBody};font-size:13px;color:${EMAIL.footer};vertical-align:top;width:120px;">${label}</td>
+      <td style="padding:8px 0;font-family:${EMAIL.fontBody};font-size:15px;color:${EMAIL.text};vertical-align:top;">${value}</td>
+    </tr>`;
+
+  const html = emailShell(
+    `${hTitle("New enquiry", 22)}
+     ${pBody("Submitted via josephmmwa.com/contact", { muted: true, mb: 20 })}
+     <table style="border-collapse:collapse;width:100%;max-width:512px;margin:0 0 20px;">
+       ${row("Name", escapeHtml(params.name))}
+       ${row("Email", `<a href="mailto:${escapeHtml(params.email)}" style="color:${EMAIL.accent};text-decoration:none;">${escapeHtml(params.email)}</a>`)}
+       ${params.organisation ? row("Organisation", escapeHtml(params.organisation)) : ""}
+       ${row("Subject", escapeHtml(params.subject))}
+     </table>
+     <p style="font-family:${EMAIL.fontBody};font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${EMAIL.accent};margin:0 0 8px;">Message</p>
+     <div style="font-family:${EMAIL.fontBody};font-size:15px;line-height:1.6;color:${EMAIL.text};white-space:pre-wrap;border-left:3px solid ${EMAIL.accent};padding:10px 14px;background:#111;">${escapeHtml(params.message)}</div>
+     ${pFooter("Reply to this email to respond directly to the sender.")}`
+    ,
+    { brandLine: "The Mmwa Health Network", showIgnoreHint: false }
+  );
 
   return { subject: subjectLine, html, text };
 }
