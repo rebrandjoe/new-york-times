@@ -26,6 +26,27 @@ export function newsletterConfirmEmail(params: { confirmUrl: string }) {
   };
 }
 
+export function newsletterWelcomeEmail() {
+  const text = `Welcome to The MMWA Briefing.\n\nThank you for confirming your subscription. You will receive clear reporting on the health developments shaping Kenya, Africa and the world — research, policy and public health, explained with context.\n\nRead the latest stories: https://josephmmwa.com/latest\n\nYou can unsubscribe at any time using the link in any briefing email.`;
+
+  const html = wrap(
+    `<h1 style="font-size:22px;font-weight:normal;margin:0 0 16px;color:#f0ede7;">Welcome to The MMWA Briefing</h1>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">Thank you for confirming your subscription.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">You will receive clear reporting on the health developments shaping Kenya, Africa and the world — research, policy and public health, explained with context.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 24px;color:#c4bfb6;">We aim to make important health news accessible without the noise.</p>
+     <p style="margin:0 0 28px;">
+       <a href="https://josephmmwa.com/latest" style="display:inline-block;background:#f0a83a;color:#0a0a0a;text-decoration:none;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;">Read the latest stories</a>
+     </p>
+     <p style="font-size:13px;line-height:1.5;color:#6b6560;margin:0;">You can unsubscribe at any time using the link in any briefing email.</p>`
+  );
+
+  return {
+    subject: "Welcome to The MMWA Briefing",
+    html,
+    text,
+  };
+}
+
 export function subscriptionActivatedEmail(params: { planName: string; renewsOn: string }) {
   const text = `Welcome to The Mmwa Health Network Premium.\n\nYour ${params.planName} membership is active. You now have full access to premium content across The Mmwa Health Network.\n\nRenews: ${params.renewsOn}`;
   const html = wrap(
