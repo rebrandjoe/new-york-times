@@ -22,11 +22,10 @@ export default async function NewsletterConfirmPage({
         <>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-success">Confirmed</p>
           <h1 className="mt-4 font-serif text-3xl font-extrabold text-white sm:text-4xl">
-            You&apos;re subscribed to The MMWA Briefing
+            You&apos;re subscribed to The MMWA Briefing!
           </h1>
-          <p className="mt-4 border-l-2 border-success bg-success/10 px-4 py-3 text-left text-base text-offwhite">
-            Your subscription is confirmed. A welcome email is on its way, and you can look out for
-            the week&apos;s most important health stories in your inbox.
+          <p className="mt-4 text-base text-gray-secondary-light">
+            Thank you for joining our growing readership.
           </p>
         </>
       ) : (
