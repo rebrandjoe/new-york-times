@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createPublicClient } from "@/lib/supabase/public";
+import { confirmNewsletterSubscription } from "@/lib/actions/newsletter";
 
 export const metadata: Metadata = {
   title: "Confirm Subscription",
   robots: { index: false, follow: false },
 };
-
-async function confirmSubscription(token: string | undefined) {
-  if (!token) return false;
-  const supabase = createPublicClient();
-  const { data, error } = await supabase.rpc("confirm_newsletter_subscription", { p_token: token });
-  return !error && data === true;
-}
 
 export default async function NewsletterConfirmPage({
   searchParams,
@@ -21,7 +14,7 @@ export default async function NewsletterConfirmPage({
 }) {
   const resolvedSearchParams = await searchParams;
   const token = resolvedSearchParams?.token;
-  const confirmed = await confirmSubscription(token);
+  const confirmed = await confirmNewsletterSubscription(token);
 
   return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6 lg:px-8">
@@ -32,8 +25,8 @@ export default async function NewsletterConfirmPage({
             You&apos;re subscribed to The MMWA Briefing
           </h1>
           <p className="mt-4 border-l-2 border-success bg-success/10 px-4 py-3 text-left text-base text-offwhite">
-            Your subscription is confirmed. Look out for the week&apos;s most important health
-            stories in your inbox.
+            Your subscription is confirmed. A welcome email is on its way, and you can look out for
+            the week&apos;s most important health stories in your inbox.
           </p>
         </>
       ) : (

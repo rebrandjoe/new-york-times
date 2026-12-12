@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { createPublicClient } from "@/lib/supabase/public";
 import { sendTransactionalEmail } from "@/lib/email/send";
-import { newsletterConfirmEmail } from "@/lib/email/templates";
+import { newsletterConfirmEmail, newsletterWelcomeEmail } from "@/lib/email/templates";
+import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { subscribeEmailToBeehiiv } from "@/lib/email/beehiiv";
 import type { NewsletterFormState } from "./form-state";
 
@@ -73,4 +74,60 @@ export async function subscribeToNewsletter(
   });
 
   return { status: "success", message: "You're subscribed. Check your email to confirm." };
+}
+
+/**
+ * Confirm a subscription token (double opt-in) and send a one-time welcome email.
+ * Safe to call from the confirm page: welcome is only sent when the RPC reports
+ * a successful new confirmation.
+ */
+export async function confirmNewsletterSubscription(token: string | undefined): Promise<boolean> {
+  if (!token || token.length < 10 || token.length > 80) return false;
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("confirm_newsletter_subscription", {
+    p_token: token,
+  });
+
+  const confirmed = !error && data === true;
+  if (!confirmed) {
+    if (error) console.warn("[newsletter] confirm failed:", error.message);
+    return false;
+  }
+
+  // Look up the subscriber email so we can send the welcome via Resend.
+  // Token possession is the auth factor; service role is only used if configured.
+  let email: string | null = null;
+  try {
+    if (isServiceRoleConfigured()) {
+      const service = createServiceClient();
+      const { data: row } = await service
+        .from("newsletter_subscribers")
+        .select("email")
+        .eq("confirm_token", token)
+        .maybeSingle();
+      email = row?.email ?? null;
+    }
+  } catch (err) {
+    console.warn("[newsletter] could not load subscriber email for welcome:", err);
+  }
+
+  if (email) {
+    const welcome = newsletterWelcomeEmail();
+    const { sent } = await sendTransactionalEmail({
+      to: email,
+      subject: welcome.subject,
+      html: welcome.html,
+      text: welcome.text,
+    });
+    if (sent) {
+      console.info("[newsletter] welcome email sent", email);
+    } else {
+      console.warn("[newsletter] welcome email not sent", email);
+    }
+  } else {
+    console.warn("[newsletter] confirmed but no email for welcome (token lookup missed)");
+  }
+
+  return true;
 }
