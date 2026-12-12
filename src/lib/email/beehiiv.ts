@@ -2,6 +2,9 @@
  * Beehiiv v2 API — create a publication subscription.
  * Failures are logged and returned; callers should not fail the local signup on Beehiiv errors.
  *
+ * Confirmation + welcome emails are sent by Resend (site flow).
+ * Beehiiv must not send a second confirm/welcome when we dual-write the list.
+ *
  * Env:
  *   BEEHIIV_API_KEY          — Bearer token from Beehiiv settings
  *   BEEHIIV_PUBLICATION_ID   — e.g. pub_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
@@ -32,8 +35,11 @@ export async function subscribeEmailToBeehiiv(email: string): Promise<BeehiivSub
       },
       body: JSON.stringify({
         email,
-        // Local confirm email is sent by us; avoid a second Beehiiv welcome.
+        // Resend sends confirm + welcome; do not let Beehiiv send either.
         send_welcome_email: false,
+        // Publication-level double opt-in would still send a Beehiiv confirm email.
+        // Override off so the subscriber is stored without Beehiiv's confirm mail.
+        double_opt_override: "off",
         // Allow someone who unsubscribed in Beehiiv to opt in again via the site.
         reactivate_existing: true,
         utm_source: "josephmmwa.com",
