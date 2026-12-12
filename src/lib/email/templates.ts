@@ -175,14 +175,37 @@ export function renewalReminderEmail(params: { planName: string; renewsOn: strin
   return { subject: "Your membership renews soon", html, text };
 }
 
+/** Sent when a member cancels or when a subscription period ends. */
 export function subscriptionEndedEmail(params: { planName: string; reason: "cancelled" | "expired" }) {
-  const text =
-    params.reason === "cancelled"
-      ? `Your ${params.planName} membership has been cancelled.`
-      : `Your ${params.planName} membership has ended.`;
+  const text = `Hello,
+
+Your MMWA Premium subscription has been successfully cancelled.
+
+Thank you for being a premium member of The Mmwa Health Network. We appreciate your support and the time you spent with us.
+
+Your access to premium content will remain available until the end of your current billing period, if applicable. No further subscription payments will be taken.
+
+We hope you will consider joining us again in the future.
+
+Thank you for being part of our readership.
+
+Warm regards,
+The Mmwa Health Network`;
+
   const html = emailShell(
-    `${hTitle("Membership ended", 22)}
-     ${pBody(escapeHtml(text), { mb: 0 })}`
+    `${hTitle("Your MMWA Premium subscription has been cancelled", 22)}
+     ${pBody("Hello,")}
+     ${pBody("Your MMWA Premium subscription has been successfully cancelled.")}
+     ${pBody("Thank you for being a premium member of The Mmwa Health Network. We appreciate your support and the time you spent with us.")}
+     ${pBody("Your access to premium content will remain available until the end of your current billing period, if applicable. No further subscription payments will be taken.")}
+     ${pBody("We hope you will consider joining us again in the future.")}
+     ${pBody("Thank you for being part of our readership.", { mb: 20 })}
+     ${pBody("Warm regards,<br/>The Mmwa Health Network", { mb: 0 })}`
   );
-  return { subject: "Your Mmwa Health Network membership has ended", html, text };
+
+  return {
+    subject: "Your MMWA Premium subscription has been cancelled",
+    html,
+    text,
+  };
 }
