@@ -14,6 +14,17 @@ function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || "https://josephmmwa.com";
 }
 
+/** Remove any leftover row for this email so a fresh subscribe can insert. */
+async function purgeSubscriberEmail(email: string): Promise<void> {
+  if (!isServiceRoleConfigured()) return;
+  try {
+    const service = createServiceClient();
+    await service.from("newsletter_subscribers").delete().eq("email", email);
+  } catch (err) {
+    console.warn("[newsletter] purge before resubscribe failed", err);
+  }
+}
+
 export async function subscribeToNewsletter(
   _prevState: NewsletterFormState,
   formData: FormData
@@ -28,33 +39,71 @@ export async function subscribeToNewsletter(
   const unsubscribeToken = randomUUID();
 
   const supabase = createPublicClient();
-  const { error } = await supabase.from("newsletter_subscribers").insert({
+  let { error } = await supabase.from("newsletter_subscribers").insert({
     email,
     confirm_token: confirmToken,
     unsubscribe_token: unsubscribeToken,
   });
 
+  // Unique violation or missing unsubscribe_token column — recover and retry once.
   if (error) {
-    if (error.message?.includes("unsubscribe_token")) {
+    if (error.code === "23505") {
+      // Email still in the table (e.g. soft-unsub from before delete-on-unsub).
+      // Only purge if the row is unsubscribed / inactive; active confirmed stays blocked.
+      if (isServiceRoleConfigured()) {
+        const service = createServiceClient();
+        const { data: existing } = await service
+          .from("newsletter_subscribers")
+          .select("id, confirmed_at, unsubscribed_at, status")
+          .eq("email", email)
+          .maybeSingle();
+
+        const inactive =
+          !existing ||
+          !!existing.unsubscribed_at ||
+          existing.status === "unsubscribed" ||
+          existing.confirmed_at == null;
+
+        // Allow resubscribe if never confirmed or previously unsubscribed.
+        // Block only if currently confirmed and active.
+        const activeConfirmed =
+          existing &&
+          existing.confirmed_at &&
+          !existing.unsubscribed_at &&
+          existing.status !== "unsubscribed";
+
+        if (activeConfirmed) {
+          await subscribeEmailToBeehiiv(email);
+          return { status: "error", message: "This email is already subscribed." };
+        }
+
+        if (inactive) {
+          await purgeSubscriberEmail(email);
+          const retry = await supabase.from("newsletter_subscribers").insert({
+            email,
+            confirm_token: confirmToken,
+            unsubscribe_token: unsubscribeToken,
+          });
+          error = retry.error;
+        }
+      } else {
+        return { status: "error", message: "This email is already subscribed." };
+      }
+    } else if (error.message?.includes("unsubscribe_token")) {
       const retry = await supabase.from("newsletter_subscribers").insert({
         email,
         confirm_token: confirmToken,
       });
-      if (retry.error) {
-        if (retry.error.code === "23505") {
-          await subscribeEmailToBeehiiv(email);
-          return { status: "error", message: "This email is already subscribed." };
-        }
-        console.error("[newsletter] subscribe failed:", retry.error.message);
-        return { status: "error", message: "Something went wrong. Please try again." };
-      }
-    } else if (error.code === "23505") {
-      await subscribeEmailToBeehiiv(email);
-      return { status: "error", message: "This email is already subscribed." };
-    } else {
-      console.error("[newsletter] subscribe failed:", error.message);
-      return { status: "error", message: "Something went wrong. Please try again." };
+      error = retry.error;
     }
+  }
+
+  if (error) {
+    if (error.code === "23505") {
+      return { status: "error", message: "This email is already subscribed." };
+    }
+    console.error("[newsletter] subscribe failed:", error.message);
+    return { status: "error", message: "Something went wrong. Please try again." };
   }
 
   const beehiiv = await subscribeEmailToBeehiiv(email);

@@ -85,32 +85,24 @@ export async function processCancel(params: {
   const service = createServiceClient();
 
   if (params.kind === "newsletter") {
-    const allowed = (NEWSLETTER_CANCEL_REASONS as readonly string[]).includes(params.reason ?? "")
-      ? params.reason
-      : null;
+    // Optional reason is accepted for the form; row is removed so the address can resubscribe.
+    void params.reason;
 
     const { data: row } = await service
       .from("newsletter_subscribers")
-      .select("id, unsubscribed_at")
+      .select("id")
       .or(`unsubscribe_token.eq.${trimmed},confirm_token.eq.${trimmed}`)
       .maybeSingle();
 
-    if (!row) return { ok: false };
-    if (row.unsubscribed_at) return { ok: true, already: true };
+    if (!row) {
+      // Already removed — treat as successful unsubscribe (idempotent).
+      return { ok: true, already: true };
+    }
 
-    const payload: Record<string, unknown> = {
-      unsubscribed_at: new Date().toISOString(),
-      status: "unsubscribed",
-    };
-    if (allowed) payload.unsubscribe_reason = allowed;
-
-    const { error } = await service.from("newsletter_subscribers").update(payload).eq("id", row.id);
+    const { error } = await service.from("newsletter_subscribers").delete().eq("id", row.id);
     if (error) {
-      const retry = await service
-        .from("newsletter_subscribers")
-        .update({ unsubscribed_at: new Date().toISOString() })
-        .eq("id", row.id);
-      if (retry.error) return { ok: false };
+      console.error("[cancel] newsletter delete failed", error.message);
+      return { ok: false };
     }
     return { ok: true };
   }
@@ -158,9 +150,7 @@ export async function processCancel(params: {
     const { data: userData } = await service.auth.admin.getUserById(sub.user_id);
     const email = userData.user?.email;
     const planRaw = sub.plan as { name?: string } | { name?: string }[] | null;
-    const planName = Array.isArray(planRaw)
-      ? planRaw[0]?.name
-      : planRaw?.name;
+    const planName = Array.isArray(planRaw) ? planRaw[0]?.name : planRaw?.name;
     if (email) {
       const mail = subscriptionEndedEmail({
         planName: planName ?? "MMWA Premium",
