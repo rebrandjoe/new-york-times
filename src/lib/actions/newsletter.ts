@@ -10,6 +10,16 @@ import type { NewsletterFormState } from "./form-state";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const UNSUBSCRIBE_REASONS = [
+  "I receive too many emails.",
+  "The content is no longer relevant to my interests.",
+  "I don't have enough time to read the newsletters.",
+  "I receive similar updates from other sources.",
+  "Other reason.",
+] as const;
+
+export type UnsubscribeReason = (typeof UNSUBSCRIBE_REASONS)[number];
+
 function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || "https://josephmmwa.com";
 }
@@ -35,7 +45,6 @@ export async function subscribeToNewsletter(
   });
 
   if (error) {
-    // If unsubscribe_token column is not migrated yet, retry without it.
     if (error.message?.includes("unsubscribe_token")) {
       const retry = await supabase.from("newsletter_subscribers").insert({
         email,
@@ -50,10 +59,7 @@ export async function subscribeToNewsletter(
         return { status: "error", message: "Something went wrong. Please try again." };
       }
     } else if (error.code === "23505") {
-      const beehiiv = await subscribeEmailToBeehiiv(email);
-      if (beehiiv.ok) {
-        console.info("[newsletter] Beehiiv sync ok (existing subscriber)", email);
-      }
+      await subscribeEmailToBeehiiv(email);
       return { status: "error", message: "This email is already subscribed." };
     } else {
       console.error("[newsletter] subscribe failed:", error.message);
@@ -62,14 +68,8 @@ export async function subscribeToNewsletter(
   }
 
   const beehiiv = await subscribeEmailToBeehiiv(email);
-  if (beehiiv.ok) {
-    console.info("[newsletter] Beehiiv sync ok", email, beehiiv.subscriptionId ?? "");
-  } else {
-    console.warn(
-      "[newsletter] Beehiiv sync skipped/failed:",
-      beehiiv.reason,
-      "status" in beehiiv ? beehiiv.status : ""
-    );
+  if (!beehiiv.ok) {
+    console.warn("[newsletter] Beehiiv sync skipped/failed:", beehiiv.reason);
   }
 
   const confirmUrl = `${getSiteUrl()}/newsletter/confirm?token=${confirmToken}`;
@@ -113,95 +113,142 @@ export async function confirmNewsletterSubscription(token: string | undefined): 
 
   if (email) {
     const welcome = newsletterWelcomeEmail();
-    const { sent } = await sendTransactionalEmail({
+    await sendTransactionalEmail({
       to: email,
       subject: welcome.subject,
       html: welcome.html,
       text: welcome.text,
     });
-    if (sent) {
-      console.info("[newsletter] welcome email sent", email);
-    } else {
-      console.warn("[newsletter] welcome email not sent", email);
-    }
-  } else {
-    console.warn("[newsletter] confirmed but no email for welcome (token lookup missed)");
   }
 
   return true;
 }
 
-/**
- * Public unsubscribe by token (unsubscribe_token or legacy confirm_token).
- * Tries RPC first, then service-role direct update.
- */
-export async function unsubscribeNewsletterByToken(
+export type UnsubscribeLookup =
+  | { status: "invalid" }
+  | { status: "active" }
+  | { status: "already" };
+
+/** Validate token without changing status. */
+export async function lookupUnsubscribeToken(
   token: string | undefined
+): Promise<UnsubscribeLookup> {
+  if (!token || token.length < 10 || token.length > 80) {
+    return { status: "invalid" };
+  }
+  if (!isServiceRoleConfigured()) {
+    return { status: "invalid" };
+  }
+
+  const trimmed = token.trim();
+  const service = createServiceClient();
+  const { data: row } = await service
+    .from("newsletter_subscribers")
+    .select("id, unsubscribed_at, status")
+    .or(`unsubscribe_token.eq.${trimmed},confirm_token.eq.${trimmed}`)
+    .maybeSingle();
+
+  if (!row) return { status: "invalid" };
+  if (row.unsubscribed_at || row.status === "unsubscribed") {
+    return { status: "already" };
+  }
+  return { status: "active" };
+}
+
+export async function unsubscribeNewsletterByToken(
+  token: string | undefined,
+  reason?: string | null
 ): Promise<{ ok: boolean; already?: boolean }> {
   if (!token || token.length < 10 || token.length > 80) {
     return { ok: false };
   }
 
   const trimmed = token.trim();
+  const cleanReason =
+    reason && (UNSUBSCRIBE_REASONS as readonly string[]).includes(reason) ? reason : null;
 
-  // 1) Preferred: security-definer RPC
+  // Service-role path (authoritative)
+  if (isServiceRoleConfigured()) {
+    try {
+      const service = createServiceClient();
+      const { data: row } = await service
+        .from("newsletter_subscribers")
+        .select("id, unsubscribed_at")
+        .or(`unsubscribe_token.eq.${trimmed},confirm_token.eq.${trimmed}`)
+        .maybeSingle();
+
+      if (!row) return { ok: false };
+
+      if (row.unsubscribed_at) {
+        return { ok: true, already: true };
+      }
+
+      const payload: Record<string, unknown> = {
+        unsubscribed_at: new Date().toISOString(),
+        status: "unsubscribed",
+      };
+      if (cleanReason) payload.unsubscribe_reason = cleanReason;
+
+      let { error: updErr } = await service
+        .from("newsletter_subscribers")
+        .update(payload)
+        .eq("id", row.id);
+
+      if (updErr) {
+        // Retry without status / reason if columns missing
+        const minimal: Record<string, unknown> = {
+          unsubscribed_at: new Date().toISOString(),
+        };
+        if (cleanReason) minimal.unsubscribe_reason = cleanReason;
+        const retry = await service
+          .from("newsletter_subscribers")
+          .update(minimal)
+          .eq("id", row.id);
+        if (retry.error) {
+          console.error("[newsletter] unsubscribe update failed", retry.error.message);
+          return { ok: false };
+        }
+      }
+
+      return { ok: true };
+    } catch (err) {
+      console.error("[newsletter] unsubscribe", err);
+      return { ok: false };
+    }
+  }
+
+  // RPC fallback
   try {
     const publicClient = createPublicClient();
     const { data, error } = await publicClient.rpc("unsubscribe_newsletter", {
       p_token: trimmed,
     });
-    if (!error && data === true) {
-      return { ok: true };
-    }
-    if (error) {
-      console.warn("[newsletter] unsubscribe RPC:", error.message);
-    }
-  } catch (err) {
-    console.warn("[newsletter] unsubscribe RPC threw", err);
+    if (!error && data === true) return { ok: true };
+  } catch {
+    // ignore
   }
 
-  // 2) Service-role fallback (works even before RPC migration)
-  if (!isServiceRoleConfigured()) {
-    return { ok: false };
+  return { ok: false };
+}
+
+/** Server action for the unsubscribe form. */
+export async function submitUnsubscribeForm(
+  _prev: { status: "idle" | "success" | "already" | "error"; message?: string },
+  formData: FormData
+): Promise<{ status: "idle" | "success" | "already" | "error"; message?: string }> {
+  const token = String(formData.get("token") ?? "").trim();
+  const reasonRaw = String(formData.get("reason") ?? "").trim();
+  const reason = reasonRaw || null;
+
+  const result = await unsubscribeNewsletterByToken(token, reason);
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: "This unsubscribe link is not valid. If you need help, contact contact@josephmmwa.com.",
+    };
   }
-
-  try {
-    const service = createServiceClient();
-    const { data: row } = await service
-      .from("newsletter_subscribers")
-      .select("id, unsubscribed_at")
-      .or(`unsubscribe_token.eq.${trimmed},confirm_token.eq.${trimmed}`)
-      .maybeSingle();
-
-    if (!row) return { ok: false };
-
-    if (row.unsubscribed_at) {
-      return { ok: true, already: true };
-    }
-
-    const { error: updErr } = await service
-      .from("newsletter_subscribers")
-      .update({
-        unsubscribed_at: new Date().toISOString(),
-        status: "unsubscribed",
-      })
-      .eq("id", row.id);
-
-    if (updErr) {
-      // status column might not exist
-      const retry = await service
-        .from("newsletter_subscribers")
-        .update({ unsubscribed_at: new Date().toISOString() })
-        .eq("id", row.id);
-      if (retry.error) {
-        console.error("[newsletter] unsubscribe update failed", retry.error.message);
-        return { ok: false };
-      }
-    }
-
-    return { ok: true };
-  } catch (err) {
-    console.error("[newsletter] unsubscribe fallback", err);
-    return { ok: false };
+  if (result.already) {
+    return { status: "already" };
   }
+  return { status: "success" };
 }
