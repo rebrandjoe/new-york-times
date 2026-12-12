@@ -1,33 +1,18 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { cancelRenewal } from "@/lib/actions/premium";
+import Link from "next/link";
 
-export function CancelRenewalButton() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  function handleClick() {
-    if (!confirm("Cancel renewal? You'll keep access until the end of your current paid period.")) return;
-    startTransition(async () => {
-      const result = await cancelRenewal();
-      if ("error" in result) {
-        alert(result.error);
-        return;
-      }
-      router.refresh();
-    });
-  }
-
+/**
+ * Routes the member to the shared cancellation page (feedback + cancel at period end).
+ * Token is issued server-side on the account page.
+ */
+export function CancelRenewalButton({ cancelHref }: { cancelHref: string }) {
   return (
-    <button
-      type="button"
-      disabled={isPending}
-      onClick={handleClick}
-      className="focus-ring border border-charcoal px-4 py-2 text-sm font-semibold text-offwhite hover:border-live-red hover:text-live-red disabled:opacity-50"
+    <Link
+      href={cancelHref}
+      className="focus-ring inline-block border border-charcoal px-4 py-2 text-sm font-semibold text-offwhite hover:border-live-red hover:text-live-red"
     >
-      {isPending ? "Cancelling…" : "Cancel renewal"}
-    </button>
+      Cancel renewal
+    </Link>
   );
 }

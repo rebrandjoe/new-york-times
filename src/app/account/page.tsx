@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getMyPaymentHistory, getMySubscription, isSubscriptionCurrentlyActive } from "@/lib/premium/access";
-import { formatKes, formatUsd } from "@/lib/premium/plans";
+import { getMySubscription, getMyPaymentHistory, isSubscriptionCurrentlyActive } from "@/lib/premium/access";
 import { signOutAction } from "@/lib/actions/auth";
 import { CancelRenewalButton } from "@/components/account/CancelRenewalButton";
+import { ensureSubscriptionCancelToken } from "@/lib/cancel/service";
 
 export const metadata: Metadata = {
-  title: "Your Account",
+  title: "Account",
   robots: { index: false, follow: false },
 };
 
@@ -43,6 +43,14 @@ export default async function AccountPage() {
   const fullName = (user.user_metadata?.full_name as string | undefined)?.trim();
   const isCurrentlyActive = isSubscriptionCurrentlyActive(subscription);
 
+  let premiumCancelHref: string | null = null;
+  if (subscription?.id && isCurrentlyActive && !subscription.cancelAtPeriodEnd) {
+    const token = await ensureSubscriptionCancelToken(subscription.id);
+    if (token) {
+      premiumCancelHref = `/cancel?kind=premium&token=${encodeURIComponent(token)}`;
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Account</p>
@@ -75,14 +83,13 @@ export default async function AccountPage() {
         {!subscription ? (
           <>
             <p className="mt-3 text-sm text-gray-secondary-light">
-              You don&apos;t have a JOSEPH MMWA Premium membership yet. An account gives you full access
-              to free content — premium articles need a membership.
+              You don&apos;t have an MMWA Premium membership yet.
             </p>
             <Link
               href="/premium"
-              className="focus-ring mt-4 inline-block bg-accent px-5 py-2.5 text-sm font-bold text-black transition-opacity hover:opacity-90"
+              className="focus-ring mt-4 inline-block bg-accent px-5 py-2.5 text-sm font-bold text-black hover:opacity-90"
             >
-              Become a member
+              View plans
             </Link>
           </>
         ) : (
@@ -90,46 +97,26 @@ export default async function AccountPage() {
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-gray-muted">Status</dt>
-                <dd className={isCurrentlyActive ? "text-success" : "text-offwhite"}>
-                  {STATUS_LABELS[subscription.status] ?? subscription.status}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-gray-muted">Plan</dt>
                 <dd className="text-offwhite">
-                  {subscription.plan.name} — {formatUsd(subscription.plan.priceUsd)} /{" "}
-                  {subscription.plan.billingInterval === "monthly" ? "month" : "year"} (
-                  {formatKes(subscription.plan.priceKes)})
+                  {subscription.cancelAtPeriodEnd
+                    ? "Cancels at period end"
+                    : STATUS_LABELS[subscription.status] ?? subscription.status}
                 </dd>
               </div>
-              {subscription.provider && (
+              {subscription.planName && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-gray-muted">Payment method</dt>
-                  <dd className="capitalize text-offwhite">{subscription.provider}</dd>
+                  <dt className="text-gray-muted">Plan</dt>
+                  <dd className="text-offwhite">{subscription.planName}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4">
-                <dt className="text-gray-muted">Started</dt>
-                <dd className="text-offwhite">{formatDate(subscription.currentPeriodStart)}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-gray-muted">
-                  {subscription.cancelAtPeriodEnd ? "Access ends" : "Renews"}
-                </dt>
+                <dt className="text-gray-muted">Current period ends</dt>
                 <dd className="text-offwhite">{formatDate(subscription.currentPeriodEnd)}</dd>
               </div>
             </dl>
-
-            {subscription.cancelAtPeriodEnd && (
-              <p className="mt-4 border-l-2 border-accent bg-accent/10 px-4 py-3 text-sm text-offwhite">
-                Your renewal is cancelled. You&apos;ll keep full access until{" "}
-                {formatDate(subscription.currentPeriodEnd)}.
-              </p>
-            )}
-
-            {isCurrentlyActive && !subscription.cancelAtPeriodEnd && (
-              <div className="mt-4">
-                <CancelRenewalButton />
+            {isCurrentlyActive && !subscription.cancelAtPeriodEnd && premiumCancelHref && (
+              <div className="mt-6">
+                <CancelRenewalButton cancelHref={premiumCancelHref} />
               </div>
             )}
           </>
@@ -138,31 +125,15 @@ export default async function AccountPage() {
 
       {payments.length > 0 && (
         <section className="mt-6 border border-charcoal bg-charcoal-deep p-6">
-          <h2 className="font-serif text-lg font-bold text-white">Payment history</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[480px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-charcoal text-xs uppercase tracking-wide text-gray-muted">
-                  <th className="py-2 pr-4 font-semibold">Date</th>
-                  <th className="py-2 pr-4 font-semibold">Method</th>
-                  <th className="py-2 pr-4 font-semibold">Amount</th>
-                  <th className="py-2 pr-4 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-charcoal">
-                {payments.map((payment) => (
-                  <tr key={payment.id}>
-                    <td className="py-2 pr-4 text-gray-secondary-light">{formatDate(payment.createdAt)}</td>
-                    <td className="py-2 pr-4 capitalize text-gray-secondary-light">{payment.method ?? "—"}</td>
-                    <td className="py-2 pr-4 text-offwhite">
-                      {payment.currency} {payment.amount.toFixed(2)}
-                    </td>
-                    <td className="py-2 pr-4 capitalize text-gray-secondary-light">{payment.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <h2 className="font-serif text-lg font-bold text-white">Payments</h2>
+          <ul className="mt-4 space-y-2 text-sm">
+            {payments.map((p) => (
+              <li key={p.id} className="flex justify-between gap-4 border-b border-charcoal/60 py-2">
+                <span className="text-gray-muted">{formatDate(p.createdAt)}</span>
+                <span className="text-offwhite">{p.status}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </div>
