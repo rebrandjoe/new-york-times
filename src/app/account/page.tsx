@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function formatDate(iso: string | null) {
+function formatDate(iso: string | null | undefined) {
   if (!iso) return "—";
   return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
@@ -103,12 +103,10 @@ export default async function AccountPage() {
                     : STATUS_LABELS[subscription.status] ?? subscription.status}
                 </dd>
               </div>
-              {subscription.planName && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-gray-muted">Plan</dt>
-                  <dd className="text-offwhite">{subscription.planName}</dd>
-                </div>
-              )}
+              <div className="flex justify-between gap-4">
+                <dt className="text-gray-muted">Plan</dt>
+                <dd className="text-offwhite">{subscription.plan.name}</dd>
+              </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-gray-muted">Current period ends</dt>
                 <dd className="text-offwhite">{formatDate(subscription.currentPeriodEnd)}</dd>
