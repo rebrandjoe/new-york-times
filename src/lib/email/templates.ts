@@ -7,17 +7,33 @@ function wrap(bodyHtml: string): string {
 }
 
 export function newsletterConfirmEmail(params: { confirmUrl: string }) {
-  const text = `Confirm your subscription to The MMWA Briefing.\n\nClick the link below to confirm:\n${params.confirmUrl}\n\nIf you did not request this, you can ignore this email.`;
+  const text = `Confirm your subscription
+
+Thank you for joining The MMWA Briefing — from The Mmwa Health Network.
+
+Stay ahead of the latest health news, research, policy developments and emerging health stories across Africa and around the world.
+
+Please confirm your email to receive future briefings.
+
+Confirm your subscription:
+${params.confirmUrl}
+
+The Mmwa Health Network
+
+If you did not request this, you can ignore this email.`;
+
   const html = wrap(
     `<h1 style="font-size:22px;font-weight:normal;margin:0 0 16px;color:#f0ede7;">Confirm your subscription</h1>
-     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">Thank you for joining <strong>The MMWA Briefing</strong> — independent digital health journalism from The Mmwa Health Network.</p>
-     <p style="font-size:16px;line-height:1.6;margin:0 0 24px;color:#c4bfb6;">Please confirm your email so we can send you future briefings.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">Thank you for joining <strong>The MMWA Briefing</strong> — from The Mmwa Health Network.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#c4bfb6;">Stay ahead of the latest health news, research, policy developments and emerging health stories across Africa and around the world.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 24px;color:#f0ede7;">Please confirm your email to receive future briefings.</p>
      <p style="margin:0 0 28px;">
-       <a href="${params.confirmUrl}" style="display:inline-block;background:#f0a83a;color:#0a0a0a;text-decoration:none;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;">Confirm subscription</a>
+       <a href="${params.confirmUrl}" style="display:inline-block;background:#f0a83a;color:#0a0a0a;text-decoration:none;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;">Confirm your subscription</a>
      </p>
-     <p style="font-size:13px;line-height:1.5;color:#6b6560;margin:0;">Or copy this link into your browser:<br/>
+     <p style="font-size:13px;line-height:1.5;color:#6b6560;margin:0 0 20px;">Or copy this link into your browser:<br/>
        <a href="${params.confirmUrl}" style="color:#f0a83a;word-break:break-all;">${params.confirmUrl}</a>
-     </p>`
+     </p>
+     <p style="font-size:15px;line-height:1.6;margin:0;color:#f0ede7;">The Mmwa Health Network</p>`
   );
   return {
     subject: "Confirm your subscription to The MMWA Briefing",
@@ -27,21 +43,27 @@ export function newsletterConfirmEmail(params: { confirmUrl: string }) {
 }
 
 export function newsletterWelcomeEmail() {
-  const text = `Welcome to The MMWA Briefing.\n\nThank you for confirming your subscription. You will receive clear reporting on the health developments shaping Kenya, Africa and the world — research, policy and public health, explained with context.\n\nRead the latest stories: https://josephmmwa.com/latest\n\nYou can unsubscribe at any time using the link in any briefing email.`;
+  const text = `Welcome to The MMWA Briefing!
+
+Thank you for subscribing! We're delighted to have you as part of our growing readership.
+
+Through The MMWA Briefing, you'll receive important health news, developments and insights shaping healthcare across Africa and around the world.
+
+We're glad you're here, and we look forward to keeping you informed.
+
+Warm regards,
+The Mmwa Health Network`;
 
   const html = wrap(
-    `<h1 style="font-size:22px;font-weight:normal;margin:0 0 16px;color:#f0ede7;">Welcome to The MMWA Briefing</h1>
-     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">Thank you for confirming your subscription.</p>
-     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">You will receive clear reporting on the health developments shaping Kenya, Africa and the world — research, policy and public health, explained with context.</p>
-     <p style="font-size:16px;line-height:1.6;margin:0 0 24px;color:#c4bfb6;">We aim to make important health news accessible without the noise.</p>
-     <p style="margin:0 0 28px;">
-       <a href="https://josephmmwa.com/latest" style="display:inline-block;background:#f0a83a;color:#0a0a0a;text-decoration:none;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;">Read the latest stories</a>
-     </p>
-     <p style="font-size:13px;line-height:1.5;color:#6b6560;margin:0;">You can unsubscribe at any time using the link in any briefing email.</p>`
+    `<h1 style="font-size:22px;font-weight:normal;margin:0 0 16px;color:#f0ede7;">Welcome to The MMWA Briefing!</h1>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#f0ede7;">Thank you for subscribing! We're delighted to have you as part of our growing readership.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 12px;color:#c4bfb6;">Through The MMWA Briefing, you'll receive important health news, developments and insights shaping healthcare across Africa and around the world.</p>
+     <p style="font-size:16px;line-height:1.6;margin:0 0 24px;color:#f0ede7;">We're glad you're here, and we look forward to keeping you informed.</p>
+     <p style="font-size:15px;line-height:1.6;margin:0;color:#f0ede7;">Warm regards,<br/>The Mmwa Health Network</p>`
   );
 
   return {
-    subject: "Welcome to The MMWA Briefing",
+    subject: "Welcome to The MMWA Briefing!",
     html,
     text,
   };
