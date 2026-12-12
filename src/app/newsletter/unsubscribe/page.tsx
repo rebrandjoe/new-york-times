@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createPublicClient } from "@/lib/supabase/public";
+import { unsubscribeNewsletterByToken } from "@/lib/actions/newsletter";
 
 export const metadata: Metadata = {
   title: "Unsubscribe",
   robots: { index: false, follow: false },
 };
-
-async function unsubscribe(token: string | undefined) {
-  if (!token) return false;
-  const supabase = createPublicClient();
-  const { data, error } = await supabase.rpc("unsubscribe_newsletter", { p_token: token });
-  return !error && data === true;
-}
 
 export default async function NewsletterUnsubscribePage({
   searchParams,
@@ -21,20 +14,23 @@ export default async function NewsletterUnsubscribePage({
 }) {
   const resolvedSearchParams = await searchParams;
   const token = resolvedSearchParams?.token;
-  const unsubscribed = await unsubscribe(token);
+  const result = await unsubscribeNewsletterByToken(token);
+  const unsubscribed = result.ok;
 
   return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-        {unsubscribed ? "Unsubscribed" : "Not found"}
+        {unsubscribed ? "Unsubscribed" : "Link issue"}
       </p>
       <h1 className="mt-4 font-serif text-3xl font-extrabold text-white sm:text-4xl">
-        {unsubscribed ? "You've been unsubscribed" : "This link isn't valid"}
+        {unsubscribed ? "You've been unsubscribed" : "This unsubscribe link isn't valid"}
       </h1>
       <p className="mt-4 text-base text-gray-secondary-light">
         {unsubscribed
-          ? "You won't receive The MMWA Briefing anymore. You can resubscribe anytime from the homepage."
-          : "This unsubscribe link may have already been used."}
+          ? result.already
+            ? "You were already unsubscribed from The MMWA Briefing. You can resubscribe anytime from the homepage."
+            : "You won't receive The MMWA Briefing anymore. You can resubscribe anytime from the homepage."
+          : "The link may be incomplete, expired, or from a test email. If you still receive messages, write to contact@josephmmwa.com and we will remove you."}
       </p>
       <Link
         href="/"

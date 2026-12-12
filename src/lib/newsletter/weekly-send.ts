@@ -93,31 +93,43 @@ export async function getWeeklyPreview(ref = new Date()): Promise<WeeklyPreview>
 
 async function listConfirmedSubscribers(): Promise<{ email: string; token: string }[]> {
   const supabase = createServiceClient();
-  // Confirmed rows: confirmed_at set, not unsubscribed. Fall back to status if present.
-  const { data, error } = await supabase
+
+  // Prefer unsubscribe_token; fall back to confirm_token for older rows.
+  const primary = await supabase
     .from("newsletter_subscribers")
-    .select("email, confirm_token, confirmed_at, unsubscribed_at, status")
+    .select("email, confirm_token, unsubscribe_token, confirmed_at, unsubscribed_at, status")
     .not("confirmed_at", "is", null)
     .is("unsubscribed_at", null);
 
-  if (error) {
-    // Older schema may use status only
-    const fallback = await supabase
-      .from("newsletter_subscribers")
-      .select("email, confirm_token, status")
-      .eq("status", "confirmed");
-    if (fallback.error || !fallback.data) {
-      console.error("[weekly-newsletter] subscribers query failed", error.message, fallback.error?.message);
-      return [];
-    }
-    return fallback.data
-      .filter((r) => r.email && r.confirm_token)
-      .map((r) => ({ email: r.email as string, token: r.confirm_token as string }));
+  if (!primary.error && primary.data) {
+    return primary.data
+      .filter((r) => r.email && (r.unsubscribe_token || r.confirm_token) && r.status !== "unsubscribed")
+      .map((r) => ({
+        email: r.email as string,
+        token: String(r.unsubscribe_token || r.confirm_token),
+      }));
   }
 
-  return (data ?? [])
-    .filter((r) => r.email && r.confirm_token && r.status !== "unsubscribed")
-    .map((r) => ({ email: r.email as string, token: r.confirm_token as string }));
+  const fallback = await supabase
+    .from("newsletter_subscribers")
+    .select("email, confirm_token, unsubscribe_token, status")
+    .eq("status", "confirmed");
+
+  if (fallback.error || !fallback.data) {
+    console.error(
+      "[weekly-newsletter] subscribers query failed",
+      primary.error?.message,
+      fallback.error?.message
+    );
+    return [];
+  }
+
+  return fallback.data
+    .filter((r) => r.email && (r.unsubscribe_token || r.confirm_token))
+    .map((r) => ({
+      email: r.email as string,
+      token: String(r.unsubscribe_token || r.confirm_token),
+    }));
 }
 
 export type SendWeeklyResult = {
@@ -131,10 +143,6 @@ export type SendWeeklyResult = {
   error?: string;
 };
 
-/**
- * Send the weekly edition once per week_key.
- * Uses a "sending" row lock to prevent duplicate concurrent sends.
- */
 export async function sendWeeklyBriefing(options: {
   triggeredBy: "cron" | "admin" | "test";
   testTo?: string;
@@ -185,9 +193,19 @@ export async function sendWeeklyBriefing(options: {
     };
   }
 
-  // Test send: do not mark the week as sent
   if (options.triggeredBy === "test" && options.testTo) {
-    const unsub = `${SITE_URL}/newsletter/unsubscribe?token=test`;
+    // Use a real token for the admin's address when possible so the link can be tested.
+    let testToken = "";
+    const { data: self } = await supabase
+      .from("newsletter_subscribers")
+      .select("unsubscribe_token, confirm_token")
+      .eq("email", options.testTo)
+      .maybeSingle();
+    testToken = String(self?.unsubscribe_token || self?.confirm_token || "");
+    const unsub = testToken
+      ? `${SITE_URL}/newsletter/unsubscribe?token=${encodeURIComponent(testToken)}`
+      : `${SITE_URL}/newsletter/unsubscribe`;
+
     const content = weeklyBriefingEmail({
       articles,
       rangeLabel,
@@ -228,7 +246,6 @@ export async function sendWeeklyBriefing(options: {
     }
   }
 
-  // Claim the week
   const { error: claimErr } = await supabase.from("newsletter_editions").upsert(
     {
       week_key: week.weekKey,

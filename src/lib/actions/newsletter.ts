@@ -24,37 +24,43 @@ export async function subscribeToNewsletter(
     return { status: "error", message: "Please enter a valid email address." };
   }
 
-  // Generated here rather than read back after insert: the anonymous
-  // signup role can insert a row but can't select it back (subscriber
-  // lists are admin-only), so we supply the token ourselves.
   const confirmToken = randomUUID();
+  const unsubscribeToken = randomUUID();
 
   const supabase = createPublicClient();
-  const { error } = await supabase
-    .from("newsletter_subscribers")
-    .insert({ email, confirm_token: confirmToken });
+  const { error } = await supabase.from("newsletter_subscribers").insert({
+    email,
+    confirm_token: confirmToken,
+    unsubscribe_token: unsubscribeToken,
+  });
 
   if (error) {
-    if (error.code === "23505") {
-      // Already in Supabase — still push to Beehiiv so campaigns stay in sync.
+    // If unsubscribe_token column is not migrated yet, retry without it.
+    if (error.message?.includes("unsubscribe_token")) {
+      const retry = await supabase.from("newsletter_subscribers").insert({
+        email,
+        confirm_token: confirmToken,
+      });
+      if (retry.error) {
+        if (retry.error.code === "23505") {
+          await subscribeEmailToBeehiiv(email);
+          return { status: "error", message: "This email is already subscribed." };
+        }
+        console.error("[newsletter] subscribe failed:", retry.error.message);
+        return { status: "error", message: "Something went wrong. Please try again." };
+      }
+    } else if (error.code === "23505") {
       const beehiiv = await subscribeEmailToBeehiiv(email);
       if (beehiiv.ok) {
         console.info("[newsletter] Beehiiv sync ok (existing subscriber)", email);
-      } else {
-        console.warn(
-          "[newsletter] Beehiiv sync failed (existing subscriber):",
-          beehiiv.reason,
-          "status" in beehiiv ? beehiiv.status : ""
-        );
       }
       return { status: "error", message: "This email is already subscribed." };
+    } else {
+      console.error("[newsletter] subscribe failed:", error.message);
+      return { status: "error", message: "Something went wrong. Please try again." };
     }
-    console.error("[newsletter] subscribe failed:", error.message);
-    return { status: "error", message: "Something went wrong. Please try again." };
   }
 
-  // Dual-write to Beehiiv for campaign delivery. Do not fail the local signup
-  // if Beehiiv is misconfigured or temporarily unavailable.
   const beehiiv = await subscribeEmailToBeehiiv(email);
   if (beehiiv.ok) {
     console.info("[newsletter] Beehiiv sync ok", email, beehiiv.subscriptionId ?? "");
@@ -76,11 +82,6 @@ export async function subscribeToNewsletter(
   return { status: "success", message: "You're subscribed. Check your email to confirm." };
 }
 
-/**
- * Confirm a subscription token (double opt-in) and send a one-time welcome email.
- * Safe to call from the confirm page: welcome is only sent when the RPC reports
- * a successful new confirmation.
- */
 export async function confirmNewsletterSubscription(token: string | undefined): Promise<boolean> {
   if (!token || token.length < 10 || token.length > 80) return false;
 
@@ -95,8 +96,6 @@ export async function confirmNewsletterSubscription(token: string | undefined): 
     return false;
   }
 
-  // Look up the subscriber email so we can send the welcome via Resend.
-  // Token possession is the auth factor; service role is only used if configured.
   let email: string | null = null;
   try {
     if (isServiceRoleConfigured()) {
@@ -130,4 +129,79 @@ export async function confirmNewsletterSubscription(token: string | undefined): 
   }
 
   return true;
+}
+
+/**
+ * Public unsubscribe by token (unsubscribe_token or legacy confirm_token).
+ * Tries RPC first, then service-role direct update.
+ */
+export async function unsubscribeNewsletterByToken(
+  token: string | undefined
+): Promise<{ ok: boolean; already?: boolean }> {
+  if (!token || token.length < 10 || token.length > 80) {
+    return { ok: false };
+  }
+
+  const trimmed = token.trim();
+
+  // 1) Preferred: security-definer RPC
+  try {
+    const publicClient = createPublicClient();
+    const { data, error } = await publicClient.rpc("unsubscribe_newsletter", {
+      p_token: trimmed,
+    });
+    if (!error && data === true) {
+      return { ok: true };
+    }
+    if (error) {
+      console.warn("[newsletter] unsubscribe RPC:", error.message);
+    }
+  } catch (err) {
+    console.warn("[newsletter] unsubscribe RPC threw", err);
+  }
+
+  // 2) Service-role fallback (works even before RPC migration)
+  if (!isServiceRoleConfigured()) {
+    return { ok: false };
+  }
+
+  try {
+    const service = createServiceClient();
+    const { data: row } = await service
+      .from("newsletter_subscribers")
+      .select("id, unsubscribed_at")
+      .or(`unsubscribe_token.eq.${trimmed},confirm_token.eq.${trimmed}`)
+      .maybeSingle();
+
+    if (!row) return { ok: false };
+
+    if (row.unsubscribed_at) {
+      return { ok: true, already: true };
+    }
+
+    const { error: updErr } = await service
+      .from("newsletter_subscribers")
+      .update({
+        unsubscribed_at: new Date().toISOString(),
+        status: "unsubscribed",
+      })
+      .eq("id", row.id);
+
+    if (updErr) {
+      // status column might not exist
+      const retry = await service
+        .from("newsletter_subscribers")
+        .update({ unsubscribed_at: new Date().toISOString() })
+        .eq("id", row.id);
+      if (retry.error) {
+        console.error("[newsletter] unsubscribe update failed", retry.error.message);
+        return { ok: false };
+      }
+    }
+
+    return { ok: true };
+  } catch (err) {
+    console.error("[newsletter] unsubscribe fallback", err);
+    return { ok: false };
+  }
 }
