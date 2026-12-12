@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/ticker", label: "Ticker" },
   { href: "/admin/comments", label: "Comments" },
   { href: "/admin/subscriptions", label: "Subscriptions" },
+  { href: "/admin/newsletter", label: "Newsletter" },
 ];
 
 export function AdminNav() {
