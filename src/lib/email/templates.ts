@@ -121,13 +121,40 @@ export function weeklyBriefingEmail(params: {
 }
 
 export function subscriptionActivatedEmail(params: { planName: string; renewsOn: string }) {
-  const text = `Welcome to The Mmwa Health Network Premium.\n\nYour ${params.planName} membership is active. You now have full access to premium content across The Mmwa Health Network.\n\nRenews: ${params.renewsOn}`;
+  const text = `Hello,
+
+Thank you for subscribing to MMWA Premium.
+
+We're delighted to welcome you as a premium member of The Mmwa Health Network.
+
+Your subscription gives you access to our premium health journalism, in-depth reporting, exclusive insights and carefully selected developments shaping healthcare across Africa and around the world.
+
+Your support also helps strengthen our work and expand access to reliable health information.
+
+Thank you for being part of our growing community. We're glad to have you with us.
+
+Warm regards,
+The Mmwa Health Network
+
+Plan: ${params.planName}
+Renews: ${params.renewsOn}`;
+
   const html = emailShell(
-    `${hTitle("Welcome to The Mmwa Health Network Premium", 22)}
-     ${pBody(`Your ${escapeHtml(params.planName)} membership is active. You now have full access to premium content across The Mmwa Health Network.`)}
-     ${pBody(`Renews: ${escapeHtml(params.renewsOn)}`, { muted: true, mb: 0 })}`
+    `${hTitle("Thank you for subscribing to MMWA Premium", 22)}
+     ${pBody("Hello,")}
+     ${pBody("We're delighted to welcome you as a premium member of The Mmwa Health Network.")}
+     ${pBody("Your subscription gives you access to our premium health journalism, in-depth reporting, exclusive insights and carefully selected developments shaping healthcare across Africa and around the world.")}
+     ${pBody("Your support also helps strengthen our work and expand access to reliable health information.")}
+     ${pBody("Thank you for being part of our growing community. We're glad to have you with us.", { mb: 20 })}
+     ${pBody("Warm regards,<br/>The Mmwa Health Network", { mb: 16 })}
+     ${pBody(`<span style="color:${EMAIL.footer};font-size:13px;">${escapeHtml(params.planName)} · Renews ${escapeHtml(params.renewsOn)}</span>`, { mb: 0 })}`
   );
-  return { subject: "Your Mmwa Health Network Premium membership is active", html, text };
+
+  return {
+    subject: "Thank you for subscribing to MMWA Premium",
+    html,
+    text,
+  };
 }
 
 export function paymentFailedEmail(params: { planName: string }) {
