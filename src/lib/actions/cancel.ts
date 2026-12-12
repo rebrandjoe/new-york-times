@@ -1,6 +1,6 @@
 "use server";
 
-import { processCancel, type CancelLookup } from "@/lib/cancel/service";
+import { processCancel } from "@/lib/cancel/service";
 import type { CancelKind } from "@/lib/cancel/types";
 
 export type CancelFormState = {
@@ -35,5 +35,3 @@ export async function submitCancelForm(
   }
   return { status: "success", accessEndLabel: result.accessEndLabel };
 }
-
-export type { CancelLookup };

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { subscriptionEndedEmail } from "@/lib/email/templates";
@@ -114,7 +115,6 @@ export async function processCancel(params: {
     return { ok: true };
   }
 
-  // Premium
   const allowed = (PREMIUM_CANCEL_REASONS as readonly string[]).includes(params.reason ?? "")
     ? params.reason
     : null;
@@ -154,15 +154,18 @@ export async function processCancel(params: {
     actor: "cancel_link",
   });
 
-  // Confirmation email (once)
   try {
     const { data: userData } = await service.auth.admin.getUserById(sub.user_id);
     const email = userData.user?.email;
-    const planName =
-      (Array.isArray(sub.plan) ? sub.plan[0]?.name : (sub.plan as { name?: string } | null)?.name) ??
-      "MMWA Premium";
+    const planRaw = sub.plan as { name?: string } | { name?: string }[] | null;
+    const planName = Array.isArray(planRaw)
+      ? planRaw[0]?.name
+      : planRaw?.name;
     if (email) {
-      const mail = subscriptionEndedEmail({ planName, reason: "cancelled" });
+      const mail = subscriptionEndedEmail({
+        planName: planName ?? "MMWA Premium",
+        reason: "cancelled",
+      });
       await sendTransactionalEmail({ to: email, ...mail });
     }
   } catch (err) {
@@ -172,7 +175,6 @@ export async function processCancel(params: {
   return { ok: true, accessEndLabel: endLabel };
 }
 
-/** Ensure every active subscription has a cancel_token (for account + email links). */
 export async function ensureSubscriptionCancelToken(subscriptionId: string): Promise<string | null> {
   if (!isServiceRoleConfigured()) return null;
   const service = createServiceClient();
@@ -183,7 +185,7 @@ export async function ensureSubscriptionCancelToken(subscriptionId: string): Pro
     .maybeSingle();
   if (data?.cancel_token) return data.cancel_token as string;
 
-  const token = crypto.randomUUID();
+  const token = randomUUID();
   const { error } = await service
     .from("subscriptions")
     .update({ cancel_token: token })
