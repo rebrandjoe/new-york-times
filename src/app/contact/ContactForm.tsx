@@ -28,6 +28,21 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-5" noValidate>
+      {/* Honeypot — visually hidden; real users leave it empty */}
+      <div
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+
       <FormField id="name" name="name" label="Name" autoComplete="name" />
       <FormField
         id="email"
