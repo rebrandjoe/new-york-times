@@ -14,6 +14,7 @@ import {
 } from "@/lib/cms/mappers";
 import type { ArticleSource, MedicalDisclaimerMode } from "@/lib/cms/types";
 import { sendNewArticlePush } from "@/lib/push/send";
+import { shareArticleToBufferX } from "@/lib/social/buffer";
 import type { Json } from "@/lib/supabase/database.types";
 
 function toJson(blocks: ContentBlock[]): Json {
@@ -239,6 +240,15 @@ export async function setArticleStatus(
           excerpt: article.excerpt,
           imageUrl,
         });
+        try {
+          await shareArticleToBufferX({
+            title: article.title,
+            slug: article.slug,
+            excerpt: article.excerpt,
+          });
+        } catch (bufferErr) {
+          console.error("[buffer] failed to queue article:", bufferErr);
+        }
       }
     } catch (err) {
       console.error("[push] failed to send new-article notification:", err);
