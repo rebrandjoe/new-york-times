@@ -1,16 +1,22 @@
 /**
- * Buffer → X (Twitter) when an article is published.
+ * Buffer → X when an article is published.
  *
- * Env (server-only, set in Vercel — Production + Preview if you test there):
- *   BUFFER_ACCESS_TOKEN   — Buffer API access token
- *   BUFFER_X_PROFILE_ID   — Buffer profile id for X (from GET /1/profiles.json)
- *   BUFFER_MODE           — "queue" (default) | "now"
+ * Uses Buffer's current GraphQL API (https://api.buffer.com).
+ * The legacy REST API (api.bufferapp.com/1) does not accept modern channel IDs
+ * and is being retired.
  *
- * Note: Buffer silently ignores invalid profile_ids. We treat empty `updates`
- * as failure so a wrong ID is not reported as success.
+ * Env (Vercel Production):
+ *   BUFFER_ACCESS_TOKEN   — Buffer API key (Bearer). Create at
+ *                           https://publish.buffer.com/settings/api
+ *                           (or a GraphQL OAuth token with posts:write).
+ *   BUFFER_X_PROFILE_ID   — GraphQL channel id for X/Twitter
+ *                           (e.g. 6b1ef4c1ce80d47a49a2204c for @Joseph_Mmwa)
+ *   BUFFER_MODE           — "now" | "queue" (default queue)
+ *                           now   → mode: shareNow
+ *                           queue → mode: addToQueue
  */
 
-const BUFFER_API = "https://api.bufferapp.com/1";
+const BUFFER_GRAPHQL = "https://api.buffer.com";
 
 export type BufferShareResult =
   | { ok: true; updateId?: string; mode: "queue" | "now" }
@@ -41,8 +47,25 @@ export function buildArticleTweetText(params: {
   return `${title} ${url}`;
 }
 
+const CREATE_POST_MUTATION = `
+mutation CreatePost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    ... on PostActionSuccess {
+      post {
+        id
+        text
+        status
+      }
+    }
+    ... on MutationError {
+      message
+    }
+  }
+}
+`;
+
 /**
- * Queue or share an update on the configured X profile via Buffer.
+ * Share or queue an update on the configured X channel via Buffer GraphQL.
  */
 export async function shareArticleToBufferX(params: {
   title: string;
@@ -50,11 +73,11 @@ export async function shareArticleToBufferX(params: {
   excerpt?: string | null;
 }): Promise<BufferShareResult> {
   const token = process.env.BUFFER_ACCESS_TOKEN?.trim();
-  const profileId = process.env.BUFFER_X_PROFILE_ID?.trim();
+  const channelId = process.env.BUFFER_X_PROFILE_ID?.trim();
   const modeRaw = (process.env.BUFFER_MODE || "queue").toLowerCase().trim();
   const mode: "queue" | "now" = modeRaw === "now" ? "now" : "queue";
 
-  if (!token || !profileId) {
+  if (!token || !channelId) {
     console.warn(
       "[buffer] BUFFER_ACCESS_TOKEN or BUFFER_X_PROFILE_ID not set — skipping social share"
     );
@@ -66,39 +89,38 @@ export async function shareArticleToBufferX(params: {
     slug: params.slug,
   });
 
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://josephmmwa.com").replace(/\/$/, "");
-  const articleUrl = `${site}/article/${params.slug}`;
-
-  const body = new URLSearchParams();
-  body.set("access_token", token);
-  body.set("text", text);
-  body.append("profile_ids[]", profileId);
-  body.set("media[link]", articleUrl);
-  // Avoid Buffer rewriting the josephmmwa.com link in ways that confuse X.
-  body.set("shorten", "false");
-
-  if (mode === "now") {
-    body.set("now", "true");
-  }
+  const input = {
+    text,
+    channelId,
+    schedulingType: "automatic",
+    mode: mode === "now" ? "shareNow" : "addToQueue",
+  };
 
   try {
-    const res = await fetch(`${BUFFER_API}/updates/create.json`, {
+    const res = await fetch(BUFFER_GRAPHQL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: body.toString(),
+      body: JSON.stringify({
+        query: CREATE_POST_MUTATION,
+        variables: { input },
+      }),
     });
 
     const rawText = await res.text();
     let json: {
-      success?: boolean;
-      message?: string;
-      updates?: { id?: string; profile_id?: string }[];
-      code?: number;
-      error?: string;
+      data?: {
+        createPost?: {
+          post?: { id?: string; text?: string; status?: string };
+          message?: string;
+        };
+      };
+      errors?: { message?: string }[];
     } = {};
+
     try {
       json = JSON.parse(rawText) as typeof json;
     } catch {
@@ -106,71 +128,48 @@ export async function shareArticleToBufferX(params: {
       return { ok: false, reason: `http_${res.status}_non_json` };
     }
 
-    if (!res.ok || json.success === false) {
-      const reason = json.message || json.error || `http_${res.status}`;
-      console.error("[buffer] share failed:", reason, JSON.stringify(json).slice(0, 500));
+    if (!res.ok) {
+      const reason =
+        json.errors?.[0]?.message ||
+        json.data?.createPost?.message ||
+        `http_${res.status}`;
+      console.error("[buffer] share failed:", reason, rawText.slice(0, 500));
       return { ok: false, reason };
     }
 
-    // Buffer silently drops invalid profile_ids — success with empty updates means nothing posted.
-    const updates = json.updates ?? [];
-    if (updates.length === 0) {
-      console.error(
-        "[buffer] share returned success but zero updates — check BUFFER_X_PROFILE_ID",
-        { profileId, slug: params.slug }
-      );
-      return {
-        ok: false,
-        reason: "empty_updates_check_profile_id",
-      };
+    if (json.errors?.length) {
+      const reason = json.errors.map((e) => e.message).filter(Boolean).join("; ") || "graphql_error";
+      console.error("[buffer] GraphQL errors:", reason);
+      return { ok: false, reason };
     }
 
-    const updateId = updates[0]?.id;
-    console.info("[buffer] shared to X", { slug: params.slug, mode, updateId, profileId });
+    const payload = json.data?.createPost;
+    if (!payload) {
+      console.error("[buffer] empty createPost payload", rawText.slice(0, 500));
+      return { ok: false, reason: "empty_response" };
+    }
+
+    if (payload.message && !payload.post) {
+      console.error("[buffer] MutationError:", payload.message);
+      return { ok: false, reason: payload.message };
+    }
+
+    const updateId = payload.post?.id;
+    if (!updateId) {
+      console.error("[buffer] no post id in response", rawText.slice(0, 500));
+      return { ok: false, reason: "missing_post_id" };
+    }
+
+    console.info("[buffer] shared to X", {
+      slug: params.slug,
+      mode,
+      updateId,
+      channelId,
+      status: payload.post?.status,
+    });
     return { ok: true, updateId, mode };
   } catch (err) {
     console.error("[buffer] share error:", err);
-    return { ok: false, reason: "network_error" };
-  }
-}
-
-/**
- * List Buffer profiles for the access token (diagnostic).
- * Call from a one-off admin check or local script with the same env vars.
- */
-export async function listBufferProfiles(): Promise<
-  | { ok: true; profiles: { id: string; service: string; formatted_username?: string }[] }
-  | { ok: false; reason: string }
-> {
-  const token = process.env.BUFFER_ACCESS_TOKEN?.trim();
-  if (!token) return { ok: false, reason: "not_configured" };
-
-  try {
-    const res = await fetch(
-      `${BUFFER_API}/profiles.json?access_token=${encodeURIComponent(token)}`,
-      { headers: { Accept: "application/json" } }
-    );
-    if (!res.ok) {
-      return { ok: false, reason: `http_${res.status}` };
-    }
-    const json = (await res.json()) as {
-      id?: string;
-      service?: string;
-      formatted_username?: string;
-    }[];
-    if (!Array.isArray(json)) {
-      return { ok: false, reason: "unexpected_shape" };
-    }
-    return {
-      ok: true,
-      profiles: json.map((p) => ({
-        id: String(p.id ?? ""),
-        service: String(p.service ?? ""),
-        formatted_username: p.formatted_username,
-      })),
-    };
-  } catch (err) {
-    console.error("[buffer] list profiles error", err);
     return { ok: false, reason: "network_error" };
   }
 }
