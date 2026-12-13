@@ -101,14 +101,15 @@ export async function createArticle(
   const slug = await uniqueSlug(supabase, input.slug || input.title);
   const readTime =
     input.readTimeMinutes ?? estimateReadTimeMinutes(input.body);
+  const medicalMode = parseMedicalDisclaimerMode(input.medicalDisclaimerMode ?? "show");
 
   const { data, error } = await supabase
     .from("articles")
     .insert({
       title: input.title,
       slug,
-      excerpt: input.excerpt,
-      seo_description: input.seoDescription ?? null,
+      excerpt: input.excerpt || null,
+      seo_description: input.seoDescription?.trim() || null,
       body: toJson(input.body),
       featured_image_id: input.featuredImageId,
       category_id: await resolveCategoryId(supabase, input.country, input.isGlobalStory),
@@ -120,7 +121,7 @@ export async function createArticle(
       status: "draft",
       premium: input.premium,
       correction_note: input.correctionNote,
-      medical_disclaimer_mode: input.medicalDisclaimerMode ?? "show",
+      medical_disclaimer_mode: medicalMode,
       ...serializeArticleSources(input.sources ?? []),
       source_published_at: null,
       created_by: user.id,
@@ -131,41 +132,61 @@ export async function createArticle(
   if (error || !data) return { error: error?.message ?? "Could not create article." };
 
   await saveTopics(supabase, data.id, input.topicIds);
-  await logAdminAction(supabase, user.email!, "create_article", "articles", data.id);
   revalidatePath("/admin/articles");
   return { id: data.id };
 }
 
+async function snapshotRevision(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  articleId: string,
+  userId: string
+) {
+  const { data } = await supabase.from("articles").select(ARTICLE_SELECT).eq("id", articleId).maybeSingle();
+  if (data) {
+    await supabase.from("article_revisions").insert({
+      article_id: articleId,
+      snapshot: mapRowToCmsArticle(data as unknown as RawArticleRow),
+      edited_by: userId,
+    });
+  }
+}
+
 export async function updateArticle(
   articleId: string,
-  input: ArticleInput
+  input: ArticleInput,
+  options: { snapshotRevisionFirst?: boolean } = {}
 ): Promise<{ ok: true } | { error: string }> {
   const { supabase, user } = await requireAdmin();
-  const slug = input.slug
-    ? await uniqueSlug(supabase, input.slug, articleId)
-    : await uniqueSlug(supabase, input.title, articleId);
-  const readTime =
-    input.readTimeMinutes ?? estimateReadTimeMinutes(input.body);
+
+  if (options.snapshotRevisionFirst) {
+    await snapshotRevision(supabase, articleId, user.id);
+  }
+
+  const slug = await uniqueSlug(supabase, input.slug || input.title, articleId);
+  const readTime = input.readTimeMinutes ?? estimateReadTimeMinutes(input.body);
+  const medicalMode = parseMedicalDisclaimerMode(input.medicalDisclaimerMode ?? "show");
 
   const { error } = await supabase
     .from("articles")
     .update({
       title: input.title,
       slug,
-      excerpt: input.excerpt,
-      seo_description: input.seoDescription ?? null,
+      excerpt: input.excerpt || null,
+      seo_description: input.seoDescription?.trim() || null,
       body: toJson(input.body),
       featured_image_id: input.featuredImageId,
       category_id: await resolveCategoryId(supabase, input.country, input.isGlobalStory),
       region: input.region,
       country: input.country,
       author_id: input.authorId,
-      publication_date: input.publicationDate || new Date().toISOString(),
+      publication_date: input.publicationDate,
       read_time_minutes: readTime,
       premium: input.premium,
       correction_note: input.correctionNote,
-      medical_disclaimer_mode: input.medicalDisclaimerMode ?? "show",
+      medical_disclaimer_mode: medicalMode,
       ...serializeArticleSources(input.sources ?? []),
+      source_published_at: null,
       updated_at: new Date().toISOString(),
     })
     .eq("id", articleId);
@@ -173,17 +194,16 @@ export async function updateArticle(
   if (error) return { error: error.message };
 
   await saveTopics(supabase, articleId, input.topicIds);
-  await logAdminAction(supabase, user.email!, "update_article", "articles", articleId);
   revalidatePath("/admin/articles");
+  revalidatePath(`/admin/articles/${articleId}`);
   revalidatePath(`/article/${slug}`);
-  revalidatePath("/");
   return { ok: true };
 }
 
 export async function setArticleStatus(
   articleId: string,
   status: "draft" | "scheduled" | "unpublished" | "published",
-  scheduledAt: string | null = null
+  scheduledAt?: string | null
 ): Promise<{ ok: true } | { error: string }> {
   const { supabase, user } = await requireAdmin();
 
