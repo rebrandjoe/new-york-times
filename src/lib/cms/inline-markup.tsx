@@ -8,7 +8,7 @@ const SOURCE_LINK_CLASS =
 const MARKUP_LINK_CLASS =
   "text-accent/75 no-underline decoration-accent/45 underline-offset-[3px] transition-colors hover:text-accent hover:underline";
 
-const BARE_URL_PATTERN = /https?:\/\/[^\s<>\[\]"']+/gi;
+const BARE_URL_PATTERN = /https?:\/\/[^\s<>\[\]"'`]+/gi;
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -22,7 +22,10 @@ function splitTrailingPunctuation(raw: string): { url: string; trailing: string 
   let url = raw;
   let trailing = "";
   while (url.length > 0 && /[.,;:!?)]/.test(url[url.length - 1]!)) {
-    if (url.endsWith(")") && (url.split("(").length - 1) >= (url.split(")").length - 1)) {
+    if (
+      url.endsWith(")") &&
+      (url.split("(").length - 1) >= (url.split(")").length - 1)
+    ) {
       break;
     }
     trailing = url[url.length - 1]! + trailing;
@@ -32,8 +35,62 @@ function splitTrailingPunctuation(raw: string): { url: string; trailing: string 
 }
 
 /**
+ * Scan for Markdown links [label](href) without relying on a combined
+ * bold/italic/link alternation (which previously failed on real copy).
+ * Preserves original label and href; does not invent text.
+ */
+function findMarkdownLinks(
+  text: string
+): Array<{ start: number; end: number; label: string; href: string }> {
+  const found: Array<{ start: number; end: number; label: string; href: string }> = [];
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] !== "[") {
+      i += 1;
+      continue;
+    }
+    const labelStart = i + 1;
+    const labelEnd = text.indexOf("]", labelStart);
+    if (labelEnd < 0) break;
+    if (text[labelEnd + 1] !== "(") {
+      i = labelStart;
+      continue;
+    }
+    const hrefStart = labelEnd + 2;
+    // Find matching closing paren for the URL (URLs rarely contain ')', but
+    // tolerate simple cases; stop at whitespace).
+    let hrefEnd = -1;
+    for (let j = hrefStart; j < text.length; j++) {
+      const ch = text[j]!;
+      if (ch === ")") {
+        hrefEnd = j;
+        break;
+      }
+      if (/\s/.test(ch)) break;
+    }
+    if (hrefEnd < 0) {
+      i = labelStart;
+      continue;
+    }
+    const label = text.slice(labelStart, labelEnd);
+    const href = text.slice(hrefStart, hrefEnd).trim();
+    if (
+      label.length > 0 &&
+      href.length > 0 &&
+      (looksLikeHttpUrl(href) || href.startsWith("/"))
+    ) {
+      found.push({ start: i, end: hrefEnd + 1, label, href });
+      i = hrefEnd + 1;
+      continue;
+    }
+    i = labelStart;
+  }
+  return found;
+}
+
+/**
  * Visible label for a bare URL when no better source name is available.
- * Never returns a raw hostname like "who.int" — readers should see editorial text.
+ * Never returns a raw hostname like "who.int".
  */
 function editorialUrlLabel(url: string): string {
   try {
@@ -42,7 +99,8 @@ function editorialUrlLabel(url: string): string {
     if (hostname === "who.int" || hostname.endsWith(".who.int")) {
       if (hostname.startsWith("afro.")) return "the WHO African Region";
       if (hostname.startsWith("euro.")) return "the WHO European Region";
-      if (hostname.startsWith("paho.") || hostname.startsWith("amro.")) return "the Pan American Health Organization";
+      if (hostname.startsWith("paho.") || hostname.startsWith("amro."))
+        return "the Pan American Health Organization";
       if (hostname.startsWith("emro.")) return "the WHO Eastern Mediterranean Region";
       if (hostname.startsWith("searo.")) return "the WHO South-East Asia Region";
       if (hostname.startsWith("wpro.")) return "the WHO Western Pacific Region";
@@ -53,7 +111,8 @@ function editorialUrlLabel(url: string): string {
     if (hostname === "fda.gov" || hostname.endsWith(".fda.gov")) return "the FDA";
     if (hostname === "un.org" || hostname.endsWith(".un.org")) return "the United Nations";
     if (hostname === "unicef.org" || hostname.endsWith(".unicef.org")) return "UNICEF";
-    if (hostname.endsWith(".gov") || hostname.endsWith(".gov.uk")) return "official government source";
+    if (hostname.endsWith(".gov") || hostname.endsWith(".gov.uk"))
+      return "official government source";
     if (
       hostname.includes("pubmed") ||
       hostname.includes("nature.com") ||
@@ -67,43 +126,10 @@ function editorialUrlLabel(url: string): string {
       return "the research paper";
     }
 
-    // Never show hostname alone (e.g. "who.int", "afro.who.int").
     return "the original source";
   } catch {
     return "the original source";
   }
-}
-
-/** Prefer a real phrase only when it is not a bare year / digit / punctuation tail. */
-function isWeakPrecedingLabel(label: string): boolean {
-  const t = label.trim();
-  if (!t) return true;
-  if (/^\d{4}\.?$/.test(t)) return true;
-  if (/^[\d.,;:!?-]+$/.test(t)) return true;
-  if (t.length < 3) return true;
-  return false;
-}
-
-/** Up to two words immediately before index; used only when they form a real phrase. */
-function twoWordsBefore(
-  text: string,
-  index: number
-): { start: number; label: string } | null {
-  const before = text.slice(0, index);
-  const trimmed = before.replace(/\s+$/, "");
-  const parts = trimmed.split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return null;
-
-  const take = parts.slice(-2);
-  const label = take.join(" ");
-  if (!label.trim() || looksLikeHttpUrl(label) || label.includes("://")) return null;
-  if (isWeakPrecedingLabel(label)) return null;
-
-  const re = new RegExp(`${take.map(escapeRegExp).join("\\s+")}\\s*$`);
-  const located = before.match(re);
-  if (!located || located.index === undefined) return null;
-
-  return { start: located.index, label };
 }
 
 function buildSourceMatchers(
@@ -160,14 +186,17 @@ function resolveLinkLabel(
   const text = explicitText?.trim() ?? "";
   const fromSources = urlLabels.get(href);
 
-  // Author-chosen non-URL text wins.
-  if (text && !looksLikeHttpUrl(text) && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(text)) {
+  // Author-chosen non-URL, non-hostname text wins (preserves Markdown anchor).
+  if (
+    text &&
+    !looksLikeHttpUrl(text) &&
+    !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(text)
+  ) {
     return { label: text, className: MARKUP_LINK_CLASS };
   }
   if (fromSources) {
     return { label: fromSources, className: SOURCE_LINK_CLASS };
   }
-  // Bare URL or hostname-looking text → editorial label, never hostname.
   return {
     label: editorialUrlLabel(href),
     className: MARKUP_LINK_CLASS,
@@ -188,12 +217,43 @@ function renderLinkNode(
     );
   }
   return (
-    <a key={key} href={href} className={className} target="_blank" rel="noopener noreferrer">
+    <a
+      key={key}
+      href={href}
+      className={className}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {label}
     </a>
   );
 }
 
+/** Bold / italic only — no link parsing (links already extracted). */
+function renderEmphasis(text: string, keyStart: number): { nodes: ReactNode[]; nextKey: number } {
+  if (!text) return { nodes: [], nextKey: keyStart };
+  const pattern = /\*\*(.+?)\*\*|\*(.+?)\*/g;
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let key = keyStart;
+  let m: RegExpExecArray | null;
+  while ((m = pattern.exec(text)) !== null) {
+    if (m.index > last) nodes.push(text.slice(last, m.index));
+    if (m[1] !== undefined) {
+      nodes.push(<strong key={key++}>{m[1]}</strong>);
+    } else if (m[2] !== undefined) {
+      nodes.push(<em key={key++}>{m[2]}</em>);
+    }
+    last = pattern.lastIndex;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return { nodes, nextKey: key };
+}
+
+/**
+ * Plain segment after Markdown links have been removed:
+ * source-name matches, bare URLs (editorial labels), then emphasis.
+ */
 function linkPlainText(
   text: string,
   matchers: { pattern: RegExp; url: string; label: string }[],
@@ -232,46 +292,24 @@ function linkPlainText(
   let urlMatch: RegExpExecArray | null;
   while ((urlMatch = BARE_URL_PATTERN.exec(text)) !== null) {
     const rawStart = urlMatch.index;
-    const { url, trailing } = splitTrailingPunctuation(urlMatch[0]);
+    const { url } = splitTrailingPunctuation(urlMatch[0]);
     if (!url || !looksLikeHttpUrl(url)) continue;
 
     const urlEnd = rawStart + url.length;
+    if (hits.some((h) => rawStart < h.end && urlEnd > h.start)) continue;
 
-    let start = rawStart;
-    let display: string;
-    let className: string;
-
-    const preceding = twoWordsBefore(text, rawStart);
-    if (preceding) {
-      const overlaps = hits.some((h) => preceding.start < h.end && urlEnd > h.start);
-      if (!overlaps) {
-        // Keep the preceding phrase in the prose; link only the editorial label
-        // at the URL position so we do not eat words like "2025".
-        display = editorialUrlLabel(url);
-        className = MARKUP_LINK_CLASS;
-        start = rawStart;
-      } else {
-        const resolved = resolveLinkLabel(url, url, urlLabels);
-        display = resolved.label;
-        className = resolved.className;
-      }
-    } else {
-      const resolved = resolveLinkLabel(url, url, urlLabels);
-      display = resolved.label;
-      className = resolved.className;
-    }
-
-    if (hits.some((h) => start < h.end && urlEnd > h.start)) continue;
-
-    hits.push({ start, end: urlEnd, url, display, className });
-
-    if (trailing) {
-      BARE_URL_PATTERN.lastIndex = urlEnd;
-    }
+    const resolved = resolveLinkLabel(url, undefined, urlLabels);
+    hits.push({
+      start: rawStart,
+      end: urlEnd,
+      url,
+      display: resolved.label,
+      className: resolved.className,
+    });
   }
 
   if (hits.length === 0) {
-    return { nodes: [text], nextKey: keyStart };
+    return renderEmphasis(text, keyStart);
   }
 
   hits.sort((a, b) => a.start - b.start);
@@ -282,59 +320,66 @@ function linkPlainText(
 
   for (const hit of hits) {
     if (hit.start > cursor) {
-      nodes.push(text.slice(cursor, hit.start));
+      const em = renderEmphasis(text.slice(cursor, hit.start), key);
+      nodes.push(...em.nodes);
+      key = em.nextKey;
     }
     nodes.push(renderLinkNode(key++, hit.url, hit.display, hit.className));
     cursor = hit.end;
   }
 
   if (cursor < text.length) {
-    nodes.push(text.slice(cursor));
+    const em = renderEmphasis(text.slice(cursor), key);
+    nodes.push(...em.nodes);
+    key = em.nextKey;
   }
 
   return { nodes, nextKey: key };
 }
 
+/**
+ * Render inline article markup.
+ *
+ * Order of operations (critical for correct inline links):
+ * 1. Extract every [label](href) Markdown link and replace with a single
+ *    inline <a> using the original label + href.
+ * 2. On remaining plain text: source-name auto-links, bare-URL editorial
+ *    links, bold, italic.
+ *
+ * Never leaves the Markdown label as a trailing orphan after the sentence.
+ */
 export function renderInlineMarkup(
   text: string,
   sources?: ArticleSource[]
 ): ReactNode[] {
+  if (!text) return [];
+
   const matchers = buildSourceMatchers(sources);
   const urlLabels = buildUrlLabelMap(sources);
-  const pattern = /\*\*(.+?)\*\*|\*(.+?)\*|\[(.+?)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g;
+  const mdLinks = findMarkdownLinks(text);
   const nodes: ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  let cursor = 0;
   let key = 0;
 
   const pushPlain = (slice: string) => {
+    if (!slice) return;
     const linked = linkPlainText(slice, matchers, urlLabels, key);
     nodes.push(...linked.nodes);
     key = linked.nextKey;
   };
 
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      pushPlain(text.slice(lastIndex, match.index));
+  for (const link of mdLinks) {
+    if (link.start > cursor) {
+      pushPlain(text.slice(cursor, link.start));
     }
-    if (match[1] !== undefined) {
-      const inner = linkPlainText(match[1], matchers, urlLabels, key);
-      nodes.push(<strong key={key++}>{inner.nodes}</strong>);
-      key = inner.nextKey;
-    } else if (match[2] !== undefined) {
-      const inner = linkPlainText(match[2], matchers, urlLabels, key);
-      nodes.push(<em key={key++}>{inner.nodes}</em>);
-      key = inner.nextKey;
-    } else if (match[3] !== undefined && match[4] !== undefined) {
-      const href = match[4];
-      const resolved = resolveLinkLabel(href, match[3], urlLabels);
-      nodes.push(renderLinkNode(key++, href, resolved.label, resolved.className));
-    }
-    lastIndex = pattern.lastIndex;
+    // Author anchor text is authoritative — always inline at this position.
+    const resolved = resolveLinkLabel(link.href, link.label, urlLabels);
+    nodes.push(renderLinkNode(key++, link.href, resolved.label, resolved.className));
+    cursor = link.end;
   }
 
-  if (lastIndex < text.length) {
-    pushPlain(text.slice(lastIndex));
+  if (cursor < text.length) {
+    pushPlain(text.slice(cursor));
   }
 
   return nodes;
