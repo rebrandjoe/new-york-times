@@ -425,11 +425,13 @@ export function formatLinkValidationError(result: LinkAuditResult): string {
       issue.blockType === "list"
         ? `list block #${issue.blockIndex + 1}`
         : `${issue.blockType} #${issue.blockIndex + 1}`;
-    return `${i + 1}. ${where}: ${issue.reason.replace("_", " ")} — “${issue.snippet.slice(0, 100)}${issue.snippet.length > 100 ? "…" : "”"}`;
+    const snip =
+      issue.snippet.length > 100 ? `${issue.snippet.slice(0, 100)}…` : issue.snippet;
+    return `${i + 1}. ${where}: ${issue.reason.replace(/_/g, " ")} — “${snip}”`;
   });
   return (
-    `Publication blocked: visible raw or unsafe external URLs remain in the article body.\n` +
-    `Convert every external URL into a descriptive hyperlink before publishing.\n` +
+    "Publication blocked: visible raw or unsafe external URLs remain in the article body.\n" +
+    "Convert every external URL into a descriptive hyperlink before publishing.\n" +
     lines.join("\n") +
     (result.issues.length > 8 ? `\n…and ${result.issues.length - 8} more.` : "")
   );
