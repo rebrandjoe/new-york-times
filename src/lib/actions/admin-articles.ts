@@ -6,11 +6,6 @@ import { requireAdmin, logAdminAction } from "@/lib/cms/admin-guard";
 import { getArticleForEdit, getAdminArticles } from "@/lib/cms/admin-queries";
 import { estimateReadTimeMinutes, type ContentBlock } from "@/lib/cms/blocks";
 import {
-  rewriteArticleLinks,
-  validateArticleLinks,
-  formatLinkValidationError,
-} from "@/lib/cms/link-management";
-import {
   ARTICLE_SELECT,
   mapRowToCmsArticle,
   parseMedicalDisclaimerMode,
@@ -214,7 +209,7 @@ export async function setArticleStatus(
 
   const { data: existing, error: loadError } = await supabase
     .from("articles")
-    .select("body, slug, publication_date")
+    .select("slug, publication_date")
     .eq("id", articleId)
     .maybeSingle();
 
@@ -226,38 +221,6 @@ export async function setArticleStatus(
   }
 
   const slug = existing.slug as string;
-
-  // On publish: best-effort convert bare/weak links into contextual Markdown.
-  // Never block publication — remaining bare URLs are still hidden at render time.
-  if (status === "published") {
-    try {
-      const body = Array.isArray(existing.body)
-        ? (existing.body as ContentBlock[])
-        : [];
-      const rewritten = rewriteArticleLinks(body);
-
-      if (!rewritten.unchanged) {
-        const { error: bodyError } = await supabase
-          .from("articles")
-          .update({
-            body: toJson(rewritten.blocks),
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", articleId);
-        if (bodyError) {
-          console.error("[publish] link rewrite body save failed:", bodyError.message);
-          // Continue to status update — do not fail the whole publish.
-        }
-      }
-
-      const audit = validateArticleLinks(rewritten.blocks);
-      if (!audit.ok) {
-        console.warn("[publish] link audit after rewrite:", formatLinkValidationError(audit));
-      }
-    } catch (linkErr) {
-      console.error("[publish] link rewrite failed:", linkErr);
-    }
-  }
 
   const now = new Date().toISOString();
   const updates: Record<string, unknown> = {
