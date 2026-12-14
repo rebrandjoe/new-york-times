@@ -209,23 +209,28 @@ export async function setArticleStatus(
   articleId: string,
   status: "draft" | "scheduled" | "unpublished" | "published",
   scheduledAt?: string | null
-): Promise<{ ok: true } | { error: string }> {
+): Promise<{ ok: true; slug?: string } | { error: string }> {
   const { supabase, user } = await requireAdmin();
+
+  const { data: existing, error: loadError } = await supabase
+    .from("articles")
+    .select("body, slug, publication_date")
+    .eq("id", articleId)
+    .maybeSingle();
+
+  if (loadError) {
+    return { error: loadError.message };
+  }
+  if (!existing) {
+    return { error: "Article not found." };
+  }
+
+  const slug = existing.slug as string;
 
   // On publish: auto-convert bare URLs into Markdown links, then validate.
   // Draft / unpublish / schedule are not blocked.
   if (status === "published") {
-    const { data: row, error: loadError } = await supabase
-      .from("articles")
-      .select("body, slug")
-      .eq("id", articleId)
-      .maybeSingle();
-
-    if (loadError) {
-      return { error: loadError.message };
-    }
-
-    const body = (row?.body as ContentBlock[] | null) ?? [];
+    const body = (existing.body as ContentBlock[] | null) ?? [];
     const rewritten = rewriteArticleLinks(body);
 
     if (!rewritten.unchanged) {
@@ -247,13 +252,25 @@ export async function setArticleStatus(
     }
   }
 
+  const now = new Date().toISOString();
+  const updates: Record<string, unknown> = {
+    status,
+    scheduled_at: status === "scheduled" ? scheduledAt : null,
+    updated_at: now,
+  };
+
+  // Public queries only show status=published when publication_date <= now.
+  // If the editor left a future date (or empty), bump it so the story goes live.
+  if (status === "published") {
+    const pub = existing.publication_date ? new Date(existing.publication_date as string) : null;
+    if (!pub || Number.isNaN(pub.getTime()) || pub.getTime() > Date.now()) {
+      updates.publication_date = now;
+    }
+  }
+
   const { error } = await supabase
     .from("articles")
-    .update({
-      status,
-      scheduled_at: status === "scheduled" ? scheduledAt : null,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updates)
     .eq("id", articleId);
 
   if (error) return { error: error.message };
@@ -301,8 +318,17 @@ export async function setArticleStatus(
   }
 
   revalidatePath("/admin/articles");
+  revalidatePath(`/admin/articles/${articleId}`);
   revalidatePath("/");
-  return { ok: true };
+  if (slug) {
+    revalidatePath(`/article/${slug}`);
+  }
+  // Section hubs that list published stories
+  revalidatePath("/kenya");
+  revalidatePath("/global");
+  revalidatePath("/africa");
+
+  return { ok: true, slug };
 }
 
 export async function deleteArticle(articleId: string): Promise<{ ok: true } | { error: string }> {
