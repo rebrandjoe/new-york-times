@@ -227,28 +227,35 @@ export async function setArticleStatus(
 
   const slug = existing.slug as string;
 
-  // On publish: auto-convert bare URLs into Markdown links, then validate.
-  // Draft / unpublish / schedule are not blocked.
+  // On publish: best-effort convert bare/weak links into contextual Markdown.
+  // Never block publication — remaining bare URLs are still hidden at render time.
   if (status === "published") {
-    const body = (existing.body as ContentBlock[] | null) ?? [];
-    const rewritten = rewriteArticleLinks(body);
+    try {
+      const body = Array.isArray(existing.body)
+        ? (existing.body as ContentBlock[])
+        : [];
+      const rewritten = rewriteArticleLinks(body);
 
-    if (!rewritten.unchanged) {
-      const { error: bodyError } = await supabase
-        .from("articles")
-        .update({
-          body: toJson(rewritten.blocks),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", articleId);
-      if (bodyError) {
-        return { error: bodyError.message };
+      if (!rewritten.unchanged) {
+        const { error: bodyError } = await supabase
+          .from("articles")
+          .update({
+            body: toJson(rewritten.blocks),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", articleId);
+        if (bodyError) {
+          console.error("[publish] link rewrite body save failed:", bodyError.message);
+          // Continue to status update — do not fail the whole publish.
+        }
       }
-    }
 
-    const audit = validateArticleLinks(rewritten.blocks);
-    if (!audit.ok) {
-      return { error: formatLinkValidationError(audit) };
+      const audit = validateArticleLinks(rewritten.blocks);
+      if (!audit.ok) {
+        console.warn("[publish] link audit after rewrite:", formatLinkValidationError(audit));
+      }
+    } catch (linkErr) {
+      console.error("[publish] link rewrite failed:", linkErr);
     }
   }
 
@@ -323,7 +330,6 @@ export async function setArticleStatus(
   if (slug) {
     revalidatePath(`/article/${slug}`);
   }
-  // Section hubs that list published stories
   revalidatePath("/kenya");
   revalidatePath("/global");
   revalidatePath("/africa");
