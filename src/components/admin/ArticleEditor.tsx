@@ -190,7 +190,6 @@ export function ArticleEditor({
     }
     setSaveState("saving");
     try {
-      // Save current editor state first (no revision snapshot — faster, less failure-prone).
       const saveResult = await updateArticle(id, buildInput());
       if ("error" in saveResult) {
         setSaveState("error");
@@ -550,8 +549,8 @@ export function ArticleEditor({
             <select className={fieldClass()} value={region} onChange={(e) => setRegion(e.target.value)}>
               <option value="">—</option>
               {majorRegions.map((r) => (
-                <option key={r.slug} value={r.label}>
-                  {r.label}
+                <option key={r.slug} value={r.name}>
+                  {r.name}
                 </option>
               ))}
             </select>
