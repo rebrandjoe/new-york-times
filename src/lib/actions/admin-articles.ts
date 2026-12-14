@@ -6,6 +6,10 @@ import { requireAdmin, logAdminAction } from "@/lib/cms/admin-guard";
 import { getArticleForEdit, getAdminArticles } from "@/lib/cms/admin-queries";
 import { estimateReadTimeMinutes, type ContentBlock } from "@/lib/cms/blocks";
 import {
+  validateArticleLinks,
+  formatLinkValidationError,
+} from "@/lib/cms/link-management";
+import {
   ARTICLE_SELECT,
   mapRowToCmsArticle,
   parseMedicalDisclaimerMode,
@@ -207,6 +211,26 @@ export async function setArticleStatus(
 ): Promise<{ ok: true } | { error: string }> {
   const { supabase, user } = await requireAdmin();
 
+  // Hard publication safeguard: refuse to publish while visible raw URLs remain.
+  // Draft / unpublish / schedule are not blocked — authors can still save work in progress.
+  if (status === "published") {
+    const { data: row, error: loadError } = await supabase
+      .from("articles")
+      .select("body")
+      .eq("id", articleId)
+      .maybeSingle();
+
+    if (loadError) {
+      return { error: loadError.message };
+    }
+
+    const body = (row?.body as ContentBlock[] | null) ?? [];
+    const audit = validateArticleLinks(body);
+    if (!audit.ok) {
+      return { error: formatLinkValidationError(audit) };
+    }
+  }
+
   const { error } = await supabase
     .from("articles")
     .update({
@@ -252,7 +276,7 @@ export async function setArticleStatus(
             });
           }
         } catch (bufferErr) {
-          console.error("[buffer] failed to queue article:", bufferErr);
+          console.error("[buffer] failed to share article:", bufferErr);
         }
       }
     } catch (err) {
