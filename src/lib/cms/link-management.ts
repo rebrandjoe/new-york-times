@@ -2,6 +2,7 @@
  * Editorial link management — contextual anchor system.
  * Converts bare URLs / weak Markdown links into natural inline hyperlinks.
  * Used at publish time and at render time for existing content.
+ * (rebuild trigger)
  */
 
 import type { ContentBlock } from "./blocks";
@@ -251,7 +252,7 @@ export function selectContextualAnchor(
     let score = scorePhrase(words) + Math.max(0, 6 - n);
     const lastCore = stripEdgePunctuation(words[words.length - 1]!);
     if (DESCRIPTIVE_HINTS.test(lastCore)) score += 8;
-    const firstCore = stripEdgePunctuation(words[0]!).toLowerCase();
+    const firstCore = stripEdgePunctuation(words[0]!.toLowerCase());
     if (WEAK_STARTERS.test(firstCore)) score -= 8;
     if (best === null || score > best.score) {
       best = { start: spanStart, label: words.join(" ").replace(/\s+/g, " ").trim(), score };
