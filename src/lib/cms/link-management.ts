@@ -1,23 +1,17 @@
 /**
- * Intelligent Editorial Link Management — core library
+ * Editorial link management — core library
  *
- * Goals for this module (first chunk):
- * - Detect bare HTTP(S) URLs in ContentBlock text while preserving existing [label](url) links
- * - Skip URLs that appear inside backtick code spans (technical examples)
- * - Rewrite bare URLs into proper markdown links with neutral, non-fabricated anchors
- * - Validate that published content contains zero visible raw URLs
- *
- * Metadata fetching / rich source classification is intentionally deferred;
- * anchors stay conservative and never invent titles, journals, or findings.
+ * - Detect bare HTTP(S) URLs in ContentBlock text; preserve existing [label](url)
+ * - Skip URLs inside backtick code spans
+ * - Rewrite bare URLs using the last 4 preceding words as the Markdown anchor
+ * - Validate published content has no remaining bare/unsafe URLs
  */
 
 import type { ContentBlock } from "./blocks";
 
-/** Optional metadata supplied by a future resolver. Never invent values. */
 export interface LinkMetadata {
   title?: string | null;
   publisher?: string | null;
-  /** Only set when confidently known; never guessed. */
   sourceKind?:
     | "scientific_study"
     | "research_paper"
@@ -68,6 +62,7 @@ const BARE_URL_RE = /https?:\/\/[^\s<>\[\]"'`]+/gi;
 const MD_LINK_RE = /\[([^\]]*)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g;
 const CODE_SPAN_RE = /`[^`]+`/g;
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
+const PRECEDING_WORDS = 4;
 
 function splitTrailingPunctuation(raw: string): { url: string; trailing: string } {
   let url = raw;
@@ -153,104 +148,47 @@ export function detectBareUrls(text: string): DetectedBareUrl[] {
   return found;
 }
 
+/** Last N words before index — used as the Markdown link label. */
+function wordsBefore(
+  text: string,
+  index: number,
+  count: number
+): { start: number; label: string } | null {
+  const before = text.slice(0, index);
+  const trimmed = before.replace(/\s+$/, "");
+  if (!trimmed) return null;
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return null;
+  const take = parts.slice(-Math.min(count, parts.length));
+  const label = take.join(" ");
+  if (!label.trim() || /^https?:\/\//i.test(label)) return null;
+  // Locate span at end of `before`
+  let searchFrom = trimmed.length;
+  for (let i = take.length - 1; i >= 0; i--) {
+    const w = take[i]!;
+    const pos = trimmed.lastIndexOf(w, searchFrom - 1);
+    if (pos < 0) return null;
+    searchFrom = pos;
+  }
+  return { start: searchFrom, label };
+}
+
 export function generateEditorialAnchor(
   url: string,
   surroundingText: string,
-  metadata?: LinkMetadata | null
+  _metadata?: LinkMetadata | null
 ): string {
-  const meta = metadata ?? null;
-  if (meta?.publisher?.trim()) {
-    const pub = meta.publisher.trim();
-    if (meta.sourceKind === "scientific_study" || meta.sourceKind === "research_paper") {
-      return `a study from ${pub}`;
-    }
-    if (meta.sourceKind === "official_report" || meta.sourceKind === "guidelines") {
-      return `a report from ${pub}`;
-    }
-    if (meta.sourceKind === "government_statement" || meta.sourceKind === "institutional_announcement") {
-      return `a statement from ${pub}`;
-    }
-    if (meta.sourceKind === "press_release") {
-      return `a release from ${pub}`;
-    }
-    if (meta.sourceKind === "news_report") {
-      return `reporting from ${pub}`;
-    }
-    if (meta.sourceKind === "interview") {
-      return `an interview with ${pub}`;
-    }
-    if (meta.sourceKind === "official_statistics") {
-      return `official data from ${pub}`;
-    }
-    return pub;
-  }
-  if (meta?.title?.trim() && meta.title.trim().length <= 80) {
-    return meta.title.trim();
-  }
-  let hostname = "";
-  try {
-    hostname = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
-  } catch {
-    /* ignore */
-  }
-  const lower = surroundingText.toLowerCase();
-  if (hostname === "who.int" || hostname.endsWith(".who.int")) {
-    return "the World Health Organization";
-  }
-  if (hostname === "cdc.gov" || hostname.endsWith(".cdc.gov")) {
-    return "the CDC";
-  }
-  if (hostname === "nih.gov" || hostname.endsWith(".nih.gov")) {
-    return "the NIH";
-  }
-  if (hostname.endsWith(".gov") || hostname.endsWith(".gov.uk")) {
-    if (/\b(statement|announced|said|said that)\b/i.test(surroundingText)) {
-      return "the official statement";
-    }
-    return "official government source";
-  }
-  if (
-    hostname.includes("pubmed") ||
-    hostname.includes("nature.com") ||
-    hostname.includes("science.org") ||
-    hostname.includes("lancet.com") ||
-    hostname.includes("nejm.org") ||
-    hostname.includes("bmj.com") ||
-    hostname.includes("plos.org") ||
-    hostname.includes("arxiv.org")
-  ) {
-    if (/\b(study|research|paper|findings|published)\b/i.test(lower)) {
-      return "the research paper";
-    }
-    return "the original research";
-  }
-  if (/\b(according to|as reported by|citing)\b/i.test(surroundingText)) {
-    return "the original source";
-  }
-  if (/\b(study|research|findings|paper)\b/i.test(lower)) {
-    return "the study";
-  }
-  if (/\b(report|findings published)\b/i.test(lower)) {
-    return "the report";
-  }
-  if (/\b(statement|announcement|press release)\b/i.test(lower)) {
-    return "the statement";
-  }
-  if (/\b(interview)\b/i.test(lower)) {
-    return "the interview";
-  }
-  if (/\b(guidelines?|guidance)\b/i.test(lower)) {
-    return "the guidelines";
-  }
-  if (/\b(data|statistics|figures)\b/i.test(lower)) {
-    return "the official data";
+  // Prefer last 4 words of surrounding context when rewriting.
+  const words = surroundingText.trim().split(/\s+/).filter(Boolean);
+  if (words.length > 0) {
+    return words.slice(-Math.min(PRECEDING_WORDS, words.length)).join(" ");
   }
   return "the original source";
 }
 
 export function rewriteTextLinks(
   text: string,
-  metadataByUrl?: Map<string, LinkMetadata>
+  _metadataByUrl?: Map<string, LinkMetadata>
 ): { text: string; converted: number; skippedInCode: number } {
   const bare = detectBareUrls(text);
   if (bare.length === 0) {
@@ -268,13 +206,14 @@ export function rewriteTextLinks(
     if (!isSafeExternalUrl(hit.url)) {
       continue;
     }
-    const meta = metadataByUrl?.get(hit.url) ?? null;
-    const ctxStart = Math.max(0, hit.start - 160);
-    const ctxEnd = Math.min(text.length, hit.end + 40);
-    const surrounding = text.slice(ctxStart, ctxEnd);
-    const anchor = generateEditorialAnchor(hit.url, surrounding, meta);
-    const replacement = `[${anchor}](${hit.url})`;
-    result = result.slice(0, hit.start) + replacement + result.slice(hit.end);
+    const preceding = wordsBefore(result, hit.start, PRECEDING_WORDS);
+    if (preceding) {
+      const replacement = `[${preceding.label}](${hit.url})`;
+      result = result.slice(0, preceding.start) + replacement + result.slice(hit.end);
+    } else {
+      const replacement = `[the original source](${hit.url})`;
+      result = result.slice(0, hit.start) + replacement + result.slice(hit.end);
+    }
     converted += 1;
   }
   return { text: result, converted, skippedInCode };
@@ -430,8 +369,7 @@ export function formatLinkValidationError(result: LinkAuditResult): string {
     return `${i + 1}. ${where}: ${issue.reason.replace(/_/g, " ")} — “${snip}”`;
   });
   return (
-    "Publication blocked: visible raw or unsafe external URLs remain in the article body.\n" +
-    "Convert every external URL into a descriptive hyperlink before publishing.\n" +
+    "Publication blocked: unsafe or empty-anchor links remain after auto-conversion.\n" +
     lines.join("\n") +
     (result.issues.length > 8 ? `\n…and ${result.issues.length - 8} more.` : "")
   );
