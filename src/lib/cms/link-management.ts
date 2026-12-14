@@ -87,7 +87,7 @@ const STOP_WORDS = new Set(
 );
 
 const DESCRIPTIVE_HINTS =
-  /\b(report|reports|study|studies|research|paper|papers|announcement|announcements|statement|statements|guidelines|guideline|policy|policies|findings|survey|surveys|analysis|analyses|briefing|briefings|release|releases|publication|publications|bulletin|update|updates|decision|resolution|directive|data|statistics|figures|results|review|white\s+paper|press\s+release|official\s+statement|official\s+report)\b/i;
+  /\b(report|reports|study|studies|research|paper|papers|announcement|announcements|statement|statements|guidelines|guideline|policy|policies|findings|survey|surveys|analysis|analyses|briefing|briefings|release|releases|publication|publications|bulletin|update|updates|decision|resolution|directive|data|statistics|figures|results|review|white\s+paper|press\s+release|official\s+statement|official\s+report|page|pages|session|records|remarks|agenda|documents)\b/i;
 
 const ORG_HINTS =
   /\b(WHO|CDC|Africa\s+CDC|UN|UNESCO|UNICEF|FAO|IMF|World\s+Bank|Ministry|Department|Agency|Commission|Authority|Institute|University|Hospital|Council|Bureau|Organisation|Organization|Government)\b/;
@@ -252,7 +252,7 @@ export function selectContextualAnchor(
     let score = scorePhrase(words) + Math.max(0, 6 - n);
     const lastCore = stripEdgePunctuation(words[words.length - 1]!);
     if (DESCRIPTIVE_HINTS.test(lastCore)) score += 8;
-    const firstCore = stripEdgePunctuation(words[0]!.toLowerCase());
+    const firstCore = stripEdgePunctuation(words[0]!).toLowerCase();
     if (WEAK_STARTERS.test(firstCore)) score -= 8;
     if (best === null || score > best.score) {
       best = { start: spanStart, label: words.join(" ").replace(/\s+/g, " ").trim(), score };
@@ -334,25 +334,70 @@ function improveMarkdownLinks(text: string): { text: string; improved: number } 
   let improved = 0;
   for (const link of [...links].sort((a, b) => b.start - a.start)) {
     if (!/^https?:\/\//i.test(link.href) && !link.href.startsWith("/")) continue;
-    if (!isGenericAnchor(link.label) && link.label.length > 0) continue;
+    const labelIsUrl =
+      !link.label ||
+      isGenericAnchor(link.label) ||
+      /^https?:\/\//i.test(link.label) ||
+      link.label === link.href;
+    if (!labelIsUrl) continue;
     if (/^https?:\/\//i.test(link.href) && !isSafeExternalUrl(link.href)) continue;
 
-    const before = result.slice(Math.max(0, link.start - 160), link.start);
-    if (!before.trim()) continue;
+    const before = result.slice(Math.max(0, link.start - 200), link.start);
+    if (!before.trim()) {
+      if (/^https?:\/\//i.test(link.label) || link.label === link.href || !link.label) {
+        result =
+          result.slice(0, link.start) +
+          `[the original source](${link.href})` +
+          result.slice(link.end);
+        improved += 1;
+      }
+      continue;
+    }
 
     const synthetic = `${before.replace(/\s+$/, "")} ${link.href}`;
     const urlStart = synthetic.lastIndexOf(link.href);
-    const choice = selectContextualAnchor(synthetic, urlStart, urlStart + link.href.length, link.href, "");
-    if (choice.strategy === "fallback_label" || isGenericAnchor(choice.label)) continue;
+    const choice = selectContextualAnchor(
+      synthetic,
+      urlStart,
+      urlStart + link.href.length,
+      link.href,
+      ""
+    );
+
+    let newLabel = choice.label;
+    if (choice.strategy === "fallback_label" || isGenericAnchor(newLabel)) {
+      newLabel = "the original source";
+    }
+
     const trimmed = before.replace(/\s+$/, "");
-    if (choice.start >= trimmed.length) continue;
-    const absStart = link.start - before.length + choice.start;
-    if (absStart < 0 || absStart > link.start) continue;
+    let absStart = link.start;
+    if (
+      choice.strategy !== "fallback_label" &&
+      choice.start < trimmed.length &&
+      !isGenericAnchor(choice.label)
+    ) {
+      absStart = link.start - before.length + choice.start;
+      if (absStart < 0 || absStart > link.start) absStart = link.start;
+      newLabel = choice.label;
+    }
 
     const ranges = protectedRanges(result);
-    if (ranges.some((r) => r.start !== link.start && absStart < r.end && link.end > r.start)) continue;
+    if (
+      ranges.some(
+        (r) => r.start !== link.start && absStart < r.end && link.end > r.start
+      )
+    ) {
+      absStart = link.start;
+      newLabel =
+        choice.strategy !== "fallback_label" && !isGenericAnchor(choice.label)
+          ? choice.label
+          : "the original source";
+    }
 
-    result = result.slice(0, absStart) + `[${choice.label}](${link.href})` + result.slice(link.end);
+    result =
+      result.slice(0, absStart) +
+      `[${newLabel}](${link.href})` +
+      result.slice(link.end);
     improved += 1;
   }
   return { text: result, improved };
@@ -362,11 +407,14 @@ export function rewriteTextLinks(
   text: string,
   _metadataByUrl?: Map<string, LinkMetadata>
 ): { text: string; converted: number; skippedInCode: number; improvedMarkdown: number } {
-  const md = improveMarkdownLinks(text);
+  // Pass 1: fix TipTap-style [https://…](https://…) and other weak Markdown anchors
+  let md = improveMarkdownLinks(text);
   let result = md.text;
   let converted = 0;
   let skippedInCode = 0;
+  let improvedMarkdown = md.improved;
 
+  // Pass 2: convert remaining bare URLs
   const bare = detectBareUrls(result);
   const sorted = [...bare].sort((a, b) => b.start - a.start);
   for (const hit of sorted) {
@@ -377,12 +425,27 @@ export function rewriteTextLinks(
     if (!isSafeExternalUrl(hit.url)) continue;
 
     const blocked = protectedRanges(result);
-    const choice = selectContextualAnchor(result, hit.start, hit.end, hit.url, hit.trailing, blocked);
-    result = result.slice(0, choice.start) + `[${choice.label}](${hit.url})` + result.slice(hit.end);
+    const choice = selectContextualAnchor(
+      result,
+      hit.start,
+      hit.end,
+      hit.url,
+      hit.trailing,
+      blocked
+    );
+    result =
+      result.slice(0, choice.start) +
+      `[${choice.label}](${hit.url})` +
+      result.slice(hit.end);
     converted += 1;
   }
 
-  return { text: result, converted, skippedInCode, improvedMarkdown: md.improved };
+  // Pass 3: one more improve pass in case bare-URL conversion left weak labels
+  md = improveMarkdownLinks(result);
+  result = md.text;
+  improvedMarkdown += md.improved;
+
+  return { text: result, converted, skippedInCode, improvedMarkdown };
 }
 
 function mapTextBlocks(
