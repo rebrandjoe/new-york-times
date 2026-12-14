@@ -31,15 +31,60 @@ function splitTrailingPunctuation(raw: string): { url: string; trailing: string 
   return { url, trailing };
 }
 
-function friendlyUrlLabel(url: string): string {
+/**
+ * Visible label for a bare URL when no better source name is available.
+ * Never returns a raw hostname like "who.int" — readers should see editorial text.
+ */
+function editorialUrlLabel(url: string): string {
   try {
-    return new URL(url).hostname.replace(/^www\./i, "") || url;
+    const hostname = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+
+    if (hostname === "who.int" || hostname.endsWith(".who.int")) {
+      if (hostname.startsWith("afro.")) return "the WHO African Region";
+      if (hostname.startsWith("euro.")) return "the WHO European Region";
+      if (hostname.startsWith("paho.") || hostname.startsWith("amro.")) return "the Pan American Health Organization";
+      if (hostname.startsWith("emro.")) return "the WHO Eastern Mediterranean Region";
+      if (hostname.startsWith("searo.")) return "the WHO South-East Asia Region";
+      if (hostname.startsWith("wpro.")) return "the WHO Western Pacific Region";
+      return "the World Health Organization";
+    }
+    if (hostname === "cdc.gov" || hostname.endsWith(".cdc.gov")) return "the CDC";
+    if (hostname === "nih.gov" || hostname.endsWith(".nih.gov")) return "the NIH";
+    if (hostname === "fda.gov" || hostname.endsWith(".fda.gov")) return "the FDA";
+    if (hostname === "un.org" || hostname.endsWith(".un.org")) return "the United Nations";
+    if (hostname === "unicef.org" || hostname.endsWith(".unicef.org")) return "UNICEF";
+    if (hostname.endsWith(".gov") || hostname.endsWith(".gov.uk")) return "official government source";
+    if (
+      hostname.includes("pubmed") ||
+      hostname.includes("nature.com") ||
+      hostname.includes("science.org") ||
+      hostname.includes("lancet.com") ||
+      hostname.includes("nejm.org") ||
+      hostname.includes("bmj.com") ||
+      hostname.includes("plos.org") ||
+      hostname.includes("arxiv.org")
+    ) {
+      return "the research paper";
+    }
+
+    // Never show hostname alone (e.g. "who.int", "afro.who.int").
+    return "the original source";
   } catch {
-    return url;
+    return "the original source";
   }
 }
 
-/** Up to two words immediately before index; used as the visible gold link label. */
+/** Prefer a real phrase only when it is not a bare year / digit / punctuation tail. */
+function isWeakPrecedingLabel(label: string): boolean {
+  const t = label.trim();
+  if (!t) return true;
+  if (/^\d{4}\.?$/.test(t)) return true;
+  if (/^[\d.,;:!?-]+$/.test(t)) return true;
+  if (t.length < 3) return true;
+  return false;
+}
+
+/** Up to two words immediately before index; used only when they form a real phrase. */
 function twoWordsBefore(
   text: string,
   index: number
@@ -52,6 +97,7 @@ function twoWordsBefore(
   const take = parts.slice(-2);
   const label = take.join(" ");
   if (!label.trim() || looksLikeHttpUrl(label) || label.includes("://")) return null;
+  if (isWeakPrecedingLabel(label)) return null;
 
   const re = new RegExp(`${take.map(escapeRegExp).join("\\s+")}\\s*$`);
   const located = before.match(re);
@@ -114,14 +160,16 @@ function resolveLinkLabel(
   const text = explicitText?.trim() ?? "";
   const fromSources = urlLabels.get(href);
 
-  if (text && !looksLikeHttpUrl(text)) {
+  // Author-chosen non-URL text wins.
+  if (text && !looksLikeHttpUrl(text) && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(text)) {
     return { label: text, className: MARKUP_LINK_CLASS };
   }
   if (fromSources) {
     return { label: fromSources, className: SOURCE_LINK_CLASS };
   }
+  // Bare URL or hostname-looking text → editorial label, never hostname.
   return {
-    label: text && looksLikeHttpUrl(text) ? friendlyUrlLabel(text) : friendlyUrlLabel(href),
+    label: editorialUrlLabel(href),
     className: MARKUP_LINK_CLASS,
   };
 }
@@ -197,9 +245,11 @@ function linkPlainText(
     if (preceding) {
       const overlaps = hits.some((h) => preceding.start < h.end && urlEnd > h.start);
       if (!overlaps) {
-        start = preceding.start;
-        display = preceding.label;
+        // Keep the preceding phrase in the prose; link only the editorial label
+        // at the URL position so we do not eat words like "2025".
+        display = editorialUrlLabel(url);
         className = MARKUP_LINK_CLASS;
+        start = rawStart;
       } else {
         const resolved = resolveLinkLabel(url, url, urlLabels);
         display = resolved.label;
