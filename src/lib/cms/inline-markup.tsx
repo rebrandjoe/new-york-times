@@ -10,6 +10,9 @@ const MARKUP_LINK_CLASS =
 
 const BARE_URL_PATTERN = /https?:\/\/[^\s<>\[\]"'`]+/gi;
 
+/** How many words immediately before a bare URL become the visible gold link. */
+const PRECEDING_WORDS_FOR_BARE_URL = 4;
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -35,9 +38,8 @@ function splitTrailingPunctuation(raw: string): { url: string; trailing: string 
 }
 
 /**
- * Scan for Markdown links [label](href) without relying on a combined
- * bold/italic/link alternation (which previously failed on real copy).
- * Preserves original label and href; does not invent text.
+ * Scan for Markdown links [label](href).
+ * Explicit author anchors always win over bare-URL word-stealing.
  */
 function findMarkdownLinks(
   text: string
@@ -57,8 +59,6 @@ function findMarkdownLinks(
       continue;
     }
     const hrefStart = labelEnd + 2;
-    // Find matching closing paren for the URL (URLs rarely contain ')', but
-    // tolerate simple cases; stop at whitespace).
     let hrefEnd = -1;
     for (let j = hrefStart; j < text.length; j++) {
       const ch = text[j]!;
@@ -89,47 +89,31 @@ function findMarkdownLinks(
 }
 
 /**
- * Visible label for a bare URL when no better source name is available.
- * Never returns a raw hostname like "who.int".
+ * Take up to `count` words immediately before `index` and return their span
+ * so those words can become the visible gold link (URL itself is hidden).
  */
-function editorialUrlLabel(url: string): string {
-  try {
-    const hostname = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+function wordsBefore(
+  text: string,
+  index: number,
+  count: number
+): { start: number; label: string } | null {
+  const before = text.slice(0, index);
+  const trimmed = before.replace(/\s+$/, "");
+  if (!trimmed) return null;
 
-    if (hostname === "who.int" || hostname.endsWith(".who.int")) {
-      if (hostname.startsWith("afro.")) return "the WHO African Region";
-      if (hostname.startsWith("euro.")) return "the WHO European Region";
-      if (hostname.startsWith("paho.") || hostname.startsWith("amro."))
-        return "the Pan American Health Organization";
-      if (hostname.startsWith("emro.")) return "the WHO Eastern Mediterranean Region";
-      if (hostname.startsWith("searo.")) return "the WHO South-East Asia Region";
-      if (hostname.startsWith("wpro.")) return "the WHO Western Pacific Region";
-      return "the World Health Organization";
-    }
-    if (hostname === "cdc.gov" || hostname.endsWith(".cdc.gov")) return "the CDC";
-    if (hostname === "nih.gov" || hostname.endsWith(".nih.gov")) return "the NIH";
-    if (hostname === "fda.gov" || hostname.endsWith(".fda.gov")) return "the FDA";
-    if (hostname === "un.org" || hostname.endsWith(".un.org")) return "the United Nations";
-    if (hostname === "unicef.org" || hostname.endsWith(".unicef.org")) return "UNICEF";
-    if (hostname.endsWith(".gov") || hostname.endsWith(".gov.uk"))
-      return "official government source";
-    if (
-      hostname.includes("pubmed") ||
-      hostname.includes("nature.com") ||
-      hostname.includes("science.org") ||
-      hostname.includes("lancet.com") ||
-      hostname.includes("nejm.org") ||
-      hostname.includes("bmj.com") ||
-      hostname.includes("plos.org") ||
-      hostname.includes("arxiv.org")
-    ) {
-      return "the research paper";
-    }
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return null;
 
-    return "the original source";
-  } catch {
-    return "the original source";
-  }
+  const take = parts.slice(-Math.min(count, parts.length));
+  const label = take.join(" ");
+  if (!label.trim() || looksLikeHttpUrl(label) || label.includes("://")) return null;
+
+  // Locate the exact span of those words at the end of `before`.
+  const re = new RegExp(`${take.map(escapeRegExp).join("\\s+")}\\s*$`);
+  const located = before.match(re);
+  if (!located || located.index === undefined) return null;
+
+  return { start: located.index, label };
 }
 
 function buildSourceMatchers(
@@ -178,7 +162,7 @@ function buildUrlLabelMap(sources: ArticleSource[] | undefined): Map<string, str
   return map;
 }
 
-function resolveLinkLabel(
+function resolveExplicitLabel(
   href: string,
   explicitText: string | undefined,
   urlLabels: Map<string, string>
@@ -186,7 +170,7 @@ function resolveLinkLabel(
   const text = explicitText?.trim() ?? "";
   const fromSources = urlLabels.get(href);
 
-  // Author-chosen non-URL, non-hostname text wins (preserves Markdown anchor).
+  // Author Markdown [label](url) — keep their words.
   if (
     text &&
     !looksLikeHttpUrl(text) &&
@@ -197,10 +181,8 @@ function resolveLinkLabel(
   if (fromSources) {
     return { label: fromSources, className: SOURCE_LINK_CLASS };
   }
-  return {
-    label: editorialUrlLabel(href),
-    className: MARKUP_LINK_CLASS,
-  };
+  // No preceding words available — minimal neutral fallback (never a hostname).
+  return { label: "the original source", className: MARKUP_LINK_CLASS };
 }
 
 function renderLinkNode(
@@ -229,7 +211,6 @@ function renderLinkNode(
   );
 }
 
-/** Bold / italic only — no link parsing (links already extracted). */
 function renderEmphasis(text: string, keyStart: number): { nodes: ReactNode[]; nextKey: number } {
   if (!text) return { nodes: [], nextKey: keyStart };
   const pattern = /\*\*(.+?)\*\*|\*(.+?)\*/g;
@@ -252,7 +233,7 @@ function renderEmphasis(text: string, keyStart: number): { nodes: ReactNode[]; n
 
 /**
  * Plain segment after Markdown links have been removed:
- * source-name matches, bare URLs (editorial labels), then emphasis.
+ * source-name matches, bare URLs (last 4 words → gold link), emphasis.
  */
 function linkPlainText(
   text: string,
@@ -296,16 +277,33 @@ function linkPlainText(
     if (!url || !looksLikeHttpUrl(url)) continue;
 
     const urlEnd = rawStart + url.length;
-    if (hits.some((h) => rawStart < h.end && urlEnd > h.start)) continue;
 
-    const resolved = resolveLinkLabel(url, undefined, urlLabels);
-    hits.push({
-      start: rawStart,
-      end: urlEnd,
-      url,
-      display: resolved.label,
-      className: resolved.className,
-    });
+    // Prefer the last 4 words before the URL as the gold clickable text.
+    // Those words are absorbed into the link (not left as plain text).
+    const preceding = wordsBefore(text, rawStart, PRECEDING_WORDS_FOR_BARE_URL);
+    let start = rawStart;
+    let display: string;
+    let className = MARKUP_LINK_CLASS;
+
+    if (preceding) {
+      const overlaps = hits.some((h) => preceding.start < h.end && urlEnd > h.start);
+      if (!overlaps) {
+        start = preceding.start;
+        display = preceding.label;
+      } else {
+        const resolved = resolveExplicitLabel(url, undefined, urlLabels);
+        display = resolved.label;
+        className = resolved.className;
+      }
+    } else {
+      const resolved = resolveExplicitLabel(url, undefined, urlLabels);
+      display = resolved.label;
+      className = resolved.className;
+    }
+
+    if (hits.some((h) => start < h.end && urlEnd > h.start)) continue;
+
+    hits.push({ start, end: urlEnd, url, display, className });
   }
 
   if (hits.length === 0) {
@@ -340,13 +338,10 @@ function linkPlainText(
 /**
  * Render inline article markup.
  *
- * Order of operations (critical for correct inline links):
- * 1. Extract every [label](href) Markdown link and replace with a single
- *    inline <a> using the original label + href.
- * 2. On remaining plain text: source-name auto-links, bare-URL editorial
- *    links, bold, italic.
- *
- * Never leaves the Markdown label as a trailing orphan after the sentence.
+ * 1. Explicit [label](href) Markdown → inline gold link with that label.
+ * 2. Bare URLs → last 4 words before the URL become the gold clickable text;
+ *    the raw URL is not shown.
+ * 3. Source names, bold, italic on remaining text.
  */
 export function renderInlineMarkup(
   text: string,
@@ -372,8 +367,7 @@ export function renderInlineMarkup(
     if (link.start > cursor) {
       pushPlain(text.slice(cursor, link.start));
     }
-    // Author anchor text is authoritative — always inline at this position.
-    const resolved = resolveLinkLabel(link.href, link.label, urlLabels);
+    const resolved = resolveExplicitLabel(link.href, link.label, urlLabels);
     nodes.push(renderLinkNode(key++, link.href, resolved.label, resolved.className));
     cursor = link.end;
   }
