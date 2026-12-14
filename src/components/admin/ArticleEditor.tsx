@@ -543,7 +543,10 @@ export function ArticleEditor({
             </select>
           </div>
 
-          <CountryField value={country} onChange={setCountry} />
+          <div>
+            <label className={labelClass()}>Country</label>
+            <CountryField value={country} onChange={setCountry} className={fieldClass()} />
+          </div>
 
           <div className="flex items-center gap-2">
             <input
