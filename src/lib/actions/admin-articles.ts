@@ -6,6 +6,7 @@ import { requireAdmin, logAdminAction } from "@/lib/cms/admin-guard";
 import { getArticleForEdit, getAdminArticles } from "@/lib/cms/admin-queries";
 import { estimateReadTimeMinutes, type ContentBlock } from "@/lib/cms/blocks";
 import {
+  rewriteArticleLinks,
   validateArticleLinks,
   formatLinkValidationError,
 } from "@/lib/cms/link-management";
@@ -208,36 +209,75 @@ export async function setArticleStatus(
   articleId: string,
   status: "draft" | "scheduled" | "unpublished" | "published",
   scheduledAt?: string | null
-): Promise<{ ok: true } | { error: string }> {
+): Promise<{ ok: true; slug?: string } | { error: string }> {
   const { supabase, user } = await requireAdmin();
 
-  // Hard publication safeguard: refuse to publish while visible raw URLs remain.
-  // Draft / unpublish / schedule are not blocked — authors can still save work in progress.
+  const { data: existing, error: loadError } = await supabase
+    .from("articles")
+    .select("body, slug, publication_date")
+    .eq("id", articleId)
+    .maybeSingle();
+
+  if (loadError) {
+    return { error: loadError.message };
+  }
+  if (!existing) {
+    return { error: "Article not found." };
+  }
+
+  const slug = existing.slug as string;
+
+  // On publish: best-effort convert bare/weak links into contextual Markdown.
+  // Never block publication — remaining bare URLs are still hidden at render time.
   if (status === "published") {
-    const { data: row, error: loadError } = await supabase
-      .from("articles")
-      .select("body")
-      .eq("id", articleId)
-      .maybeSingle();
+    try {
+      const body = Array.isArray(existing.body)
+        ? (existing.body as ContentBlock[])
+        : [];
+      const rewritten = rewriteArticleLinks(body);
 
-    if (loadError) {
-      return { error: loadError.message };
+      if (!rewritten.unchanged) {
+        const { error: bodyError } = await supabase
+          .from("articles")
+          .update({
+            body: toJson(rewritten.blocks),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", articleId);
+        if (bodyError) {
+          console.error("[publish] link rewrite body save failed:", bodyError.message);
+          // Continue to status update — do not fail the whole publish.
+        }
+      }
+
+      const audit = validateArticleLinks(rewritten.blocks);
+      if (!audit.ok) {
+        console.warn("[publish] link audit after rewrite:", formatLinkValidationError(audit));
+      }
+    } catch (linkErr) {
+      console.error("[publish] link rewrite failed:", linkErr);
     }
+  }
 
-    const body = (row?.body as ContentBlock[] | null) ?? [];
-    const audit = validateArticleLinks(body);
-    if (!audit.ok) {
-      return { error: formatLinkValidationError(audit) };
+  const now = new Date().toISOString();
+  const updates: Record<string, unknown> = {
+    status,
+    scheduled_at: status === "scheduled" ? scheduledAt : null,
+    updated_at: now,
+  };
+
+  // Public queries only show status=published when publication_date <= now.
+  // If the editor left a future date (or empty), bump it so the story goes live.
+  if (status === "published") {
+    const pub = existing.publication_date ? new Date(existing.publication_date as string) : null;
+    if (!pub || Number.isNaN(pub.getTime()) || pub.getTime() > Date.now()) {
+      updates.publication_date = now;
     }
   }
 
   const { error } = await supabase
     .from("articles")
-    .update({
-      status,
-      scheduled_at: status === "scheduled" ? scheduledAt : null,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updates)
     .eq("id", articleId);
 
   if (error) return { error: error.message };
@@ -285,8 +325,16 @@ export async function setArticleStatus(
   }
 
   revalidatePath("/admin/articles");
+  revalidatePath(`/admin/articles/${articleId}`);
   revalidatePath("/");
-  return { ok: true };
+  if (slug) {
+    revalidatePath(`/article/${slug}`);
+  }
+  revalidatePath("/kenya");
+  revalidatePath("/global");
+  revalidatePath("/africa");
+
+  return { ok: true, slug };
 }
 
 export async function deleteArticle(articleId: string): Promise<{ ok: true } | { error: string }> {

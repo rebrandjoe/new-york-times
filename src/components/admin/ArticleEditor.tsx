@@ -190,7 +190,15 @@ export function ArticleEditor({
     }
     await handleSaveNow();
     const result = await setArticleStatus(id, "published");
-    if ("ok" in result) setStatus("published");
+    if ("ok" in result) {
+      setStatus("published");
+      setPublicationDate(toDatetimeLocalValue(new Date().toISOString()));
+      router.refresh();
+      return;
+    }
+    if ("error" in result) {
+      alert(result.error || "Publish failed. Please try again.");
+    }
   }
 
   async function handleUnpublish() {
@@ -513,7 +521,9 @@ export function ArticleEditor({
                       )
                     }
                     className={`focus-ring border px-3 py-1.5 text-xs font-semibold ${
-                      active ? "border-accent text-accent" : "border-charcoal text-gray-secondary-light"
+                      active
+                        ? "border-accent bg-accent/10 text-accent"
+                        : "border-charcoal text-gray-secondary-light hover:border-white/30"
                     }`}
                   >
                     {topic.name}
@@ -523,22 +533,21 @@ export function ArticleEditor({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass()}>Region</label>
-              <select value={region} onChange={(e) => setRegion(e.target.value)} className={fieldClass()}>
-                <option value="">Select a region...</option>
-                {majorRegions.map((r) => (
-                  <option key={r.slug} value={r.name}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className={labelClass()}>Country</label>
-              <CountryField value={country} onChange={setCountry} className={fieldClass()} />
-            </div>
+          <div>
+            <label className={labelClass()}>Region</label>
+            <select value={region} onChange={(e) => setRegion(e.target.value)} className={fieldClass()}>
+              <option value="">—</option>
+              {majorRegions.map((r) => (
+                <option key={r.slug} value={r.name}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className={labelClass()}>Country</label>
+            <CountryField value={country} onChange={setCountry} className={fieldClass()} />
           </div>
 
           <div className="flex items-center gap-2">

@@ -7,7 +7,8 @@ export type RegionSlugLike = "kenya" | "global";
 /** Published-now, or scheduled-and-due — matches the public RLS SELECT policy. */
 function publicVisibilityFilter(): string {
   const now = new Date().toISOString();
-  return `and(status.eq.published,publication_date.lte.${now}),and(status.eq.scheduled,scheduled_at.lte.${now})`;
+  // Quote timestamps so colons in ISO strings do not break PostgREST `.or()` parsing.
+  return `and(status.eq.published,publication_date.lte."${now}"),and(status.eq.scheduled,scheduled_at.lte."${now}")`;
 }
 
 export async function getPublishedArticles(options?: {

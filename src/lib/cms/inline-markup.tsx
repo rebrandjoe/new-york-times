@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ArticleSource } from "./types";
+import {
+  isGenericAnchor,
+  isSafeExternalUrl,
+  selectContextualAnchor,
+  splitTrailingPunctuation,
+} from "./link-management";
 
 const SOURCE_LINK_CLASS =
   "text-accent/65 no-underline decoration-accent/40 underline-offset-[3px] transition-colors hover:text-accent hover:underline";
@@ -10,9 +16,6 @@ const MARKUP_LINK_CLASS =
 
 const BARE_URL_PATTERN = /https?:\/\/[^\s<>\[\]"'`]+/gi;
 
-/** How many words immediately before a bare URL become the visible gold link. */
-const PRECEDING_WORDS_FOR_BARE_URL = 4;
-
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -21,26 +24,6 @@ function looksLikeHttpUrl(value: string): boolean {
   return /^https?:\/\//i.test(value.trim());
 }
 
-function splitTrailingPunctuation(raw: string): { url: string; trailing: string } {
-  let url = raw;
-  let trailing = "";
-  while (url.length > 0 && /[.,;:!?)]/.test(url[url.length - 1]!)) {
-    if (
-      url.endsWith(")") &&
-      (url.split("(").length - 1) >= (url.split(")").length - 1)
-    ) {
-      break;
-    }
-    trailing = url[url.length - 1]! + trailing;
-    url = url.slice(0, -1);
-  }
-  return { url, trailing };
-}
-
-/**
- * Scan for Markdown links [label](href).
- * Explicit author anchors always win over bare-URL word-stealing.
- */
 function findMarkdownLinks(
   text: string
 ): Array<{ start: number; end: number; label: string; href: string }> {
@@ -86,34 +69,6 @@ function findMarkdownLinks(
     i = labelStart;
   }
   return found;
-}
-
-/**
- * Take up to `count` words immediately before `index` and return their span
- * so those words can become the visible gold link (URL itself is hidden).
- */
-function wordsBefore(
-  text: string,
-  index: number,
-  count: number
-): { start: number; label: string } | null {
-  const before = text.slice(0, index);
-  const trimmed = before.replace(/\s+$/, "");
-  if (!trimmed) return null;
-
-  const parts = trimmed.split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return null;
-
-  const take = parts.slice(-Math.min(count, parts.length));
-  const label = take.join(" ");
-  if (!label.trim() || looksLikeHttpUrl(label) || label.includes("://")) return null;
-
-  // Locate the exact span of those words at the end of `before`.
-  const re = new RegExp(`${take.map(escapeRegExp).join("\\s+")}\\s*$`);
-  const located = before.match(re);
-  if (!located || located.index === undefined) return null;
-
-  return { start: located.index, label };
 }
 
 function buildSourceMatchers(
@@ -165,23 +120,36 @@ function buildUrlLabelMap(sources: ArticleSource[] | undefined): Map<string, str
 function resolveExplicitLabel(
   href: string,
   explicitText: string | undefined,
-  urlLabels: Map<string, string>
+  urlLabels: Map<string, string>,
+  precedingContext?: string
 ): { label: string; className: string } {
   const text = explicitText?.trim() ?? "";
   const fromSources = urlLabels.get(href);
 
-  // Author Markdown [label](url) — keep their words.
-  if (
-    text &&
-    !looksLikeHttpUrl(text) &&
-    !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(text)
-  ) {
+  if (text && !isGenericAnchor(text) && !looksLikeHttpUrl(text)) {
     return { label: text, className: MARKUP_LINK_CLASS };
   }
+
+  if (precedingContext && precedingContext.trim()) {
+    const synthetic = `${precedingContext.replace(/\s+$/, "")} ${href}`;
+    const urlStart = synthetic.lastIndexOf(href);
+    if (urlStart > 0) {
+      const choice = selectContextualAnchor(
+        synthetic,
+        urlStart,
+        urlStart + href.length,
+        href,
+        ""
+      );
+      if (choice.strategy !== "fallback_label" && !isGenericAnchor(choice.label)) {
+        return { label: choice.label, className: MARKUP_LINK_CLASS };
+      }
+    }
+  }
+
   if (fromSources) {
     return { label: fromSources, className: SOURCE_LINK_CLASS };
   }
-  // No preceding words available — minimal neutral fallback (never a hostname).
   return { label: "the original source", className: MARKUP_LINK_CLASS };
 }
 
@@ -231,10 +199,6 @@ function renderEmphasis(text: string, keyStart: number): { nodes: ReactNode[]; n
   return { nodes, nextKey: key };
 }
 
-/**
- * Plain segment after Markdown links have been removed:
- * source-name matches, bare URLs (last 4 words → gold link), emphasis.
- */
 function linkPlainText(
   text: string,
   matchers: { pattern: RegExp; url: string; label: string }[],
@@ -273,29 +237,20 @@ function linkPlainText(
   let urlMatch: RegExpExecArray | null;
   while ((urlMatch = BARE_URL_PATTERN.exec(text)) !== null) {
     const rawStart = urlMatch.index;
-    const { url } = splitTrailingPunctuation(urlMatch[0]);
+    const { url, trailing } = splitTrailingPunctuation(urlMatch[0]);
     if (!url || !looksLikeHttpUrl(url)) continue;
+    if (!isSafeExternalUrl(url)) continue;
 
     const urlEnd = rawStart + url.length;
+    const choice = selectContextualAnchor(text, rawStart, urlEnd, url, trailing);
 
-    // Prefer the last 4 words before the URL as the gold clickable text.
-    // Those words are absorbed into the link (not left as plain text).
-    const preceding = wordsBefore(text, rawStart, PRECEDING_WORDS_FOR_BARE_URL);
-    let start = rawStart;
-    let display: string;
+    let start = choice.start;
+    let display = choice.label;
     let className = MARKUP_LINK_CLASS;
 
-    if (preceding) {
-      const overlaps = hits.some((h) => preceding.start < h.end && urlEnd > h.start);
-      if (!overlaps) {
-        start = preceding.start;
-        display = preceding.label;
-      } else {
-        const resolved = resolveExplicitLabel(url, undefined, urlLabels);
-        display = resolved.label;
-        className = resolved.className;
-      }
-    } else {
+    const overlaps = hits.some((h) => start < h.end && urlEnd > h.start);
+    if (overlaps) {
+      start = rawStart;
       const resolved = resolveExplicitLabel(url, undefined, urlLabels);
       display = resolved.label;
       className = resolved.className;
@@ -338,8 +293,8 @@ function linkPlainText(
 /**
  * Render inline article markup.
  *
- * 1. Explicit [label](href) Markdown → inline gold link with that label.
- * 2. Bare URLs → last 4 words before the URL become the gold clickable text;
+ * 1. Explicit [label](href) Markdown → contextual gold link (rewrites generic anchors).
+ * 2. Bare URLs → descriptive preceding phrase becomes the gold clickable text;
  *    the raw URL is not shown.
  * 3. Source names, bold, italic on remaining text.
  */
@@ -367,7 +322,11 @@ export function renderInlineMarkup(
     if (link.start > cursor) {
       pushPlain(text.slice(cursor, link.start));
     }
-    const resolved = resolveExplicitLabel(link.href, link.label, urlLabels);
+    const preceding = text.slice(cursor, link.start);
+    const contextForLabel = isGenericAnchor(link.label)
+      ? text.slice(Math.max(0, link.start - 160), link.start)
+      : preceding;
+    const resolved = resolveExplicitLabel(link.href, link.label, urlLabels, contextForLabel);
     nodes.push(renderLinkNode(key++, link.href, resolved.label, resolved.className));
     cursor = link.end;
   }
