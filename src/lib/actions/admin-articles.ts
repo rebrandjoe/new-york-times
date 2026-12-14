@@ -6,6 +6,7 @@ import { requireAdmin, logAdminAction } from "@/lib/cms/admin-guard";
 import { getArticleForEdit, getAdminArticles } from "@/lib/cms/admin-queries";
 import { estimateReadTimeMinutes, type ContentBlock } from "@/lib/cms/blocks";
 import {
+  rewriteArticleLinks,
   validateArticleLinks,
   formatLinkValidationError,
 } from "@/lib/cms/link-management";
@@ -211,12 +212,12 @@ export async function setArticleStatus(
 ): Promise<{ ok: true } | { error: string }> {
   const { supabase, user } = await requireAdmin();
 
-  // Hard publication safeguard: refuse to publish while visible raw URLs remain.
-  // Draft / unpublish / schedule are not blocked — authors can still save work in progress.
+  // On publish: auto-convert bare URLs into Markdown links, then validate.
+  // Draft / unpublish / schedule are not blocked.
   if (status === "published") {
     const { data: row, error: loadError } = await supabase
       .from("articles")
-      .select("body")
+      .select("body, slug")
       .eq("id", articleId)
       .maybeSingle();
 
@@ -225,7 +226,22 @@ export async function setArticleStatus(
     }
 
     const body = (row?.body as ContentBlock[] | null) ?? [];
-    const audit = validateArticleLinks(body);
+    const rewritten = rewriteArticleLinks(body);
+
+    if (!rewritten.unchanged) {
+      const { error: bodyError } = await supabase
+        .from("articles")
+        .update({
+          body: toJson(rewritten.blocks),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", articleId);
+      if (bodyError) {
+        return { error: bodyError.message };
+      }
+    }
+
+    const audit = validateArticleLinks(rewritten.blocks);
     if (!audit.ok) {
       return { error: formatLinkValidationError(audit) };
     }
