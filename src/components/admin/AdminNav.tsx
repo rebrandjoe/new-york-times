@@ -11,6 +11,7 @@ const links = [
   { href: "/admin/comments", label: "Comments" },
   { href: "/admin/subscriptions", label: "Subscriptions" },
   { href: "/admin/newsletter", label: "Newsletter" },
+  { href: "/research", label: "Research Desk" },
 ];
 
 export function AdminNav() {
@@ -19,7 +20,12 @@ export function AdminNav() {
   return (
     <nav className="flex flex-wrap gap-1 border-b border-charcoal">
       {links.map((link) => {
-        const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
+        const active =
+          link.href === "/admin"
+            ? pathname === "/admin"
+            : link.href === "/research"
+              ? pathname === "/research" || pathname.startsWith("/research/")
+              : pathname.startsWith(link.href);
         return (
           <Link
             key={link.href}
