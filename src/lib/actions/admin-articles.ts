@@ -226,21 +226,31 @@ export async function setArticleStatus(
       return { error: loadError.message };
     }
 
-    const body = (row?.body as ContentBlock[] | null) ?? [];
-    const rewritten = rewriteArticleLinks(body);
-    const bodyForAudit = rewritten.blocks;
+    const rawBody = row?.body;
+    const body: ContentBlock[] = Array.isArray(rawBody)
+      ? (rawBody as ContentBlock[])
+      : [];
 
-    if (!rewritten.unchanged) {
-      const { error: rewriteError } = await supabase
-        .from("articles")
-        .update({
-          body: toJson(bodyForAudit),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", articleId);
-      if (rewriteError) {
-        return { error: rewriteError.message };
+    let bodyForAudit = body;
+    try {
+      const rewritten = rewriteArticleLinks(body);
+      bodyForAudit = rewritten.blocks;
+      if (!rewritten.unchanged) {
+        const { error: rewriteError } = await supabase
+          .from("articles")
+          .update({
+            body: toJson(bodyForAudit),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", articleId);
+        if (rewriteError) {
+          return { error: rewriteError.message };
+        }
       }
+    } catch (rewriteErr) {
+      const message =
+        rewriteErr instanceof Error ? rewriteErr.message : "Link rewrite failed.";
+      return { error: `Could not prepare links for publish: ${message}` };
     }
 
     const audit = validateArticleLinks(bodyForAudit);
