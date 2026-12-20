@@ -69,6 +69,36 @@ const MD_LINK_RE = /\[([^\]]*)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g;
 const CODE_SPAN_RE = /`[^`]+`/g;
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
 
+/** How many words immediately before a bare URL become the visible gold link. */
+const PRECEDING_WORDS_FOR_BARE_URL = 3;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Take up to `count` words immediately before `index`.
+ * Those words become the markdown anchor; the bare URL is not shown.
+ */
+function wordsBefore(
+  text: string,
+  index: number,
+  count: number
+): { start: number; label: string } | null {
+  const before = text.slice(0, index);
+  const trimmed = before.replace(/\s+$/, "");
+  if (!trimmed) return null;
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return null;
+  const take = parts.slice(-Math.min(count, parts.length));
+  const label = take.join(" ");
+  if (!label.trim() || /^https?:\/\//i.test(label) || label.includes("://")) return null;
+  const re = new RegExp(`${take.map(escapeRegExp).join("\\s+")}\\s*$`);
+  const located = before.match(re);
+  if (!located || located.index === undefined) return null;
+  return { start: located.index, label };
+}
+
 function splitTrailingPunctuation(raw: string): { url: string; trailing: string } {
   let url = raw;
   let trailing = "";
@@ -268,13 +298,23 @@ export function rewriteTextLinks(
     if (!isSafeExternalUrl(hit.url)) {
       continue;
     }
-    const meta = metadataByUrl?.get(hit.url) ?? null;
-    const ctxStart = Math.max(0, hit.start - 160);
-    const ctxEnd = Math.min(text.length, hit.end + 40);
-    const surrounding = text.slice(ctxStart, ctxEnd);
-    const anchor = generateEditorialAnchor(hit.url, surrounding, meta);
+    // Prefer the last 3 words before the bare URL as the gold clickable anchor.
+    // Fall back to editorial heuristics only when no preceding words exist.
+    const preceding = wordsBefore(result, hit.start, PRECEDING_WORDS_FOR_BARE_URL);
+    let anchor: string;
+    let replaceStart = hit.start;
+    if (preceding) {
+      anchor = preceding.label;
+      replaceStart = preceding.start;
+    } else {
+      const meta = metadataByUrl?.get(hit.url) ?? null;
+      const ctxStart = Math.max(0, hit.start - 160);
+      const ctxEnd = Math.min(text.length, hit.end + 40);
+      const surrounding = text.slice(ctxStart, ctxEnd);
+      anchor = generateEditorialAnchor(hit.url, surrounding, meta);
+    }
     const replacement = `[${anchor}](${hit.url})`;
-    result = result.slice(0, hit.start) + replacement + result.slice(hit.end);
+    result = result.slice(0, replaceStart) + replacement + result.slice(hit.end);
     converted += 1;
   }
   return { text: result, converted, skippedInCode };
