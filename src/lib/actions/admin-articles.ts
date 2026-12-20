@@ -6,6 +6,7 @@ import { requireAdmin, logAdminAction } from "@/lib/cms/admin-guard";
 import { getArticleForEdit, getAdminArticles } from "@/lib/cms/admin-queries";
 import { estimateReadTimeMinutes, type ContentBlock } from "@/lib/cms/blocks";
 import {
+  rewriteArticleLinks,
   validateArticleLinks,
   formatLinkValidationError,
 } from "@/lib/cms/link-management";
@@ -211,7 +212,8 @@ export async function setArticleStatus(
 ): Promise<{ ok: true } | { error: string }> {
   const { supabase, user } = await requireAdmin();
 
-  // Hard publication safeguard: refuse to publish while visible raw URLs remain.
+  // On publish: convert bare URLs into gold anchors (last 3 preceding words),
+  // persist the rewritten body, then refuse only if anything still fails audit.
   // Draft / unpublish / schedule are not blocked — authors can still save work in progress.
   if (status === "published") {
     const { data: row, error: loadError } = await supabase
@@ -225,7 +227,23 @@ export async function setArticleStatus(
     }
 
     const body = (row?.body as ContentBlock[] | null) ?? [];
-    const audit = validateArticleLinks(body);
+    const rewritten = rewriteArticleLinks(body);
+    const bodyForAudit = rewritten.blocks;
+
+    if (!rewritten.unchanged) {
+      const { error: rewriteError } = await supabase
+        .from("articles")
+        .update({
+          body: toJson(bodyForAudit),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", articleId);
+      if (rewriteError) {
+        return { error: rewriteError.message };
+      }
+    }
+
+    const audit = validateArticleLinks(bodyForAudit);
     if (!audit.ok) {
       return { error: formatLinkValidationError(audit) };
     }
