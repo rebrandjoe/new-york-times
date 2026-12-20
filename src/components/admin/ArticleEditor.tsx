@@ -188,9 +188,26 @@ export function ArticleEditor({
       await handleCreateDraft();
       return;
     }
-    await handleSaveNow();
-    const result = await setArticleStatus(id, "published");
-    if ("ok" in result) setStatus("published");
+    setSaveState("saving");
+    try {
+      const saveResult = await updateArticle(id, buildInput(), { snapshotRevisionFirst: true });
+      if ("error" in saveResult) {
+        setSaveState("error");
+        alert(saveResult.error || "Could not save before publishing.");
+        return;
+      }
+      const result = await setArticleStatus(id, "published");
+      if ("ok" in result) {
+        setStatus("published");
+        setSaveState("saved");
+      } else {
+        setSaveState("error");
+        alert(result.error || "Publish was blocked. Check links in the article body.");
+      }
+    } catch (err) {
+      setSaveState("error");
+      alert(err instanceof Error ? err.message : "Publish failed.");
+    }
   }
 
   async function handleUnpublish() {
@@ -513,7 +530,9 @@ export function ArticleEditor({
                       )
                     }
                     className={`focus-ring border px-3 py-1.5 text-xs font-semibold ${
-                      active ? "border-accent text-accent" : "border-charcoal text-gray-secondary-light"
+                      active
+                        ? "border-accent bg-accent/10 text-accent"
+                        : "border-white/15 text-gray-secondary-light hover:border-white/30"
                     }`}
                   >
                     {topic.name}
@@ -523,40 +542,9 @@ export function ArticleEditor({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass()}>Region</label>
-              <select value={region} onChange={(e) => setRegion(e.target.value)} className={fieldClass()}>
-                <option value="">Select a region...</option>
-                {majorRegions.map((r) => (
-                  <option key={r.slug} value={r.name}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className={labelClass()}>Country</label>
-              <CountryField value={country} onChange={setCountry} className={fieldClass()} />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input
-              id="global"
-              type="checkbox"
-              checked={isGlobalStory}
-              onChange={(e) => setIsGlobalStory(e.target.checked)}
-              className="accent-[var(--brand-accent)]"
-            />
-            <label htmlFor="global" className="text-sm text-gray-secondary-light">
-              Global story
-            </label>
-          </div>
-
           <div>
             <label className={labelClass()}>Author</label>
-            <select value={authorId} onChange={(e) => setAuthorId(e.target.value)} className={fieldClass()}>
+            <select className={fieldClass()} value={authorId} onChange={(e) => setAuthorId(e.target.value)}>
               {authors.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -569,50 +557,70 @@ export function ArticleEditor({
             <label className={labelClass()}>Publication date</label>
             <input
               type="datetime-local"
+              className={fieldClass()}
               value={publicationDate}
               onChange={(e) => setPublicationDate(e.target.value)}
-              className={fieldClass()}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
-              <input
-                id="auto-read"
-                type="checkbox"
-                checked={autoReadTime}
-                onChange={(e) => setAutoReadTime(e.target.checked)}
-                className="accent-[var(--brand-accent)]"
-              />
-              <label htmlFor="auto-read" className="text-sm text-gray-secondary-light">
-                Auto read time
-              </label>
-            </div>
-            {!autoReadTime && (
-              <div>
-                <label className={labelClass()}>Read time (minutes)</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={readTimeMinutes}
-                  onChange={(e) => setReadTimeMinutes(Number(e.target.value) || 1)}
-                  className={fieldClass()}
-                />
-              </div>
-            )}
+          <div>
+            <label className={labelClass()}>Region</label>
+            <select className={fieldClass()} value={region} onChange={(e) => setRegion(e.target.value)}>
+              <option value="">—</option>
+              {majorRegions.map((r) => (
+                <option key={r.slug} value={r.name}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex items-center gap-2">
+          <CountryField value={country} onChange={setCountry} />
+
+          <label className="flex items-center gap-2 text-sm text-offwhite">
             <input
-              id="premium"
+              type="checkbox"
+              checked={isGlobalStory}
+              onChange={(e) => setIsGlobalStory(e.target.checked)}
+              className="accent-[var(--brand-accent)]"
+            />
+            Global story
+          </label>
+
+          <label className="flex items-center gap-2 text-sm text-offwhite">
+            <input
               type="checkbox"
               checked={premium}
               onChange={(e) => setPremium(e.target.checked)}
               className="accent-[var(--brand-accent)]"
             />
-            <label htmlFor="premium" className="text-sm text-gray-secondary-light">
-              Premium article
+            Premium
+          </label>
+
+          <div>
+            <label className="flex items-center gap-2 text-sm text-offwhite">
+              <input
+                type="checkbox"
+                checked={autoReadTime}
+                onChange={(e) => setAutoReadTime(e.target.checked)}
+                className="accent-[var(--brand-accent)]"
+              />
+              Auto read time
             </label>
+            {!autoReadTime ? (
+              <input
+                type="number"
+                min={1}
+                className={fieldClass()}
+                value={readTimeMinutes}
+                onChange={(e) => setReadTimeMinutes(Number(e.target.value) || 1)}
+              />
+            ) : null}
+          </div>
+
+          <div>
+            <label className={labelClass()}>Status</label>
+            <p className="mt-1 text-sm text-offwhite">{status}</p>
           </div>
         </div>
       </div>
