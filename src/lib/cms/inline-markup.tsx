@@ -11,7 +11,7 @@ const MARKUP_LINK_CLASS =
 const BARE_URL_PATTERN = /https?:\/\/[^\s<>\[\]"'`]+/gi;
 
 /** How many words immediately before a bare URL become the visible gold link. */
-const PRECEDING_WORDS_FOR_BARE_URL = 4;
+const PRECEDING_WORDS_FOR_BARE_URL = 3;
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -233,7 +233,7 @@ function renderEmphasis(text: string, keyStart: number): { nodes: ReactNode[]; n
 
 /**
  * Plain segment after Markdown links have been removed:
- * source-name matches, bare URLs (last 4 words → gold link), emphasis.
+ * source-name matches, bare URLs (last 3 words → gold link), emphasis.
  */
 function linkPlainText(
   text: string,
@@ -278,7 +278,7 @@ function linkPlainText(
 
     const urlEnd = rawStart + url.length;
 
-    // Prefer the last 4 words before the URL as the gold clickable text.
+    // Prefer the last 3 words before the URL as the gold clickable text.
     // Those words are absorbed into the link (not left as plain text).
     const preceding = wordsBefore(text, rawStart, PRECEDING_WORDS_FOR_BARE_URL);
     let start = rawStart;
@@ -339,7 +339,7 @@ function linkPlainText(
  * Render inline article markup.
  *
  * 1. Explicit [label](href) Markdown → inline gold link with that label.
- * 2. Bare URLs → last 4 words before the URL become the gold clickable text;
+ * 2. Bare URLs → last 3 words before the URL become the gold clickable text;
  *    the raw URL is not shown.
  * 3. Source names, bold, italic on remaining text.
  */
