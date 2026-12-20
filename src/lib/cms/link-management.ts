@@ -278,17 +278,62 @@ export function generateEditorialAnchor(
   return "the original source";
 }
 
+/**
+ * TipTap auto-link often stores pasted URLs as [https://…](https://…).
+ * Those fail validation (label is a raw URL). Convert them using the last
+ * 3 preceding words, same as bare-URL handling.
+ */
+export function rewriteUrlLabeledMarkdownLinks(text: string): {
+  text: string;
+  converted: number;
+} {
+  if (!text) return { text, converted: 0 };
+  const matches: Array<{ start: number; end: number; href: string }> = [];
+  MD_LINK_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = MD_LINK_RE.exec(text)) !== null) {
+    const label = (m[1] ?? "").trim();
+    const href = (m[2] ?? "").trim();
+    if (!href || !/^https?:\/\//i.test(href)) continue;
+    if (!label || !/^https?:\/\//i.test(label)) continue;
+    matches.push({ start: m.index, end: m.index + m[0].length, href });
+  }
+  if (matches.length === 0) return { text, converted: 0 };
+
+  let result = text;
+  let converted = 0;
+  for (const hit of [...matches].sort((a, b) => b.start - a.start)) {
+    if (!isSafeExternalUrl(hit.href)) continue;
+    const preceding = wordsBefore(result, hit.start, PRECEDING_WORDS_FOR_BARE_URL);
+    let anchor: string;
+    let replaceStart = hit.start;
+    if (preceding) {
+      anchor = preceding.label;
+      replaceStart = preceding.start;
+    } else {
+      const surrounding = result.slice(Math.max(0, hit.start - 160), Math.min(result.length, hit.end + 40));
+      anchor = generateEditorialAnchor(hit.href, surrounding, null);
+    }
+    const replacement = `[${anchor}](${hit.href})`;
+    result = result.slice(0, replaceStart) + replacement + result.slice(hit.end);
+    converted += 1;
+  }
+  return { text: result, converted };
+}
+
 export function rewriteTextLinks(
   text: string,
   metadataByUrl?: Map<string, LinkMetadata>
 ): { text: string; converted: number; skippedInCode: number } {
-  const bare = detectBareUrls(text);
-  if (bare.length === 0) {
-    return { text, converted: 0, skippedInCode: 0 };
-  }
-  let result = text;
-  let converted = 0;
+  const labeled = rewriteUrlLabeledMarkdownLinks(text);
+  let result = labeled.text;
+  let converted = labeled.converted;
   let skippedInCode = 0;
+
+  const bare = detectBareUrls(result);
+  if (bare.length === 0) {
+    return { text: result, converted, skippedInCode };
+  }
   const sorted = [...bare].sort((a, b) => b.start - a.start);
   for (const hit of sorted) {
     if (hit.inCode) {
