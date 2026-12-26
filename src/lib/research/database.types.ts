@@ -1,7 +1,16 @@
 /** Target types for mmwa-research-desk-dev after
  * supabase/migrations/20261226140000_research_desk_normalized.sql.
  * That migration has not been applied. Do not query these tables yet.
- * Do not use these types with the live website Supabase client. */
+ * Do not use these types with the live website Supabase client.
+ * medical_risk is jsonb. version is integer. Neither type is changed. */
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
 
 export type ResearchDatabase = {
   public: {
@@ -17,7 +26,7 @@ export type ResearchDatabase = {
         topic: string | null;
         seed_url: string | null;
         status: "open" | "investigating" | "report_ready" | "archived";
-        medical_risk: string | null;
+        medical_risk: Json | null;
       }>;
       research_sources: RowTable<{
         id: string;
@@ -69,6 +78,7 @@ export type ResearchDatabase = {
       claim_assessment_passages: RowTable<{
         assessment_id: string;
         passage_id: string;
+        session_id: string;
       }>;
       research_reports: RowTable<{
         id: string;
@@ -80,6 +90,7 @@ export type ResearchDatabase = {
       research_report_items: RowTable<{
         id: string;
         report_id: string;
+        session_id: string;
         kind: "finding" | "question";
         body: string;
         position: number;
@@ -97,6 +108,7 @@ export type ResearchDatabase = {
       research_draft_headlines: RowTable<{
         id: string;
         draft_id: string;
+        session_id: string;
         text: string;
         rationale: string;
         position: number;
@@ -134,7 +146,7 @@ export type ResearchDatabase = {
         provider: string;
         subject: string;
         retrieved_at: string;
-        measured: Record<string, unknown> | null;
+        measured: Json | null;
         recommendation: string | null;
         created_at: string;
       }>;

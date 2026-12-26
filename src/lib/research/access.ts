@@ -1,6 +1,5 @@
-/** Ownership rules for the Research Desk database.
- * These mirror the proposed RLS policies. They are not a substitute for RLS.
- * The migration that creates those policies has not been applied. */
+/** Rules mirrored by the unapplied Research Desk migration.
+ * These tests do not connect to Supabase and are not a substitute for RLS. */
 
 export type DbRole = "anon" | "authenticated" | "service_role";
 
@@ -24,22 +23,57 @@ const EVIDENCE_REQUIRED: ReadonlySet<ClaimAssessmentStatus> = new Set([
   "outdated",
 ]);
 
-/** Postgres RLS result. service_role bypasses RLS. Anon is denied. */
+/** Policies granted to authenticated. Service role is not a permitted writer. */
 export function rlsAllows(actor: ResearchActor, ownerId: string): boolean {
-  if (actor.role === "service_role") return true;
   if (actor.role !== "authenticated" || actor.userId == null) return false;
   return actor.userId === ownerId;
 }
 
-/** Application rule: do not use the service role for Research Desk reads or writes. */
+/** Trigger rule. The service role is rejected even though it bypasses RLS. */
+export function triggerAllows(actor: ResearchActor, ownerId: string): boolean {
+  if (actor.role === "service_role") return false;
+  return rlsAllows(actor, ownerId);
+}
+
 export function appAllows(actor: ResearchActor, ownerId: string): boolean {
-  return actor.role === "authenticated" && actor.userId === ownerId;
+  return triggerAllows(actor, ownerId);
+}
+
+export function ownershipCanChange(previousOwnerId: string, nextOwnerId: string): boolean {
+  return previousOwnerId === nextOwnerId;
+}
+
+export function sessionCanChange(
+  previousSessionId: string | null,
+  nextSessionId: string | null
+): boolean {
+  if (previousSessionId === nextSessionId) return true;
+  return previousSessionId != null && nextSessionId == null;
+}
+
+export function sameSessionReference(parentSessionId: string, childSessionId: string): boolean {
+  return parentSessionId === childSessionId;
+}
+
+export function passageLinkIsValid(
+  assessmentSessionId: string,
+  passageSessionId: string,
+  linkSessionId: string
+): boolean {
+  return (
+    assessmentSessionId === linkSessionId &&
+    passageSessionId === linkSessionId
+  );
+}
+
+export function childBelongsToParent(parentSessionId: string, childSessionId: string): boolean {
+  return parentSessionId === childSessionId;
 }
 
 export function assessmentHasRequiredEvidence(
   status: ClaimAssessmentStatus,
-  passageCount: number
+  sameSessionPassageCount: number
 ): boolean {
   if (!EVIDENCE_REQUIRED.has(status)) return true;
-  return passageCount > 0;
+  return sameSessionPassageCount > 0;
 }

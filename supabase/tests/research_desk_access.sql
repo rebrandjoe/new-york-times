@@ -1,13 +1,22 @@
--- Review checks for the Research Desk policies.
 -- Not a migration. Do not apply this file.
--- Run it only after 20261226140000_research_desk_normalized.sql
--- has been applied to gvnzclkohtdsmvnxlndk and then confirmed.
--- It rolls back. It does not keep data.
-
--- Expected:
--- 1. anon has no privileges on research tables.
--- 2. authenticated users can access only rows whose owner_id is auth.uid().
--- 3. a supported, partially supported, contradicted or outdated assessment
---    without a passage fails at commit.
--- 4. an unverified assessment with no passage commits.
--- 5. public.articles is not present in this database.
+-- After the reviewed migration is applied to gvnzclkohtdsmvnxlndk,
+-- these checks belong inside begin; ... rollback;
+--
+-- Cross-session:
+--   insert a passage whose source belongs to another session -> foreign key error
+--   insert an assessment whose claim belongs to another session -> foreign key error
+--   insert a claim link whose passage and assessment differ in session -> foreign key error
+--   insert a report item whose report belongs to another session -> foreign key error
+--   insert a headline whose draft belongs to another session -> foreign key error
+--
+-- Ownership:
+--   anon select/insert/update/delete -> permission denied
+--   authenticated user B cannot select, update or delete user A's row
+--   update owner_id or session_id -> trigger error
+--   service role insert -> trigger error
+--
+-- Evidence:
+--   commit a supported, partially supported, contradicted or outdated
+--   assessment with no passage -> deferred trigger error
+--   delete the last passage link from one of those statuses -> deferred trigger error
+--   commit unverified and requires_human_confirmation with no passage -> success
