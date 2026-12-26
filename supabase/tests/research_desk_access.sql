@@ -1182,6 +1182,100 @@ $$;
 
 do $$
 declare
+  tbl text;
+begin
+  foreach tbl in array array[
+    'research_sessions',
+    'research_sources',
+    'research_passages',
+    'research_claims',
+    'claim_assessments',
+    'research_reports',
+    'research_drafts',
+    'editorial_tasks',
+    'editorial_style_profiles',
+    'editorial_memory',
+    'seo_observations'
+  ]
+  loop
+    perform pg_temp.record(
+      'anon_no_table_' || tbl,
+      not has_table_privilege('anon', 'public.' || tbl, 'select')
+        and not has_table_privilege('anon', 'public.' || tbl, 'insert')
+        and not has_table_privilege('anon', 'public.' || tbl, 'update')
+        and not has_table_privilege('anon', 'public.' || tbl, 'delete')
+        and not has_table_privilege('anon', 'public.' || tbl, 'truncate'),
+      tbl
+    );
+    perform pg_temp.record(
+      'service_role_no_table_' || tbl,
+      not has_table_privilege('service_role', 'public.' || tbl, 'select')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'insert')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'update')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'delete')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'truncate'),
+      tbl
+    );
+    perform pg_temp.record(
+      'authenticated_dml_' || tbl,
+      has_table_privilege('authenticated', 'public.' || tbl, 'select')
+        and has_table_privilege('authenticated', 'public.' || tbl, 'insert')
+        and has_table_privilege('authenticated', 'public.' || tbl, 'update')
+        and has_table_privilege('authenticated', 'public.' || tbl, 'delete')
+        and not has_table_privilege('authenticated', 'public.' || tbl, 'truncate'),
+      tbl
+    );
+  end loop;
+
+  foreach tbl in array array[
+    'claim_assessment_passages',
+    'research_report_items',
+    'research_draft_headlines'
+  ]
+  loop
+    perform pg_temp.record(
+      'anon_no_link_' || tbl,
+      not has_table_privilege('anon', 'public.' || tbl, 'select')
+        and not has_table_privilege('anon', 'public.' || tbl, 'insert')
+        and not has_table_privilege('anon', 'public.' || tbl, 'update')
+        and not has_table_privilege('anon', 'public.' || tbl, 'delete')
+        and not has_table_privilege('anon', 'public.' || tbl, 'truncate'),
+      tbl
+    );
+    perform pg_temp.record(
+      'service_role_no_link_' || tbl,
+      not has_table_privilege('service_role', 'public.' || tbl, 'select')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'insert')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'update')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'delete')
+        and not has_table_privilege('service_role', 'public.' || tbl, 'truncate'),
+      tbl
+    );
+    perform pg_temp.record(
+      'authenticated_link_dml_' || tbl,
+      has_table_privilege('authenticated', 'public.' || tbl, 'select')
+        and has_table_privilege('authenticated', 'public.' || tbl, 'insert')
+        and has_table_privilege('authenticated', 'public.' || tbl, 'delete')
+        and not has_table_privilege('authenticated', 'public.' || tbl, 'update')
+        and not has_table_privilege('authenticated', 'public.' || tbl, 'truncate'),
+      tbl
+    );
+  end loop;
+
+  perform pg_temp.record(
+    'authenticated_trigger_execute',
+    has_function_privilege('authenticated', 'public.research_enforce_owner()', 'execute')
+      and has_function_privilege('authenticated', 'public.research_touch_updated_at()', 'execute')
+      and has_function_privilege('authenticated', 'public.claim_assessment_requires_passage()', 'execute')
+      and not has_function_privilege('anon', 'public.research_enforce_owner()', 'execute')
+      and not has_function_privilege('service_role', 'public.research_enforce_owner()', 'execute'),
+    'trigger functions'
+  );
+end;
+$$;
+
+do $$
+declare
   failed text;
   total integer;
 begin
@@ -1190,8 +1284,8 @@ begin
     into failed
   from research_access_results
   where not passed;
-  if total <> 32 then
-    raise exception 'Expected 32 database assertions, ran %', total;
+  if total <> 75 then
+    raise exception 'Expected 75 database assertions, ran %', total;
   end if;
   if failed is not null then
     raise exception 'Research Desk database tests failed: %', failed;

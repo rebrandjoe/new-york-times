@@ -543,7 +543,13 @@ begin
       owned || '_delete_own',
       owned
     );
-    execute format('revoke all on table public.%I from public, anon', owned);
+    -- Hosted default ACLs grant TRUNCATE, REFERENCES, TRIGGER and MAINTAIN
+    -- to authenticated on new public tables. Those survive a selective GRANT
+    -- unless revoked first. TRUNCATE bypasses row level security.
+    execute format(
+      'revoke all on table public.%I from public, anon, authenticated, service_role',
+      owned
+    );
     execute format(
       'grant select, insert, update, delete on table public.%I to authenticated',
       owned
@@ -695,16 +701,16 @@ using (
   )
 );
 
-revoke all on table public.claim_assessment_passages from public, anon;
-revoke all on table public.research_report_items from public, anon;
-revoke all on table public.research_draft_headlines from public, anon;
+revoke all on table public.claim_assessment_passages from public, anon, authenticated, service_role;
+revoke all on table public.research_report_items from public, anon, authenticated, service_role;
+revoke all on table public.research_draft_headlines from public, anon, authenticated, service_role;
 grant select, insert, delete on table public.claim_assessment_passages to authenticated;
 grant select, insert, delete on table public.research_report_items to authenticated;
 grant select, insert, delete on table public.research_draft_headlines to authenticated;
 
-revoke all on function public.research_touch_updated_at() from public, anon, service_role;
-revoke all on function public.research_enforce_owner() from public, anon, service_role;
-revoke all on function public.claim_assessment_requires_passage() from public, anon, service_role;
+revoke all on function public.research_touch_updated_at() from public, anon, authenticated, service_role;
+revoke all on function public.research_enforce_owner() from public, anon, authenticated, service_role;
+revoke all on function public.claim_assessment_requires_passage() from public, anon, authenticated, service_role;
 grant execute on function public.research_touch_updated_at() to authenticated;
 grant execute on function public.research_enforce_owner() to authenticated;
 grant execute on function public.claim_assessment_requires_passage() to authenticated;
