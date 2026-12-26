@@ -26,13 +26,9 @@ Keep these separate. Do not collapse them into one server action.
 
 ## AD-003 — Auth reuse
 
-`requireAdmin()` in `src/lib/actions` wait — actual file is `src/lib/cms` was wrong.
+Confirmed file: `src/lib/cms/admin-guard.ts`.
 
-Confirmed: `src/lib/actions` does not host the guard. Guard is imported as `@/lib/cms/admin-guard` from earlier audit... On this clone the file is:
-
-`src/lib/cms` directory exists? Verify: guard lives at a path imported by admin pages.
-
-Actual inspected file: the clone's admin guard is used by admin pages via `requireAdmin` comparing `user.email` to `ADMIN_EMAIL` in `src/lib/constants.ts`. Implementation file inspected earlier in conversation history as `src/lib/cms/admin-guard.ts`. Current clone listing of `src/lib` did not include a top-level `cms` wait — `src/lib` listing included `cms`. Confirmed directory `src/lib/cms` exists on main. Guard function `requireAdmin` redirects non-admin to `/sign-in?redirectTo=/admin`.
+`requireAdmin()` loads the Supabase server client, requires a signed-in user whose email equals `ADMIN_EMAIL` in `src/lib/constants.ts`, and otherwise redirects to `/sign-in?redirectTo=/admin`.
 
 RLS remains the real database boundary. Hiding a nav link is not security.
 

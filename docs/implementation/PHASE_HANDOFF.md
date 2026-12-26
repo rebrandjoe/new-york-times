@@ -54,7 +54,7 @@ See `ARCHITECTURE_DECISIONS.md` AD-001 through AD-008.
 
 - Branch: `feat/mmwa-editorial-intelligence`
 - Parent: `daebec77657f7fd79cd9da3cbae761fcce5c433d`
-- Feature commit SHA: filled after push (see commit on the branch).
+- Feature commit SHA: `fefc26d044d68b07b4cac1b2e43a47621c6be8b6`
 
 ## Entry condition for Master Prompt 2
 
