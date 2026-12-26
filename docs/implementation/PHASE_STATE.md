@@ -2,7 +2,16 @@
 
 ## Current phase
 
-**1 — Audit and clean foundation.** Complete for code baseline. Infrastructure inspection of live Supabase and Vercel is partial (see outstanding).
+**2 — preflight STOP.** No database migration has been added or applied.
+
+See `docs/implementation/PHASE2_PREFLIGHT_STOP.md`.
+
+Phase 1 commit `fefc26d044d68b07b4cac1b2e43a47621c6be8b6` remains in history. HEAD before this stop note was `1a907db1ded535886ce2af5ae32ddc15c265aa7a`.
+
+## Next phase entry
+
+Do not design or apply a DEV migration until every blocked row in the preflight document is closed with a live read of `gvnzclkohtdsmvnxlndk` and a Preview env check that does not expose secrets.
+
 
 ## Branch
 
