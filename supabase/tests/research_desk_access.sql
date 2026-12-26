@@ -592,6 +592,7 @@ begin
       'a.research-desk-test@example.invalid',
       'service_role'
     );
+    execute 'set local role service_role';
     insert into public.research_sessions (
       id, version, owner_id, owner_email, title, status, created_at, updated_at
     ) values (
@@ -604,9 +605,14 @@ begin
       now(),
       now()
     );
+    execute 'reset role';
     perform pg_temp.record('service_role_trigger_denied', false, 'insert succeeded');
   exception
+    when insufficient_privilege then
+      execute 'reset role';
+      perform pg_temp.record('service_role_trigger_denied', true, sqlerrm);
     when others then
+      execute 'reset role';
       perform pg_temp.record(
         'service_role_trigger_denied',
         sqlerrm like '%service role cannot write%',
