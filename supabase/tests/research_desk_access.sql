@@ -1,0 +1,13 @@
+-- Review checks for the Research Desk policies.
+-- Not a migration. Do not apply this file.
+-- Run it only after 20261226140000_research_desk_normalized.sql
+-- has been applied to gvnzclkohtdsmvnxlndk and then confirmed.
+-- It rolls back. It does not keep data.
+
+-- Expected:
+-- 1. anon has no privileges on research tables.
+-- 2. authenticated users can access only rows whose owner_id is auth.uid().
+-- 3. a supported, partially supported, contradicted or outdated assessment
+--    without a passage fails at commit.
+-- 4. an unverified assessment with no passage commits.
+-- 5. public.articles is not present in this database.
