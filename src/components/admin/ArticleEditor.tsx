@@ -575,7 +575,7 @@ export function ArticleEditor({
             </select>
           </div>
 
-          <CountryField value={country} onChange={setCountry} />
+          <CountryField value={country} onChange={setCountry} className={fieldClass()} />
 
           <label className="flex items-center gap-2 text-sm text-offwhite">
             <input
