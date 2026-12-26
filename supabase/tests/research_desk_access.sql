@@ -521,6 +521,420 @@ begin
   end;
 
   begin
+    execute 'set constraints all deferred';
+    insert into public.research_sessions (
+      id, version, owner_id, owner_email, title, status, created_at, updated_at
+    ) values (
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      1,
+      '11111111-1111-4111-8111-111111111111',
+      'a.research-desk-test@example.invalid',
+      'Session deleted with evidence',
+      'open',
+      now(),
+      now()
+    );
+    insert into public.research_sources (
+      id, session_id, owner_id, kind, source_tier, title
+    ) values (
+      'a2a2a2a2-a2a2-42a2-82a2-a2a2a2a2a2a2',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      '11111111-1111-4111-8111-111111111111',
+      'official',
+      'primary',
+      'Source deleted with the session'
+    );
+    insert into public.research_passages (
+      id, session_id, source_id, owner_id, body
+    ) values (
+      'a3a3a3a3-a3a3-43a3-83a3-a3a3a3a3a3a3',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      'a2a2a2a2-a2a2-42a2-82a2-a2a2a2a2a2a2',
+      '11111111-1111-4111-8111-111111111111',
+      'Passage cited by the deleted session.'
+    );
+    insert into public.research_claims (
+      id, session_id, owner_id, statement, position
+    ) values (
+      'a4a4a4a4-a4a4-44a4-84a4-a4a4a4a4a4a4',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      '11111111-1111-4111-8111-111111111111',
+      'Claim deleted with the session.',
+      0
+    );
+    insert into public.claim_assessments (
+      id, session_id, claim_id, owner_id, status, rationale
+    ) values (
+      'a5a5a5a5-a5a5-45a5-85a5-a5a5a5a5a5a5',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      'a4a4a4a4-a4a4-44a4-84a4-a4a4a4a4a4a4',
+      '11111111-1111-4111-8111-111111111111',
+      'supported',
+      'Cited passage.'
+    );
+    insert into public.claim_assessment_passages (
+      assessment_id, passage_id, session_id
+    ) values (
+      'a5a5a5a5-a5a5-45a5-85a5-a5a5a5a5a5a5',
+      'a3a3a3a3-a3a3-43a3-83a3-a3a3a3a3a3a3',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1'
+    );
+    insert into public.editorial_memory (
+      id, session_id, owner_id, topic, note
+    ) values (
+      'a6a6a6a6-a6a6-46a6-86a6-a6a6a6a6a6a6',
+      'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+      '11111111-1111-4111-8111-111111111111',
+      'detach on session delete',
+      'This note must not keep a deleted session id.'
+    );
+    execute 'set constraints all immediate';
+    execute 'set constraints all deferred';
+    execute 'set local role authenticated';
+    delete from public.research_sessions
+    where id = 'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1';
+    execute 'set constraints all immediate';
+    execute 'reset role';
+    perform pg_temp.record(
+      'session_delete_cascades_evidence',
+      (
+        select
+          (select count(*) from public.research_sessions where id = 'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1') = 0
+          and (select count(*) from public.research_sources where id = 'a2a2a2a2-a2a2-42a2-82a2-a2a2a2a2a2a2') = 0
+          and (select count(*) from public.research_passages where id = 'a3a3a3a3-a3a3-43a3-83a3-a3a3a3a3a3a3') = 0
+          and (select count(*) from public.research_claims where id = 'a4a4a4a4-a4a4-44a4-84a4-a4a4a4a4a4a4') = 0
+          and (select count(*) from public.claim_assessments where id = 'a5a5a5a5-a5a5-45a5-85a5-a5a5a5a5a5a5') = 0
+          and (select count(*) from public.claim_assessment_passages where assessment_id = 'a5a5a5a5-a5a5-45a5-85a5-a5a5a5a5a5a5') = 0
+          and (select count(*) from public.editorial_memory where id = 'a6a6a6a6-a6a6-46a6-86a6-a6a6a6a6a6a6' and session_id is null) = 1
+      ),
+      'session and cascaded evidence removed; memory detached'
+    );
+  exception
+    when others then
+      execute 'reset role';
+      perform pg_temp.record(
+        'session_delete_cascades_evidence',
+        false,
+        sqlstate || ' ' || sqlerrm
+      );
+  end;
+
+  begin
+    execute 'set constraints all deferred';
+    insert into public.research_sessions (
+      id, version, owner_id, owner_email, title, status, created_at, updated_at
+    ) values (
+      'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+      1,
+      '11111111-1111-4111-8111-111111111111',
+      'a.research-desk-test@example.invalid',
+      'Last passage session',
+      'open',
+      now(),
+      now()
+    );
+    insert into public.research_sources (
+      id, session_id, owner_id, kind, source_tier, title
+    ) values (
+      'b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2',
+      'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+      '11111111-1111-4111-8111-111111111111',
+      'official',
+      'primary',
+      'Only source'
+    );
+    insert into public.research_passages (
+      id, session_id, source_id, owner_id, body
+    ) values (
+      'b3b3b3b3-b3b3-43b3-83b3-b3b3b3b3b3b3',
+      'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+      'b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2',
+      '11111111-1111-4111-8111-111111111111',
+      'The only cited passage.'
+    );
+    insert into public.research_claims (
+      id, session_id, owner_id, statement, position
+    ) values (
+      'b4b4b4b4-b4b4-44b4-84b4-b4b4b4b4b4b4',
+      'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+      '11111111-1111-4111-8111-111111111111',
+      'Claim with one passage.',
+      0
+    );
+    insert into public.claim_assessments (
+      id, session_id, claim_id, owner_id, status, rationale
+    ) values (
+      'b5b5b5b5-b5b5-45b5-85b5-b5b5b5b5b5b5',
+      'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+      'b4b4b4b4-b4b4-44b4-84b4-b4b4b4b4b4b4',
+      '11111111-1111-4111-8111-111111111111',
+      'supported',
+      'Needs its only passage.'
+    );
+    insert into public.claim_assessment_passages (
+      assessment_id, passage_id, session_id
+    ) values (
+      'b5b5b5b5-b5b5-45b5-85b5-b5b5b5b5b5b5',
+      'b3b3b3b3-b3b3-43b3-83b3-b3b3b3b3b3b3',
+      'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1'
+    );
+    execute 'set constraints all immediate';
+    execute 'set constraints all deferred';
+    execute 'set local role authenticated';
+    delete from public.research_passages
+    where id = 'b3b3b3b3-b3b3-43b3-83b3-b3b3b3b3b3b3';
+    execute 'set constraints all immediate';
+    execute 'reset role';
+    perform pg_temp.record('delete_last_passage_rejected', false, 'deleting the only passage was allowed');
+  exception
+    when others then
+      execute 'reset role';
+      perform pg_temp.record(
+        'delete_last_passage_rejected',
+        sqlerrm like '%requires a same-session source passage%',
+        sqlstate || ' ' || sqlerrm
+      );
+  end;
+
+  begin
+    execute 'set constraints all deferred';
+    insert into public.research_sessions (
+      id, version, owner_id, owner_email, title, status, created_at, updated_at
+    ) values (
+      'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+      1,
+      '11111111-1111-4111-8111-111111111111',
+      'a.research-desk-test@example.invalid',
+      'Two passage session',
+      'open',
+      now(),
+      now()
+    );
+    insert into public.research_sources (
+      id, session_id, owner_id, kind, source_tier, title
+    ) values (
+      'c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2',
+      'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+      '11111111-1111-4111-8111-111111111111',
+      'official',
+      'primary',
+      'Shared source'
+    );
+    insert into public.research_passages (
+      id, session_id, source_id, owner_id, body
+    ) values
+      (
+        'c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3',
+        'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+        'c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2',
+        '11111111-1111-4111-8111-111111111111',
+        'First cited passage.'
+      ),
+      (
+        'c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4',
+        'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+        'c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2',
+        '11111111-1111-4111-8111-111111111111',
+        'Second cited passage.'
+      );
+    insert into public.research_claims (
+      id, session_id, owner_id, statement, position
+    ) values (
+      'c5c5c5c5-c5c5-45c5-85c5-c5c5c5c5c5c5',
+      'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+      '11111111-1111-4111-8111-111111111111',
+      'Claim with two passages.',
+      0
+    );
+    insert into public.claim_assessments (
+      id, session_id, claim_id, owner_id, status, rationale
+    ) values (
+      'c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6',
+      'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+      'c5c5c5c5-c5c5-45c5-85c5-c5c5c5c5c5c5',
+      '11111111-1111-4111-8111-111111111111',
+      'supported',
+      'Two passages.'
+    );
+    insert into public.claim_assessment_passages (
+      assessment_id, passage_id, session_id
+    ) values
+      (
+        'c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6',
+        'c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3',
+        'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1'
+      ),
+      (
+        'c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6',
+        'c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4',
+        'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1'
+      );
+    execute 'set constraints all immediate';
+    execute 'set constraints all deferred';
+    execute 'set local role authenticated';
+    delete from public.research_passages
+    where id = 'c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3';
+    execute 'set constraints all immediate';
+    execute 'reset role';
+    perform pg_temp.record(
+      'delete_one_of_two_passages_allowed',
+      (
+        select
+          (select count(*) from public.research_passages where id = 'c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3') = 0
+          and (select count(*) from public.claim_assessment_passages where passage_id = 'c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3') = 0
+          and (select count(*) from public.research_passages where id = 'c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4') = 1
+          and (select count(*) from public.claim_assessment_passages where passage_id = 'c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4') = 1
+          and (select count(*) from public.claim_assessments where id = 'c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6' and status = 'supported') = 1
+      ),
+      'one passage removed; assessment and remaining passage kept'
+    );
+  exception
+    when others then
+      execute 'reset role';
+      perform pg_temp.record(
+        'delete_one_of_two_passages_allowed',
+        false,
+        sqlstate || ' ' || sqlerrm
+      );
+  end;
+
+  begin
+    execute 'set constraints all deferred';
+    insert into public.research_sessions (
+      id, version, owner_id, owner_email, title, status, created_at, updated_at
+    ) values (
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+      1,
+      '11111111-1111-4111-8111-111111111111',
+      'a.research-desk-test@example.invalid',
+      'Status transition session',
+      'open',
+      now(),
+      now()
+    );
+    insert into public.research_claims (
+      id, session_id, owner_id, statement, position
+    ) values (
+      'd4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4',
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+      '11111111-1111-4111-8111-111111111111',
+      'Claim awaiting evidence.',
+      0
+    );
+    insert into public.claim_assessments (
+      id, session_id, claim_id, owner_id, status, rationale
+    ) values (
+      'd5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5',
+      'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+      'd4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4',
+      '11111111-1111-4111-8111-111111111111',
+      'unverified',
+      'No passage yet.'
+    );
+    execute 'set constraints all immediate';
+    execute 'set constraints all deferred';
+    update public.claim_assessments
+    set status = 'supported'
+    where id = 'd5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5';
+    execute 'set constraints all immediate';
+    perform pg_temp.record(
+      'unverified_to_supported_without_passage_rejected',
+      false,
+      'status change succeeded without a passage'
+    );
+  exception
+    when others then
+      perform pg_temp.record(
+        'unverified_to_supported_without_passage_rejected',
+        sqlerrm like '%requires a same-session source passage%',
+        sqlstate || ' ' || sqlerrm
+      );
+  end;
+
+  begin
+    execute 'set constraints all deferred';
+    insert into public.research_sessions (
+      id, version, owner_id, owner_email, title, status, created_at, updated_at
+    ) values (
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+      1,
+      '11111111-1111-4111-8111-111111111111',
+      'a.research-desk-test@example.invalid',
+      'Supported transition session',
+      'open',
+      now(),
+      now()
+    );
+    insert into public.research_sources (
+      id, session_id, owner_id, kind, source_tier, title
+    ) values (
+      'e2e2e2e2-e2e2-42e2-82e2-e2e2e2e2e2e2',
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+      '11111111-1111-4111-8111-111111111111',
+      'official',
+      'primary',
+      'Transition source'
+    );
+    insert into public.research_passages (
+      id, session_id, source_id, owner_id, body
+    ) values (
+      'e3e3e3e3-e3e3-43e3-83e3-e3e3e3e3e3e3',
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+      'e2e2e2e2-e2e2-42e2-82e2-e2e2e2e2e2e2',
+      '11111111-1111-4111-8111-111111111111',
+      'Passage added before the status change.'
+    );
+    insert into public.research_claims (
+      id, session_id, owner_id, statement, position
+    ) values (
+      'e4e4e4e4-e4e4-44e4-84e4-e4e4e4e4e4e4',
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+      '11111111-1111-4111-8111-111111111111',
+      'Claim that gains evidence.',
+      0
+    );
+    insert into public.claim_assessments (
+      id, session_id, claim_id, owner_id, status, rationale
+    ) values (
+      'e5e5e5e5-e5e5-45e5-85e5-e5e5e5e5e5e5',
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1',
+      'e4e4e4e4-e4e4-44e4-84e4-e4e4e4e4e4e4',
+      '11111111-1111-4111-8111-111111111111',
+      'unverified',
+      'Passage will be attached.'
+    );
+    execute 'set constraints all immediate';
+    execute 'set constraints all deferred';
+    insert into public.claim_assessment_passages (
+      assessment_id, passage_id, session_id
+    ) values (
+      'e5e5e5e5-e5e5-45e5-85e5-e5e5e5e5e5e5',
+      'e3e3e3e3-e3e3-43e3-83e3-e3e3e3e3e3e3',
+      'e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1'
+    );
+    update public.claim_assessments
+    set status = 'supported'
+    where id = 'e5e5e5e5-e5e5-45e5-85e5-e5e5e5e5e5e5';
+    execute 'set constraints all immediate';
+    perform pg_temp.record(
+      'unverified_to_supported_with_passage_allowed',
+      (
+        select
+          (select count(*) from public.claim_assessments where id = 'e5e5e5e5-e5e5-45e5-85e5-e5e5e5e5e5e5' and status = 'supported') = 1
+          and (select count(*) from public.claim_assessment_passages where assessment_id = 'e5e5e5e5-e5e5-45e5-85e5-e5e5e5e5e5e5' and passage_id = 'e3e3e3e3-e3e3-43e3-83e3-e3e3e3e3e3e3') = 1
+      ),
+      'status changed after a same-session passage was attached'
+    );
+  exception
+    when others then
+      perform pg_temp.record(
+        'unverified_to_supported_with_passage_allowed',
+        false,
+        sqlstate || ' ' || sqlerrm
+      );
+  end;
+
+  begin
     update public.research_sessions
     set owner_id = '22222222-2222-4222-8222-222222222222'
     where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -776,8 +1190,8 @@ begin
     into failed
   from research_access_results
   where not passed;
-  if total <> 27 then
-    raise exception 'Expected 27 database assertions, ran %', total;
+  if total <> 32 then
+    raise exception 'Expected 32 database assertions, ran %', total;
   end if;
   if failed is not null then
     raise exception 'Research Desk database tests failed: %', failed;

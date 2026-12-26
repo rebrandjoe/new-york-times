@@ -307,7 +307,7 @@ create table if not exists public.claim_assessment_passages (
   constraint claim_links_same_session_passage
     foreign key (passage_id, session_id)
     references public.research_passages (id, session_id)
-    on delete restrict
+    on delete cascade
 );
 
 create table if not exists public.research_reports (
