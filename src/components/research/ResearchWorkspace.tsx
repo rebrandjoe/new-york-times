@@ -2,26 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveWorkspace, startBlankInvestigation } from "@/lib/research/workspace";
+import { saveReportText, saveWorkspace, startBlankInvestigation } from "@/lib/research/workspace";
 import type { WorkspaceData } from "@/lib/research/workspace";
+import type { PanelSource } from "@/lib/research/panel";
 import { readActivity, safeHttpUrl } from "@/lib/research/workspace-text";
 
-type Source = { id: string; title: string; url: string | null; institution: string | null; kind: string };
-type Report = { summary: string; items: { kind: string; body: string }[] } | null;
-type Seo = { provider: string; subject: string; recommendation: string | null; measured: unknown } | null;
+const LIVE = /search|source|open|retriev|read|page|who|deepseek/i;
 
 export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [material, setMaterial] = useState(initial.material);
-  const [saveLabel, setSaveLabel] = useState(initial.material ? "Saved." : "");
+  const [reportText, setReportText] = useState(initial.report);
+  const [view, setView] = useState<"original" | "report">(initial.report ? "report" : "original");
+  const [pane, setPane] = useState<"write" | "sources">("write");
+  const [saveLabel, setSaveLabel] = useState(initial.material || initial.report ? "Saved." : "");
   const [activity, setActivity] = useState(initial.activity);
   const [status, setStatus] = useState(initial.status);
-  const [sources, setSources] = useState<Source[]>([]);
-  const [report, setReport] = useState<Report>(null);
-  const [seo, setSeo] = useState<Seo>(null);
+  const [sources, setSources] = useState<PanelSource[]>(initial.sources);
+  const [selected, setSelected] = useState(initial.sources[0]?.id ?? "");
   const [running, setRunning] = useState(false);
-  const skipFirstSave = useRef(true);
+  const skipMaterial = useRef(true);
+  const skipReport = useRef(true);
   const draftId = useRef(initial.id);
   const savedAt = useRef(initial.updatedAt);
+  const seenReport = useRef(initial.reportId);
   const router = useRouter();
 
   function investigationId() {
@@ -43,15 +46,18 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     if (!initial.id) draftId.current = id;
     const savedMaterial = localStorage.getItem(`rd-material-${id}`);
     const handle = window.setTimeout(() => {
-      if (savedMaterial != null) setMaterial(savedMaterial);
+      if (savedMaterial != null) {
+        setMaterial(savedMaterial);
+        setView("original");
+      }
       setSaveLabel("Save failed — recovered text is still in this browser.");
     }, 0);
     return () => window.clearTimeout(handle);
   }, [initial.id]);
 
   useEffect(() => {
-    if (skipFirstSave.current) {
-      skipFirstSave.current = false;
+    if (skipMaterial.current) {
+      skipMaterial.current = false;
       return;
     }
     const id = investigationId();
@@ -59,17 +65,9 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       localStorage.setItem(`rd-material-${id}`, material);
       localStorage.setItem(`rd-dirty-${id}`, "1");
       setSaveLabel("Saving...");
-      const payload = {
-        id,
-        material,
-        instructions: "",
-        expectedUpdatedAt: savedAt.current,
-      };
+      const payload = { id, material, instructions: "", expectedUpdatedAt: savedAt.current };
       let result = await saveWorkspace(payload);
-      if (!result.ok && !result.stale) {
-        setSaveLabel("Save failed — retrying.");
-        result = await saveWorkspace({ ...payload, expectedUpdatedAt: savedAt.current });
-      }
+      if (!result.ok && !result.stale) result = await saveWorkspace(payload);
       if (result.ok) {
         savedAt.current = result.savedAt;
         localStorage.setItem(`rd-dirty-${id}`, "0");
@@ -77,14 +75,27 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
           sessionStorage.removeItem("rd-draft-id");
           router.replace(`/research?session=${id}`);
         }
-        const time = new Date(result.savedAt).toLocaleTimeString();
-        setSaveLabel(`Saved. Last saved at ${time}.`);
+        setSaveLabel(`Saved. Last saved at ${new Date(result.savedAt).toLocaleTimeString()}.`);
       } else {
         setSaveLabel(result.stale ? result.message : "Save failed — retrying.");
       }
     }, 800);
     return () => window.clearTimeout(handle);
   }, [material, initial.id, router]);
+
+  useEffect(() => {
+    if (skipReport.current) {
+      skipReport.current = false;
+      return;
+    }
+    if (!seenReport.current) return;
+    const handle = window.setTimeout(async () => {
+      setSaveLabel("Saving report...");
+      const result = await saveReportText({ sessionId: investigationId(), summary: reportText });
+      setSaveLabel(result.ok ? "Report saved." : result.message);
+    }, 800);
+    return () => window.clearTimeout(handle);
+  }, [reportText]);
 
   useEffect(() => {
     if (!running && status !== "investigating") return;
@@ -96,30 +107,27 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       setStatus(data.status);
       setActivity(data.activity ?? "");
       setSources(data.sources ?? []);
-      setReport(data.report);
-      setSeo(data.seo);
-      if (data.status === "investigating") {
-        window.setTimeout(poll, 1500);
-      } else {
-        setRunning(false);
+      if (data.report?.id && data.report.id !== seenReport.current) {
+        seenReport.current = data.report.id;
+        setReportText(data.report.summary ?? "");
+        setView("report");
+        setPane("write");
       }
+      if (data.status === "investigating") window.setTimeout(poll, 1500);
+      else setRunning(false);
     }
     void poll();
     return () => {
       stop = true;
     };
-  }, [running, status, initial.id]);
+  }, [running, status]);
 
   async function start() {
     const id = investigationId();
     setRunning(true);
     setStatus("investigating");
-    const saved = await saveWorkspace({
-      id,
-      material,
-      instructions: "",
-      expectedUpdatedAt: savedAt.current,
-    });
+    setPane("sources");
+    const saved = await saveWorkspace({ id, material, instructions: "", expectedUpdatedAt: savedAt.current });
     if (!saved.ok) {
       setRunning(false);
       setStatus(initial.status || "open");
@@ -134,96 +142,82 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     });
   }
 
-  const events = readActivity(activity);
+  const events = readActivity(activity).filter((event) => LIVE.test(event.label) || event.status === "failed");
+  const current = sources.find((source) => source.id === selected) ?? sources[0] ?? null;
+  const editorValue = view === "report" ? reportText : material;
 
   return (
-    <div className="rd-workspace">
-      <div>
-        <div className="rd-save" aria-live="polite">
-          {saveLabel}
+    <div className={`rd-workspace ${pane === "sources" ? "is-sources" : "is-write"}`}>
+      <div className="rd-write">
+        <div className="rd-editor-bar">
+          <span className="rd-save" aria-live="polite">{saveLabel}</span>
+          <div className="rd-pane-switch" aria-label="Workspace">
+            <button type="button" aria-pressed={pane === "write"} onClick={() => setPane("write")}>Writing</button>
+            <button type="button" aria-pressed={pane === "sources"} onClick={() => setPane("sources")}>Sources</button>
+          </div>
+          {reportText && (
+            <div className="rd-view-switch">
+              <button type="button" aria-pressed={view === "report"} onClick={() => setView("report")}>Report</button>
+              <button type="button" aria-pressed={view === "original"} onClick={() => setView("original")}>Original</button>
+            </div>
+          )}
         </div>
-        <label className="rd-kicker" htmlFor="material">
-          Investigation
-        </label>
         <textarea
           id="material"
           className="rd-editor"
-          value={material}
-          onChange={(event) => setMaterial(event.target.value)}
-          placeholder="Paste an article, press release or report. Add a question in the same document, for example: Verify the case count."
+          value={editorValue}
+          aria-label={view === "report" ? "Research report" : "Investigation"}
+          onChange={(event) => (view === "report" ? setReportText(event.target.value) : setMaterial(event.target.value))}
+          placeholder="Paste an article, press release or report. Add the question in the same document."
         />
-        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+        <div className="rd-actions">
           <button type="button" className="rd-btn" onClick={start} disabled={running || status === "investigating"}>
-            {running || status === "investigating" ? "Research running" : "Start research"}
+            {running || status === "investigating" ? "Research running" : view === "report" ? "Research again" : "Start research"}
           </button>
           <form action={startBlankInvestigation}>
-            <button type="submit" className="rd-btn-ghost">
-              New investigation
-            </button>
+            <button type="submit" className="rd-btn-ghost">New</button>
           </form>
         </div>
-        {report && (
-          <article className="rd-panel" style={{ marginTop: 18 }}>
-            <h2>Research report</h2>
-            {report.summary.split("\n\n").map((paragraph) => (
-              <p key={paragraph.slice(0, 40)} className="rd-lead">
-                {paragraph}
-              </p>
-            ))}
-            <ul className="rd-list">
-              {report.items.map((item) => (
-                <li key={item.body} className="rd-row">
-                  <strong>{item.kind === "finding" ? "Finding" : "Next step"}</strong>
-                  <span className="rd-muted">{item.body}</span>
-                </li>
-              ))}
-            </ul>
-            {seo && (
-              <p className="rd-muted">
-                SEO provider: {seo.provider}. {seo.recommendation}
-              </p>
-            )}
-          </article>
-        )}
+        {view === "report" && <p className="rd-muted">Edits here change the report. Open Original to add a follow-up, then research again.</p>}
       </div>
-      <aside className="rd-panel">
-        <h2>Activity</h2>
-        {events.length === 0 && <p className="rd-muted">Activity appears here after you start research.</p>}
-        <ul className="rd-list">
+      <aside className="rd-live" aria-label="Live research">
+        <h2>Live research</h2>
+        {events.length === 0 && sources.length === 0 && <p className="rd-muted">Searches and sources appear here only after they happen.</p>}
+        <ul className="rd-live-log">
           {events.map((event) => {
             const href = safeHttpUrl(event.detail);
+            const word = event.status === "running" ? (LIVE.test(event.label) && /open|read|retriev/i.test(event.label) ? "Reading" : "Searching") : event.status === "failed" ? "Failed" : "Found";
             return (
               <li key={event.id}>
-                <strong>{event.label}</strong>
-                <div className={`rd-status rd-status-${event.status === "completed" ? "ok" : event.status === "failed" ? "bad" : event.status === "running" ? "warn" : "idle"}`}>
-                  {event.status === "completed" ? "Completed" : event.status === "failed" ? "Failed" : event.status === "running" ? "Running" : "Pending"}
-                  {event.at ? ` · ${new Date(event.at).toLocaleTimeString()}` : ""}
-                </div>
-                {href ? (
-                  <a href={href} target="_blank" rel="noreferrer">
-                    View source
-                  </a>
-                ) : (
-                  event.detail && <p className="rd-muted">{event.detail}</p>
-                )}
+                <span className={`rd-state is-${event.status === "failed" ? "failed" : event.status === "running" ? "reading" : "found"}`}>{word}</span>
+                <span>{event.label}</span>
+                {href ? <a href={href} target="_blank" rel="noreferrer">View source</a> : event.detail && <p className="rd-muted">{event.detail}</p>}
               </li>
             );
           })}
         </ul>
-        {sources.map((source) => {
-          const href = safeHttpUrl(source.url);
-          return (
-            <div key={source.id} className="rd-source">
-              <strong>{source.institution || source.kind}</strong>
-              <p className="rd-muted">{source.title}</p>
-              {href && (
-                <a href={href} target="_blank" rel="noreferrer">
-                  View source
-                </a>
-              )}
-            </div>
-          );
-        })}
+        <ul className="rd-live-sources">
+          {sources.map((source) => {
+            const href = safeHttpUrl(source.url);
+            const word = source.state === "viewed" ? "Viewed" : source.state === "failed" ? "Failed" : "Found";
+            return (
+              <li key={source.id}>
+                <button type="button" className={current?.id === source.id ? "is-selected" : ""} onClick={() => setSelected(source.id)}>
+                  <span className={`rd-state is-${source.state}`}>{word}</span>
+                  <strong>{source.title}</strong>
+                  <span className="rd-muted">{source.institution || "Source"}{source.publishedAt ? ` · ${source.publishedAt.slice(0, 10)}` : ""}</span>
+                </button>
+                {href && <a href={href} target="_blank" rel="noreferrer">View source</a>}
+              </li>
+            );
+          })}
+        </ul>
+        {current && (
+          <div className="rd-preview">
+            <p>{current.preview}</p>
+            {safeHttpUrl(current.url) && <a href={safeHttpUrl(current.url) ?? undefined} target="_blank" rel="noreferrer">View source</a>}
+          </div>
+        )}
       </aside>
     </div>
   );

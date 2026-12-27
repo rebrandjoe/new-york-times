@@ -2,6 +2,7 @@ import type { createResearchClient } from "./supabase-server";
 import { assessClaim, claimSentences, coveragePercent, searchTerms } from "./assess";
 import { nextInstructionTurn, readActivity, readTurns, splitWorkspace, type ActivityEvent } from "./workspace-text";
 import { liveResearch } from "./deepseek";
+import { newsroomReport } from "./newsroom-report";
 
 type Client = Awaited<ReturnType<typeof createResearchClient>>;
 
@@ -299,6 +300,8 @@ export async function runInvestigation(supabase: Client, userId: string, session
     await mark("official", "failed", error instanceof Error ? error.message : "WHO feed could not be retrieved.", 100);
   }
 
+  const readSources: { title: string; url: string | null; publishedAt: string | null }[] = [];
+  const unreadSources: { title: string; url: string | null }[] = [];
   let modelNotes = "";
   await mark("external", "running", "Starting live web search through DeepSeek.", 40);
   const live = await liveResearch({
@@ -344,7 +347,12 @@ export async function runInvestigation(supabase: Client, userId: string, session
       })
       .select("id")
       .single();
-    if (passage && source.opened) passages.push({ id: passage.id, body, title: source.title, url: source.url });
+    if (passage && source.opened) {
+      passages.push({ id: passage.id, body, title: source.title, url: source.url });
+      readSources.push({ title: source.title, url: source.url, publishedAt: source.publishedAt });
+    } else if (!source.opened) {
+      unreadSources.push({ title: source.title, url: source.url });
+    }
   }
   await mark("external", live.ok ? "completed" : "failed", live.message, 100);
 
@@ -409,25 +417,21 @@ export async function runInvestigation(supabase: Client, userId: string, session
 
   await mark("report", "running", "Writing the report from the records saved above.", 80);
   const evidenceCoverage = coveragePercent(statements.length, withPassage);
-  const stageCompletion = coveragePercent(stages.length, stages.filter((stage) => stage.status === "completed" || stage.status === "failed").length);
   const trainingNotes = [
     ...(profile ?? []).map((row) => row.principles),
     ...(training ?? []).map((row) => row.note),
   ].filter(Boolean);
-  const summary = [
-    `Evidence coverage is ${evidenceCoverage}%. That is the share of assessed sentences that were linked to a retrieved passage, not the probability that the article is true.`,
-    `Research stages finished: ${stageCompletion}%.`,
-    `Sources saved: ${passages.length}.`,
-    instructions.trim() ? `Editor instructions for this run: ${instructions.trim()}` : "No extra instructions were saved.",
-    storedClaims && storedClaims.length > 0 ? "Earlier claims and reports for this investigation were kept." : "This is the first saved report for this investigation.",
-    trainingNotes.length
-      ? `Approved training was loaded (${trainingNotes.length} item${trainingNotes.length === 1 ? "" : "s"}) and is listed as editorial context, not as evidence.`
-      : "No approved training was saved for this account.",
-    modelNotes
-      ? `Model notes, not evidence: ${modelNotes}`
-      : "No model notes were saved.",
-    "Search Console is not connected. No impressions, clicks, rankings or search volumes are reported.",
-  ].join("\n\n");
+  const summary = newsroomReport({
+    labels,
+    read: passages.map((passage) => ({
+      title: passage.title,
+      url: passage.url,
+      publishedAt: readSources.find((source) => source.url === passage.url)?.publishedAt ?? null,
+    })),
+    unread: unreadSources,
+    notes: modelNotes,
+    coverage: evidenceCoverage,
+  });
 
   const { data: report } = await supabase
     .from("research_reports")

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireResearchUser } from "./guard";
 import { isResearchSessionId, newResearchSessionId, sessionSaveAction } from "./session-id";
-import { editorText, composeEditor, keepReplacedInstructions, readTurns, retainedSource, splitWorkspace } from "./workspace-text";
+import { editorText, composeEditor, keepReplacedInstructions, readActivity, readTurns, retainedSource, splitWorkspace } from "./workspace-text";
+import { describeSources, type PanelSource } from "./panel";
 
 const MATERIAL = "desk:material";
 const INSTRUCTIONS = "desk:instructions";
@@ -20,6 +21,9 @@ export type WorkspaceData = {
   instructions: string;
   activity: string;
   updatedAt: string;
+  report: string;
+  reportId: string;
+  sources: PanelSource[];
 };
 
 async function memoryNote(
@@ -67,6 +71,9 @@ function blankWorkspace(): WorkspaceData {
     instructions: "",
     activity: "",
     updatedAt: "",
+    report: "",
+    reportId: "",
+    sources: [],
   };
 }
 
@@ -94,14 +101,22 @@ export async function loadWorkspace(sessionId?: string): Promise<WorkspaceData> 
 
   if (!session) return blankWorkspace();
 
-  const [material, instructions, activity, source, turns] = await Promise.all([
+  const [material, instructions, activity, source, turns, reportRows, sourceRows, passageRows] = await Promise.all([
     memoryNote(supabase, session.id, MATERIAL),
     memoryNote(supabase, session.id, INSTRUCTIONS),
     memoryNote(supabase, session.id, ACTIVITY),
     memoryNote(supabase, session.id, SOURCE),
     memoryNote(supabase, session.id, TURNS),
+    supabase.from("research_reports").select("id, summary").eq("session_id", session.id).order("created_at", { ascending: false }).limit(1),
+    supabase.from("research_sources").select("id, title, url, institution, published_at").eq("session_id", session.id),
+    supabase.from("research_passages").select("source_id, body, locator").eq("session_id", session.id),
   ]);
   const savedTurns = readTurns(turns?.note ?? "");
+  const report = reportRows.data?.[0] ?? null;
+  const failedUrls = readActivity(activity?.note ?? "")
+    .filter((event) => event.status === "failed")
+    .map((event) => event.detail)
+    .filter((detail) => detail.startsWith("http"));
 
   return {
     id: session.id,
@@ -116,6 +131,9 @@ export async function loadWorkspace(sessionId?: string): Promise<WorkspaceData> 
     instructions: instructions?.note ?? "",
     activity: activity?.note ?? "",
     updatedAt: session.updated_at,
+    report: report?.summary ?? "",
+    reportId: report?.id ?? "",
+    sources: describeSources(sourceRows.data ?? [], passageRows.data ?? [], failedUrls),
   };
 }
 
@@ -208,6 +226,21 @@ export async function renameInvestigation(formData: FormData) {
   const { supabase } = await requireResearchUser();
   await supabase.from("research_sessions").update({ title }).eq("id", id);
   revalidatePath("/research");
+}
+
+export async function saveReportText(input: { sessionId: string; summary: string }) {
+  if (!isResearchSessionId(input.sessionId)) return { ok: false as const, message: "The report could not be saved." };
+  const { supabase } = await requireResearchUser();
+  const { data } = await supabase
+    .from("research_reports")
+    .select("id")
+    .eq("session_id", input.sessionId)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const id = data?.[0]?.id;
+  if (!id) return { ok: false as const, message: "There is no report to save yet." };
+  const { error } = await supabase.from("research_reports").update({ summary: input.summary }).eq("id", id);
+  return error ? { ok: false as const, message: "The report could not be saved." } : { ok: true as const };
 }
 
 export async function startBlankInvestigation() {

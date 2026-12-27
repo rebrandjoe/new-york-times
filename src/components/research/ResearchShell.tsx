@@ -4,15 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { researchSignOutAction } from "@/lib/research/auth";
-import { archiveInvestigation, deleteInvestigation, renameInvestigation, startBlankInvestigation } from "@/lib/research/workspace";
+import { startBlankInvestigation } from "@/lib/research/workspace";
 import { investigationGroup } from "@/lib/research/workspace-text";
 
 const NAV = [
-  { href: "/research", label: "Research" },
-  { href: "/research/activity", label: "Activity" },
   { href: "/research/training", label: "Training" },
-  { href: "/research/reports", label: "Reports" },
-  { href: "/research/settings", label: "Settings" },
+  { href: "/research/history", label: "History" },
 ];
 
 export type InvestigationLink = {
@@ -116,26 +113,10 @@ export function ResearchShell({
                     const current = item.id === selected || (!selected && pathname === "/research" && item.id === investigations.find((row) => row.status !== "archived")?.id);
                     return (
                       <li key={item.id} className={current ? "rd-row is-current" : "rd-row"}>
-                        <Link href={`/research?session=${item.id}`}>
+                        <Link href={`/research?session=${item.id}`} onClick={() => setOpen(false)}>
                           <strong>{item.title}</strong>
                         </Link>
-                        <p className="rd-muted">
-                          {item.status} · {new Date(item.updatedAt).toLocaleString()}
-                        </p>
-                        <form action={renameInvestigation} className="rd-inline">
-                          <input type="hidden" name="id" value={item.id} />
-                          <input name="title" defaultValue={item.title} aria-label={`Rename ${item.title}`} />
-                          <button type="submit" className="rd-btn-ghost">Rename</button>
-                        </form>
-                        <form action={archiveInvestigation}>
-                          <input type="hidden" name="id" value={item.id} />
-                          <button type="submit" className="rd-btn-ghost">Archive</button>
-                        </form>
-                        <form action={deleteInvestigation} className="rd-inline">
-                          <input type="hidden" name="id" value={item.id} />
-                          <input name="confirm" placeholder="type delete" aria-label="Type delete to confirm" />
-                          <button type="submit" className="rd-btn-ghost">Delete</button>
-                        </form>
+                        <p className="rd-muted">{new Date(item.updatedAt).toLocaleDateString()}</p>
                       </li>
                     );
                   })}
