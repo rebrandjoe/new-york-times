@@ -134,11 +134,13 @@ export async function liveResearch(input: {
   for (const item of queries) {
     if (found.length >= LIMITS.sources) break;
     await input.onEvent?.(item.label, "running", item.query);
+    const question = input.instructions.trim().slice(0, 1000);
     const response = await deepseekFetch(fetchImpl, SEARCH_URL, key, {
+      type: "text",
       query: item.query,
       count: LIMITS.results,
       need_content: true,
-      ori_question: input.instructions.slice(0, 1000),
+      ...(question ? { ori_question: question } : {}),
     }, LIMITS.searchMs);
     if (!response.ok) {
       log.push({ ...item, status: "failed", detail: response.message });
@@ -257,7 +259,12 @@ async function deepseekFetch(
         return { ok: false, status: 402, message: BALANCE_MESSAGE };
       }
       if (response.ok) return { ok: true, status: response.status, body: text };
-      message = response.status === 429 ? "DeepSeek rate limit reached. The search was not retried indefinitely." : `DeepSeek returned HTTP ${response.status}.`;
+      const detail = extractError(text);
+      message = response.status === 429
+        ? "DeepSeek rate limit reached. The search was not retried indefinitely."
+        : detail
+          ? `DeepSeek returned HTTP ${response.status}: ${detail}`
+          : `DeepSeek returned HTTP ${response.status}.`;
       if (response.status !== 429 && response.status < 500) return { ok: false, status: response.status, message };
     } catch (error) {
       message = error instanceof Error && error.name === "TimeoutError" ? "The DeepSeek request timed out." : "The DeepSeek request failed.";
@@ -268,6 +275,16 @@ async function deepseekFetch(
 
 function redact(text: string, key: string) {
   return key ? text.split(key).join("[redacted]") : text;
+}
+
+function extractError(text: string) {
+  try {
+    const parsed = JSON.parse(text) as { error?: { message?: string } };
+    const message = parsed.error?.message?.trim();
+    return message ? message.slice(0, 240) : "";
+  } catch {
+    return text.trim().slice(0, 240);
+  }
 }
 
 function httpUrl(value: string | undefined) {

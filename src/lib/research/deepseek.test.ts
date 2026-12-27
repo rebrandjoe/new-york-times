@@ -111,3 +111,20 @@ test("queries name the institutions being searched and stay within the cap", () 
   assert.match(queries[0]?.query ?? "", /site:health\.go\.ke/);
   assert.match(queries[0]?.query ?? "", /site:africacdc\.org/);
 });
+
+test("a search with no instructions sends type text and omits an empty ori_question", async () => {
+  let body = "";
+  await liveResearch({
+    material: "malaria cases in ghana",
+    instructions: "",
+    training: [],
+    apiKey: "test-key-not-real",
+    fetchImpl: (async (_url, init) => {
+      body = String(init?.body ?? "");
+      return new Response(JSON.stringify({ results: [] }), { status: 200 });
+    }) as typeof fetch,
+  });
+  const parsed = JSON.parse(body) as { type?: string; ori_question?: string };
+  assert.equal(parsed.type, "text");
+  assert.equal("ori_question" in parsed, false);
+});
