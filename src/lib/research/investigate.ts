@@ -1,6 +1,6 @@
 import type { createResearchClient } from "./supabase-server";
 import { assessClaim, claimSentences, coveragePercent, searchTerms } from "./assess";
-import { splitWorkspace } from "./workspace-text";
+import { nextInstructionTurn, readActivity, readTurns, splitWorkspace, type ActivityEvent } from "./workspace-text";
 
 type Client = Awaited<ReturnType<typeof createResearchClient>>;
 
@@ -15,6 +15,8 @@ export type Stage = {
 const ACTIVITY = "desk:activity";
 const MATERIAL = "desk:material";
 const INSTRUCTIONS = "desk:instructions";
+const SOURCE = "desk:source";
+const TURNS = "desk:turns";
 
 async function note(supabase: Client, sessionId: string, topic: string) {
   const { data } = await supabase
@@ -26,14 +28,6 @@ async function note(supabase: Client, sessionId: string, topic: string) {
     .limit(1);
   return data?.[0] ?? null;
 }
-
-export type ActivityEvent = {
-  id: string;
-  label: string;
-  status: "pending" | "running" | "completed" | "failed";
-  detail: string;
-  at: string;
-};
 
 async function writeActivity(supabase: Client, userId: string, sessionId: string, stages: Stage[], events: ActivityEvent[]) {
   const payload = JSON.stringify({ updatedAt: new Date().toISOString(), stages, events });
@@ -108,7 +102,7 @@ export async function runInvestigation(supabase: Client, userId: string, session
     { id: "claims", label: "Checking claims against retrieved text", status: "queued", detail: "", progress: 0 },
     { id: "report", label: "Preparing the research report", status: "queued", detail: "", progress: 0 },
   ];
-  const events: ActivityEvent[] = [];
+  const events: ActivityEvent[] = readActivity((await note(supabase, sessionId, ACTIVITY))?.note ?? "");
   const mark = async (id: string, status: Stage["status"], detail: string, progress: number) => {
     const stage = stages.find((item) => item.id === id);
     if (!stage) return;
@@ -134,9 +128,23 @@ export async function runInvestigation(supabase: Client, userId: string, session
 
   const storedMaterial = (await note(supabase, sessionId, MATERIAL))?.note ?? "";
   const storedInstructions = (await note(supabase, sessionId, INSTRUCTIONS))?.note ?? "";
+  const storedSource = (await note(supabase, sessionId, SOURCE))?.note ?? "";
   const split = splitWorkspace(storedMaterial);
-  const material = split.source.length >= 40 ? split.source : storedMaterial;
+  const material = split.source.length >= 40 ? split.source : storedSource.length >= 40 ? storedSource : storedMaterial;
   const instructions = [storedInstructions, split.instructions].filter(Boolean).join("\n");
+  const turnRecord = await note(supabase, sessionId, TURNS);
+  const turns = nextInstructionTurn(readTurns(turnRecord?.note ?? ""), instructions);
+  const turnPayload = JSON.stringify(turns);
+  if (turnRecord) {
+    if (turnRecord.note !== turnPayload) await supabase.from("editorial_memory").update({ note: turnPayload }).eq("id", turnRecord.id);
+  } else if (turns.length > 0) {
+    await supabase.from("editorial_memory").insert({
+      owner_id: userId,
+      session_id: sessionId,
+      topic: TURNS,
+      note: turnPayload,
+    });
+  }
   const { data: training } = await supabase
     .from("editorial_memory")
     .select("topic, note")
@@ -154,12 +162,18 @@ export async function runInvestigation(supabase: Client, userId: string, session
   const terms = searchTerms(`${material} ${instructions}`, 8);
   const query = terms.slice(0, 4).join(" ");
 
-  await supabase.from("research_report_items").delete().eq("session_id", sessionId);
-  await supabase.from("research_reports").delete().eq("session_id", sessionId);
-  await supabase.from("research_claims").delete().eq("session_id", sessionId);
-  await supabase.from("research_sources").delete().eq("session_id", sessionId);
-
-  const passages: { id: string; body: string; title: string; url: string }[] = [];
+  const [{ data: storedSources }, { data: storedPassages }, { data: storedClaims }] = await Promise.all([
+    supabase.from("research_sources").select("id, title, url").eq("session_id", sessionId),
+    supabase.from("research_passages").select("id, body, source_id").eq("session_id", sessionId),
+    supabase.from("research_claims").select("statement, position").eq("session_id", sessionId),
+  ]);
+  const knownUrls = new Set((storedSources ?? []).map((source) => source.url).filter((url): url is string => Boolean(url)));
+  const passages: { id: string; body: string; title: string; url: string }[] = (storedPassages ?? []).map((passage) => {
+    const source = (storedSources ?? []).find((item) => item.id === passage.source_id);
+    return { id: passage.id, body: passage.body, title: source?.title ?? "", url: source?.url ?? "" };
+  });
+  const seenClaims = new Set((storedClaims ?? []).map((claim) => claim.statement));
+  let claimPosition = (storedClaims ?? []).reduce((max, claim) => Math.max(max, claim.position), -1) + 1;
 
   await mark("archive", "running", `Query: ${query || "none"}.`, 20);
   try {
@@ -170,6 +184,10 @@ export async function runInvestigation(supabase: Client, userId: string, session
       await mark("archive", "completed", "The public search page returned no article links for this query.", 100);
     } else {
       for (const link of chosen) {
+        if (knownUrls.has(link.url)) {
+          await noteEvent("Archived article already saved", "completed", link.url);
+          continue;
+        }
         await noteEvent("Opening archived article", "running", link.url);
         let body = "";
         try {
@@ -205,7 +223,10 @@ export async function runInvestigation(supabase: Client, userId: string, session
           })
           .select("id")
           .single();
-        if (passage) passages.push({ id: passage.id, body, title: link.title, url: link.url });
+        if (passage) {
+          passages.push({ id: passage.id, body, title: link.title, url: link.url });
+          knownUrls.add(link.url);
+        }
       }
       await mark("archive", "completed", `Retrieved ${chosen.length} Mmwa Health Network article listing${chosen.length === 1 ? "" : "s"}.`, 100);
     }
@@ -221,6 +242,10 @@ export async function runInvestigation(supabase: Client, userId: string, session
       .filter((item) => item.score > 0)
       .slice(0, 3);
     for (const item of items) {
+      if (knownUrls.has(item.url)) {
+        await noteEvent("Official source already saved", "completed", item.url);
+        continue;
+      }
       await noteEvent("Retrieving official source", "running", item.url);
       let body = item.title;
       try {
@@ -256,7 +281,10 @@ export async function runInvestigation(supabase: Client, userId: string, session
         })
         .select("id")
         .single();
-      if (passage) passages.push({ id: passage.id, body, title: item.title, url: item.url });
+      if (passage) {
+        passages.push({ id: passage.id, body, title: item.title, url: item.url });
+        knownUrls.add(item.url);
+      }
     }
     await mark(
       "official",
@@ -278,17 +306,19 @@ export async function runInvestigation(supabase: Client, userId: string, session
   );
 
   await mark("claims", "running", "Comparing sentences in the pasted material with retrieved passages.", 60);
-  const statements = claimSentences(material, 6);
+  const statements = claimSentences(material, 6).filter((statement) => !seenClaims.has(statement));
   let withPassage = 0;
   const labels: string[] = [];
-  for (const [index, statement] of statements.entries()) {
+  for (const statement of statements) {
     const decision = assessClaim(statement, passages.map((passage) => passage.body));
     const { data: claim } = await supabase
       .from("research_claims")
-      .insert({ owner_id: userId, session_id: sessionId, statement, position: index })
+      .insert({ owner_id: userId, session_id: sessionId, statement, position: claimPosition })
       .select("id")
       .single();
     if (!claim) continue;
+    claimPosition += 1;
+    seenClaims.add(statement);
     const initial = decision.status === "supported" ? "unverified" : decision.status;
     const { data: assessment } = await supabase
       .from("claim_assessments")
@@ -345,7 +375,8 @@ export async function runInvestigation(supabase: Client, userId: string, session
     `Evidence coverage is ${evidenceCoverage}%. That is the share of assessed sentences that were linked to a retrieved passage, not the probability that the article is true.`,
     `Research stages finished: ${stageCompletion}%.`,
     `Sources saved: ${passages.length}.`,
-    instructions.trim() ? `Editor instructions: ${instructions.trim()}` : "No extra instructions were saved.",
+    instructions.trim() ? `Editor instructions for this run: ${instructions.trim()}` : "No extra instructions were saved.",
+    storedClaims && storedClaims.length > 0 ? "Earlier claims and reports for this investigation were kept." : "This is the first saved report for this investigation.",
     trainingNotes.length
       ? `Approved training was loaded (${trainingNotes.length} item${trainingNotes.length === 1 ? "" : "s"}) and is listed as editorial context, not as evidence.`
       : "No approved training was saved for this account.",

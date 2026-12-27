@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireResearchUser } from "./guard";
 import { isResearchSessionId, newResearchSessionId, sessionSaveAction } from "./session-id";
-import { editorText, splitWorkspace } from "./workspace-text";
+import { editorText, composeEditor, keepReplacedInstructions, readTurns, retainedSource, splitWorkspace } from "./workspace-text";
 
 const MATERIAL = "desk:material";
 const INSTRUCTIONS = "desk:instructions";
+const SOURCE = "desk:source";
+const TURNS = "desk:turns";
 const ACTIVITY = "desk:activity";
 
 export type WorkspaceData = {
@@ -92,17 +94,25 @@ export async function loadWorkspace(sessionId?: string): Promise<WorkspaceData> 
 
   if (!session) return blankWorkspace();
 
-  const [material, instructions, activity] = await Promise.all([
+  const [material, instructions, activity, source, turns] = await Promise.all([
     memoryNote(supabase, session.id, MATERIAL),
     memoryNote(supabase, session.id, INSTRUCTIONS),
     memoryNote(supabase, session.id, ACTIVITY),
+    memoryNote(supabase, session.id, SOURCE),
+    memoryNote(supabase, session.id, TURNS),
   ]);
+  const savedTurns = readTurns(turns?.note ?? "");
 
   return {
     id: session.id,
     title: session.title,
     status: session.status,
-    material: editorText(material?.note ?? "", instructions?.note ?? ""),
+    material: composeEditor({
+      material: editorText(material?.note ?? "", instructions?.note ?? ""),
+      source: source?.note ?? "",
+      instructions: instructions?.note ?? "",
+      turns: savedTurns,
+    }),
     instructions: instructions?.note ?? "",
     activity: activity?.note ?? "",
     updatedAt: session.updated_at,
@@ -121,6 +131,13 @@ export async function saveWorkspace(input: {
 
   const { supabase, user } = await requireResearchUser();
   const parts = splitWorkspace(input.material);
+  const [storedSource, storedInstructions, storedTurns] = await Promise.all([
+    memoryNote(supabase, input.id, SOURCE),
+    memoryNote(supabase, input.id, INSTRUCTIONS),
+    memoryNote(supabase, input.id, TURNS),
+  ]);
+  const source = retainedSource(storedSource?.note ?? "", parts.source);
+  const turns = keepReplacedInstructions(readTurns(storedTurns?.note ?? ""), storedInstructions?.note ?? "", input.material);
   const { data: existing, error: readError } = await supabase
     .from("research_sessions")
     .select("id, title, updated_at")
@@ -175,8 +192,12 @@ export async function saveWorkspace(input: {
 
   const materialError = await upsertMemory(supabase, user.id, input.id, MATERIAL, input.material);
   if (materialError) return { ok: false, message: "Save failed. The article text was not stored." };
+  const sourceError = await upsertMemory(supabase, user.id, input.id, SOURCE, source);
+  if (sourceError) return { ok: false, message: "Save failed. The source text was not stored." };
   const instructionError = await upsertMemory(supabase, user.id, input.id, INSTRUCTIONS, parts.instructions);
   if (instructionError) return { ok: false, message: "Save failed. The instructions were not stored." };
+  const turnError = await upsertMemory(supabase, user.id, input.id, TURNS, JSON.stringify(turns));
+  if (turnError) return { ok: false, message: "Save failed. The instruction history was not stored." };
   return { ok: true, id: input.id, savedAt };
 }
 

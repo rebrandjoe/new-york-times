@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(1),
     supabase.from("research_sources").select("id, title, url, institution, kind, retrieved_at").eq("session_id", sessionId),
-    supabase.from("research_reports").select("id, summary, created_at").eq("session_id", sessionId).limit(1),
+    supabase.from("research_reports").select("id, summary, created_at").eq("session_id", sessionId).order("created_at", { ascending: false }).limit(1),
   ]);
   if (!session) return Response.json({ ok: false }, { status: 404 });
   const reportRow = report?.[0] ?? null;
