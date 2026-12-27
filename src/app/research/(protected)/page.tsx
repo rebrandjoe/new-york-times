@@ -11,5 +11,5 @@ type Props = { searchParams: Promise<{ session?: string }> };
 export default async function ResearchDeskPage({ searchParams }: Props) {
   const params = await searchParams;
   const workspace = await loadWorkspace(params.session);
-  return <ResearchWorkspace initial={workspace} />;
+  return <ResearchWorkspace key={workspace.id || "blank"} initial={workspace} />;
 }

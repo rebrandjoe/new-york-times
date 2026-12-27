@@ -1,4 +1,4 @@
-import { addApprovedTraining, removeTraining, saveTrainingProfile } from "@/lib/research/training";
+import { addApprovedTraining, removeTraining, saveNamedTraining, saveTrainingProfile, updateTraining } from "@/lib/research/training";
 import { requireResearchUser } from "@/lib/research/guard";
 
 export const metadata = { title: "Training | Research Desk" };
@@ -26,6 +26,22 @@ export default async function TrainingPage() {
           Save instructions
         </button>
       </form>
+      <form action={saveNamedTraining} className="rd-form">
+        <input type="hidden" name="topic" value="training-approved:Source preferences" />
+        <label>
+          Source preferences
+          <textarea name="note" rows={4} defaultValue={(notes ?? []).find((note) => note.topic === "training-approved:Source preferences")?.note ?? ""} />
+        </label>
+        <button className="rd-btn" type="submit">Save source preferences</button>
+      </form>
+      <form action={saveNamedTraining} className="rd-form">
+        <input type="hidden" name="topic" value="training-approved:Fact-checking rules" />
+        <label>
+          Fact-checking rules
+          <textarea name="note" rows={4} defaultValue={(notes ?? []).find((note) => note.topic === "training-approved:Fact-checking rules")?.note ?? ""} />
+        </label>
+        <button className="rd-btn" type="submit">Save fact-checking rules</button>
+      </form>
       <form action={addApprovedTraining} className="rd-form">
         <label>
           Example title
@@ -42,8 +58,14 @@ export default async function TrainingPage() {
       <ul className="rd-list">
         {(notes ?? []).map((note) => (
           <li key={note.id} className="rd-row">
-            <strong>{note.topic.replace("training-approved:", "")}</strong>
-            <p className="rd-muted">{note.note}</p>
+            <form action={updateTraining} className="rd-form">
+              <input type="hidden" name="id" value={note.id} />
+              <label>
+                {note.topic.replace("training-approved:", "")}
+                <textarea name="note" rows={4} defaultValue={note.note} />
+              </label>
+              <button className="rd-btn" type="submit">Save edit</button>
+            </form>
             <form action={removeTraining}>
               <input type="hidden" name="id" value={note.id} />
               <button className="rd-btn-ghost" type="submit">

@@ -1,5 +1,6 @@
 import type { createResearchClient } from "./supabase-server";
 import { assessClaim, claimSentences, coveragePercent, searchTerms } from "./assess";
+import { splitWorkspace } from "./workspace-text";
 
 type Client = Awaited<ReturnType<typeof createResearchClient>>;
 
@@ -26,8 +27,16 @@ async function note(supabase: Client, sessionId: string, topic: string) {
   return data?.[0] ?? null;
 }
 
-async function writeActivity(supabase: Client, userId: string, sessionId: string, stages: Stage[]) {
-  const payload = JSON.stringify({ updatedAt: new Date().toISOString(), stages });
+export type ActivityEvent = {
+  id: string;
+  label: string;
+  status: "pending" | "running" | "completed" | "failed";
+  detail: string;
+  at: string;
+};
+
+async function writeActivity(supabase: Client, userId: string, sessionId: string, stages: Stage[], events: ActivityEvent[]) {
+  const payload = JSON.stringify({ updatedAt: new Date().toISOString(), stages, events });
   const existing = await note(supabase, sessionId, ACTIVITY);
   if (existing) {
     await supabase.from("editorial_memory").update({ note: payload }).eq("id", existing.id);
@@ -99,20 +108,35 @@ export async function runInvestigation(supabase: Client, userId: string, session
     { id: "claims", label: "Checking claims against retrieved text", status: "queued", detail: "", progress: 0 },
     { id: "report", label: "Preparing the research report", status: "queued", detail: "", progress: 0 },
   ];
+  const events: ActivityEvent[] = [];
   const mark = async (id: string, status: Stage["status"], detail: string, progress: number) => {
     const stage = stages.find((item) => item.id === id);
     if (!stage) return;
     stage.status = status;
     stage.detail = detail;
     stage.progress = progress;
-    await writeActivity(supabase, userId, sessionId, stages);
+    events.push({
+      id: crypto.randomUUID(),
+      label: stage.label,
+      status: status === "queued" ? "pending" : status,
+      detail,
+      at: new Date().toISOString(),
+    });
+    await writeActivity(supabase, userId, sessionId, stages, events);
+  };
+  const noteEvent = async (label: string, status: ActivityEvent["status"], detail: string) => {
+    events.push({ id: crypto.randomUUID(), label, status, detail, at: new Date().toISOString() });
+    await writeActivity(supabase, userId, sessionId, stages, events);
   };
 
   await supabase.from("research_sessions").update({ status: "investigating" }).eq("id", sessionId);
   await mark("read", "running", "Loading the saved article and instructions.", 10);
 
-  const material = (await note(supabase, sessionId, MATERIAL))?.note ?? "";
-  const instructions = (await note(supabase, sessionId, INSTRUCTIONS))?.note ?? "";
+  const storedMaterial = (await note(supabase, sessionId, MATERIAL))?.note ?? "";
+  const storedInstructions = (await note(supabase, sessionId, INSTRUCTIONS))?.note ?? "";
+  const split = splitWorkspace(storedMaterial);
+  const material = split.source.length >= 40 ? split.source : storedMaterial;
+  const instructions = [storedInstructions, split.instructions].filter(Boolean).join("\n");
   const { data: training } = await supabase
     .from("editorial_memory")
     .select("topic, note")
@@ -146,11 +170,14 @@ export async function runInvestigation(supabase: Client, userId: string, session
       await mark("archive", "completed", "The public search page returned no article links for this query.", 100);
     } else {
       for (const link of chosen) {
+        await noteEvent("Opening archived article", "running", link.url);
         let body = "";
         try {
           body = stripHtml(await fetchText(link.url)).slice(0, 1200);
-        } catch {
+          await noteEvent("Opening archived article", body.startsWith("This page could not") ? "failed" : "completed", link.url);
+        } catch (error) {
           body = "This page could not be retrieved in full. Only the search listing was available.";
+          await noteEvent("Opening archived article", "failed", error instanceof Error ? error.message : link.url);
         }
         const { data: source } = await supabase
           .from("research_sources")
@@ -194,11 +221,14 @@ export async function runInvestigation(supabase: Client, userId: string, session
       .filter((item) => item.score > 0)
       .slice(0, 3);
     for (const item of items) {
+      await noteEvent("Retrieving official source", "running", item.url);
       let body = item.title;
       try {
         body = stripHtml(await fetchText(item.url)).slice(0, 1200) || item.title;
-      } catch {
+        await noteEvent("Retrieving official source", "completed", item.url);
+      } catch (error) {
         body = `The WHO page could not be retrieved in full. Listing title: ${item.title}`;
+        await noteEvent("Retrieving official source", "failed", error instanceof Error ? error.message : item.url);
       }
       const { data: source } = await supabase
         .from("research_sources")
@@ -242,7 +272,7 @@ export async function runInvestigation(supabase: Client, userId: string, session
 
   await mark(
     "external",
-    "completed",
+    "failed",
     "No external news search provider is configured on this deployment. Reuters, AP and other publications were not searched, and no results were invented.",
     100
   );

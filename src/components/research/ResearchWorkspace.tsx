@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveWorkspace, startBlankInvestigation } from "@/lib/research/workspace";
 import type { WorkspaceData } from "@/lib/research/workspace";
+import { readActivity, safeHttpUrl } from "@/lib/research/workspace-text";
 
 type Source = { id: string; title: string; url: string | null; institution: string | null; kind: string };
 type Report = { summary: string; items: { kind: string; body: string }[] } | null;
@@ -11,8 +12,7 @@ type Seo = { provider: string; subject: string; recommendation: string | null; m
 
 export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [material, setMaterial] = useState(initial.material);
-  const [instructions, setInstructions] = useState(initial.instructions);
-  const [saveLabel, setSaveLabel] = useState(initial.material || initial.instructions ? "Saved." : "");
+  const [saveLabel, setSaveLabel] = useState(initial.material ? "Saved." : "");
   const [activity, setActivity] = useState(initial.activity);
   const [status, setStatus] = useState(initial.status);
   const [sources, setSources] = useState<Source[]>([]);
@@ -42,10 +42,8 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     if (!id || localStorage.getItem(`rd-dirty-${id}`) !== "1") return;
     if (!initial.id) draftId.current = id;
     const savedMaterial = localStorage.getItem(`rd-material-${id}`);
-    const savedInstructions = localStorage.getItem(`rd-instructions-${id}`);
     const handle = window.setTimeout(() => {
       if (savedMaterial != null) setMaterial(savedMaterial);
-      if (savedInstructions != null) setInstructions(savedInstructions);
       setSaveLabel("Save failed — recovered text is still in this browser.");
     }, 0);
     return () => window.clearTimeout(handle);
@@ -59,13 +57,12 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     const id = investigationId();
     const handle = window.setTimeout(async () => {
       localStorage.setItem(`rd-material-${id}`, material);
-      localStorage.setItem(`rd-instructions-${id}`, instructions);
       localStorage.setItem(`rd-dirty-${id}`, "1");
       setSaveLabel("Saving...");
       const payload = {
         id,
         material,
-        instructions,
+        instructions: "",
         expectedUpdatedAt: savedAt.current,
       };
       let result = await saveWorkspace(payload);
@@ -87,7 +84,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       }
     }, 800);
     return () => window.clearTimeout(handle);
-  }, [material, instructions, initial.id, router]);
+  }, [material, initial.id, router]);
 
   useEffect(() => {
     if (!running && status !== "investigating") return;
@@ -120,7 +117,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     const saved = await saveWorkspace({
       id,
       material,
-      instructions,
+      instructions: "",
       expectedUpdatedAt: savedAt.current,
     });
     if (!saved.ok) {
@@ -137,12 +134,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     });
   }
 
-  let stages: { id: string; label: string; status: string; detail: string; progress: number }[] = [];
-  try {
-    stages = JSON.parse(activity).stages ?? [];
-  } catch {
-    stages = [];
-  }
+  const events = readActivity(activity);
 
   return (
     <div className="rd-workspace">
@@ -158,17 +150,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
           className="rd-editor"
           value={material}
           onChange={(event) => setMaterial(event.target.value)}
-          placeholder="Paste an article, research paper, announcement or enter a health topic you want to investigate..."
-        />
-        <label className="rd-kicker" htmlFor="instructions">
-          Instructions
-        </label>
-        <textarea
-          id="instructions"
-          className="rd-instructions"
-          value={instructions}
-          onChange={(event) => setInstructions(event.target.value)}
-          placeholder="What would you like me to do with this material?"
+          placeholder="Paste an article, press release or report. Add a question in the same document, for example: Verify the case count."
         />
         <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
           <button type="button" className="rd-btn" onClick={start} disabled={running || status === "investigating"}>
@@ -206,30 +188,42 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       </div>
       <aside className="rd-panel">
         <h2>Activity</h2>
-        {stages.length === 0 && <p className="rd-muted">Activity appears here after you start research.</p>}
+        {events.length === 0 && <p className="rd-muted">Activity appears here after you start research.</p>}
         <ul className="rd-list">
-          {stages.map((stage) => (
-            <li key={stage.id}>
-              <strong>{stage.label}</strong>
-              <div className={`rd-status rd-status-${stage.status === "completed" ? "ok" : stage.status === "failed" ? "bad" : stage.status === "running" ? "warn" : "idle"}`}>
-                {stage.status === "completed" ? "Completed" : stage.status === "failed" ? "Failed" : stage.status === "running" ? "In progress" : "Waiting"}
-                {stage.status === "running" || stage.status === "completed" ? ` · ${stage.progress}%` : ""}
-              </div>
-              {stage.detail && <p className="rd-muted">{stage.detail}</p>}
-            </li>
-          ))}
+          {events.map((event) => {
+            const href = safeHttpUrl(event.detail);
+            return (
+              <li key={event.id}>
+                <strong>{event.label}</strong>
+                <div className={`rd-status rd-status-${event.status === "completed" ? "ok" : event.status === "failed" ? "bad" : event.status === "running" ? "warn" : "idle"}`}>
+                  {event.status === "completed" ? "Completed" : event.status === "failed" ? "Failed" : event.status === "running" ? "Running" : "Pending"}
+                  {event.at ? ` · ${new Date(event.at).toLocaleTimeString()}` : ""}
+                </div>
+                {href ? (
+                  <a href={href} target="_blank" rel="noreferrer">
+                    View source
+                  </a>
+                ) : (
+                  event.detail && <p className="rd-muted">{event.detail}</p>
+                )}
+              </li>
+            );
+          })}
         </ul>
-        {sources.map((source) => (
-          <div key={source.id} className="rd-source">
-            <strong>{source.institution || source.kind}</strong>
-            <p className="rd-muted">{source.title}</p>
-            {source.url && (
-              <a href={source.url} target="_blank" rel="noreferrer">
-                View source
-              </a>
-            )}
-          </div>
-        ))}
+        {sources.map((source) => {
+          const href = safeHttpUrl(source.url);
+          return (
+            <div key={source.id} className="rd-source">
+              <strong>{source.institution || source.kind}</strong>
+              <p className="rd-muted">{source.title}</p>
+              {href && (
+                <a href={href} target="_blank" rel="noreferrer">
+                  View source
+                </a>
+              )}
+            </div>
+          );
+        })}
       </aside>
     </div>
   );

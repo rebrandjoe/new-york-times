@@ -15,6 +15,15 @@ export default async function ResearchSettingsPage() {
         website sign-out.
       </p>
       <section className="rd-panel" style={{ marginTop: 18, maxWidth: 640 }}>
+        <h2>What this desk can reach</h2>
+        <ul className="rd-list">
+          <li>The public JosephMmwa.com search page and up to three article pages.</li>
+          <li>The WHO English news feed.</li>
+          <li>No external news search provider is configured.</li>
+          <li>Search Console is not connected, so no traffic figures are shown.</li>
+        </ul>
+      </section>
+      <section className="rd-panel" style={{ marginTop: 18, maxWidth: 640 }}>
         <h2>Signed in</h2>
         <p className="rd-muted" style={{ marginTop: 8 }}>
           {user.email}
