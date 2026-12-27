@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { ResearchAuthState } from "./auth-state";
 import { requireResearchUser } from "./guard";
+import { newResearchSessionId } from "./session-id";
 
 function httpUrl(value: string): string | null {
   if (!value) return null;
@@ -28,10 +29,13 @@ export async function createResearchSessionAction(
     return { status: "error", message: "The seed link must start with http:// or https://." };
   }
 
-  const { supabase } = await requireResearchUser();
+  const { supabase, user } = await requireResearchUser();
   const { data, error } = await supabase
     .from("research_sessions")
     .insert({
+      id: newResearchSessionId(),
+      owner_id: user.id,
+      owner_email: user.email ?? "",
       title,
       topic: topic || null,
       seed_url: seed ? httpUrl(seed) : null,

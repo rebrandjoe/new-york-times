@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { saveWorkspace, startBlankInvestigation } from "@/lib/research/workspace";
 import type { WorkspaceData } from "@/lib/research/workspace";
 
@@ -19,11 +20,29 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [seo, setSeo] = useState<Seo>(null);
   const [running, setRunning] = useState(false);
   const skipFirstSave = useRef(true);
+  const draftId = useRef(initial.id);
+  const savedAt = useRef(initial.updatedAt);
+  const router = useRouter();
+
+  function investigationId() {
+    if (draftId.current) return draftId.current;
+    const stored = sessionStorage.getItem("rd-draft-id");
+    if (stored) {
+      draftId.current = stored;
+      return stored;
+    }
+    const created = crypto.randomUUID();
+    draftId.current = created;
+    sessionStorage.setItem("rd-draft-id", created);
+    return created;
+  }
 
   useEffect(() => {
-    if (localStorage.getItem(`rd-dirty-${initial.id}`) !== "1") return;
-    const savedMaterial = localStorage.getItem(`rd-material-${initial.id}`);
-    const savedInstructions = localStorage.getItem(`rd-instructions-${initial.id}`);
+    const id = initial.id || sessionStorage.getItem("rd-draft-id") || "";
+    if (!id || localStorage.getItem(`rd-dirty-${id}`) !== "1") return;
+    if (!initial.id) draftId.current = id;
+    const savedMaterial = localStorage.getItem(`rd-material-${id}`);
+    const savedInstructions = localStorage.getItem(`rd-instructions-${id}`);
     const handle = window.setTimeout(() => {
       if (savedMaterial != null) setMaterial(savedMaterial);
       if (savedInstructions != null) setInstructions(savedInstructions);
@@ -37,32 +56,44 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       skipFirstSave.current = false;
       return;
     }
+    const id = investigationId();
     const handle = window.setTimeout(async () => {
-      localStorage.setItem(`rd-material-${initial.id}`, material);
-      localStorage.setItem(`rd-instructions-${initial.id}`, instructions);
-      localStorage.setItem(`rd-dirty-${initial.id}`, "1");
+      localStorage.setItem(`rd-material-${id}`, material);
+      localStorage.setItem(`rd-instructions-${id}`, instructions);
+      localStorage.setItem(`rd-dirty-${id}`, "1");
       setSaveLabel("Saving...");
-      let result = await saveWorkspace({ id: initial.id, material, instructions });
-      if (!result.ok) {
+      const payload = {
+        id,
+        material,
+        instructions,
+        expectedUpdatedAt: savedAt.current,
+      };
+      let result = await saveWorkspace(payload);
+      if (!result.ok && !result.stale) {
         setSaveLabel("Save failed — retrying.");
-        result = await saveWorkspace({ id: initial.id, material, instructions });
+        result = await saveWorkspace({ ...payload, expectedUpdatedAt: savedAt.current });
       }
       if (result.ok) {
-        localStorage.setItem(`rd-dirty-${initial.id}`, "0");
+        savedAt.current = result.savedAt;
+        localStorage.setItem(`rd-dirty-${id}`, "0");
+        if (!initial.id) {
+          sessionStorage.removeItem("rd-draft-id");
+          router.replace(`/research?session=${id}`);
+        }
         const time = new Date(result.savedAt).toLocaleTimeString();
         setSaveLabel(`Saved. Last saved at ${time}.`);
       } else {
-        setSaveLabel("Save failed — retrying.");
+        setSaveLabel(result.stale ? result.message : "Save failed — retrying.");
       }
     }, 800);
     return () => window.clearTimeout(handle);
-  }, [material, instructions, initial.id]);
+  }, [material, instructions, initial.id, router]);
 
   useEffect(() => {
     if (!running && status !== "investigating") return;
     let stop = false;
     async function poll() {
-      const response = await fetch(`/api/research/state?session=${initial.id}`);
+      const response = await fetch(`/api/research/state?session=${investigationId()}`);
       if (!response.ok || stop) return;
       const data = await response.json();
       setStatus(data.status);
@@ -83,13 +114,26 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   }, [running, status, initial.id]);
 
   async function start() {
+    const id = investigationId();
     setRunning(true);
     setStatus("investigating");
-    await saveWorkspace({ id: initial.id, material, instructions });
+    const saved = await saveWorkspace({
+      id,
+      material,
+      instructions,
+      expectedUpdatedAt: savedAt.current,
+    });
+    if (!saved.ok) {
+      setRunning(false);
+      setStatus(initial.status || "open");
+      setSaveLabel(saved.message);
+      return;
+    }
+    savedAt.current = saved.savedAt;
     await fetch("/api/research/run", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ sessionId: initial.id }),
+      body: JSON.stringify({ sessionId: id }),
     });
   }
 
