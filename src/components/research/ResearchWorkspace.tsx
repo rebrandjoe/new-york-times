@@ -9,6 +9,22 @@ import { readActivity, safeHttpUrl } from "@/lib/research/workspace-text";
 
 const LIVE = /search|source|open|retriev|read|page|who|deepseek/i;
 
+function urlsIn(detail: string) {
+  return (detail.match(/https?:\/\/[^\s)]+/g) ?? [])
+    .map((value) => safeHttpUrl(value))
+    .filter((value): value is string => Boolean(value));
+}
+
+function activityWord(label: string, status: string) {
+  if (/research incomplete/i.test(label)) return "Research incomplete";
+  if (/research completed/i.test(label)) return "Research completed";
+  if (status === "failed") return "Search failed";
+  if (status === "running" && /open|read|retriev/i.test(label)) return "Reading source";
+  if (status === "running") return "Searching";
+  if (status === "completed" && /retriev|viewed|page/i.test(label)) return "Source viewed";
+  return "Results found";
+}
+
 export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [material, setMaterial] = useState(initial.material);
   const [reportText, setReportText] = useState(initial.report);
@@ -142,7 +158,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     });
   }
 
-  const events = readActivity(activity).filter((event) => LIVE.test(event.label) || event.status === "failed");
+  const events = readActivity(activity).filter((event) => LIVE.test(event.label) || event.status === "failed" || /research (in)?complete/i.test(event.label));
   const current = sources.find((source) => source.id === selected) ?? sources[0] ?? null;
   const editorValue = view === "report" ? reportText : material;
 
@@ -185,13 +201,18 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
         {events.length === 0 && sources.length === 0 && <p className="rd-muted">Searches and sources appear here only after they happen.</p>}
         <ul className="rd-live-log">
           {events.map((event) => {
-            const href = safeHttpUrl(event.detail);
-            const word = event.status === "running" ? (LIVE.test(event.label) && /open|read|retriev/i.test(event.label) ? "Reading" : "Searching") : event.status === "failed" ? "Failed" : "Found";
+            const links = urlsIn(event.detail);
+            const word = activityWord(event.label, event.status);
             return (
               <li key={event.id}>
-                <span className={`rd-state is-${event.status === "failed" ? "failed" : event.status === "running" ? "reading" : "found"}`}>{word}</span>
+                <span className={`rd-state is-${word === "Search failed" || word === "Research incomplete" ? "failed" : word === "Searching" || word === "Reading source" ? "reading" : word === "Source viewed" || word === "Research completed" ? "viewed" : "found"}`}>{word}</span>
                 <span>{event.label}</span>
-                {href ? <a href={href} target="_blank" rel="noreferrer">View source</a> : event.detail && <p className="rd-muted">{event.detail}</p>}
+                {event.detail && <p className="rd-muted">{event.detail}</p>}
+                {links.map((href) => (
+                  <a key={href} href={href} target="_blank" rel="noreferrer">
+                    {href.startsWith("https://platform.deepseek.com") ? "Add API credit" : "View source"}
+                  </a>
+                ))}
               </li>
             );
           })}
@@ -199,7 +220,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
         <ul className="rd-live-sources">
           {sources.map((source) => {
             const href = safeHttpUrl(source.url);
-            const word = source.state === "viewed" ? "Viewed" : source.state === "failed" ? "Failed" : "Found";
+            const word = source.state === "viewed" ? "Source viewed" : source.state === "failed" ? "Search failed" : "Results found";
             return (
               <li key={source.id}>
                 <button type="button" className={current?.id === source.id ? "is-selected" : ""} onClick={() => setSelected(source.id)}>

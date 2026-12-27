@@ -19,9 +19,14 @@ export type SearchQuery = {
   detail: string;
 };
 
+export const BALANCE_MESSAGE =
+  "DeepSeek API balance is insufficient. Add API credit to continue live research. https://platform.deepseek.com/";
+
 export type LiveResearch = {
   ok: boolean;
   configured: boolean;
+  incomplete: boolean;
+  blocked: "balance" | "auth" | null;
   message: string;
   queries: SearchQuery[];
   sources: LiveSource[];
@@ -116,6 +121,8 @@ export async function liveResearch(input: {
       queries: [],
       sources: [],
       analysis: "",
+      incomplete: true,
+      blocked: null,
     };
   }
 
@@ -123,6 +130,7 @@ export async function liveResearch(input: {
   const found: LiveSource[] = [];
   const seen = new Set<string>();
   const log: SearchQuery[] = [];
+  let blocked: LiveResearch["blocked"] = null;
   for (const item of queries) {
     if (found.length >= LIMITS.sources) break;
     await input.onEvent?.(item.label, "running", item.query);
@@ -135,7 +143,9 @@ export async function liveResearch(input: {
     if (!response.ok) {
       log.push({ ...item, status: "failed", detail: response.message });
       await input.onEvent?.(item.label, "failed", response.message);
-      if (response.status === 401 || response.status === 403) break;
+      if (response.status === 402) blocked = "balance";
+      if (response.status === 401 || response.status === 403) blocked = "auth";
+      if (blocked) break;
       continue;
     }
     const rows = parseSearchResults(response.body, item.query).filter((source) => {
@@ -151,7 +161,7 @@ export async function liveResearch(input: {
 
   let analysis = "";
   const opened = found.filter((source) => source.opened);
-  if (opened.length > 0) {
+  if (!blocked && opened.length > 0) {
     await input.onEvent?.("Assessing retrieved sources", "running", "The model may only use pages retrieved above.");
     const response = await deepseekFetch(fetchImpl, MESSAGES_URL, key, {
       model: "deepseek-flash",
@@ -175,13 +185,17 @@ export async function liveResearch(input: {
   }
 
   const failed = log.filter((item) => item.status === "failed").length;
-  const ok = log.some((item) => item.status === "completed");
+  const ok = !blocked && opened.length > 0 && log.some((item) => item.status === "completed");
   return {
     ok,
     configured: true,
-    message: ok
-      ? `Live search finished. ${found.length} sources saved, ${opened.length} with retrieved text.${failed ? ` ${failed} search call${failed === 1 ? "" : "s"} failed.` : ""}`
-      : log[0]?.detail || "Live web search failed. No sources were invented.",
+    incomplete: !ok,
+    blocked,
+    message: blocked === "balance"
+      ? BALANCE_MESSAGE
+      : ok
+        ? `Live search finished. ${found.length} sources saved, ${opened.length} with retrieved text.${failed ? ` ${failed} search call${failed === 1 ? "" : "s"} failed.` : ""}`
+        : log[0]?.detail || "Live web search failed. No sources were invented.",
     queries: log,
     sources: found,
     analysis,
@@ -238,6 +252,9 @@ async function deepseekFetch(
       const text = redact(await response.text(), key);
       if (response.status === 401 || response.status === 403) {
         return { ok: false, status: response.status, message: "DeepSeek rejected the API key. Check DEEPSEEK_API_KEY on the Vercel Preview environment." };
+      }
+      if (response.status === 402) {
+        return { ok: false, status: 402, message: BALANCE_MESSAGE };
       }
       if (response.ok) return { ok: true, status: response.status, body: text };
       message = response.status === 429 ? "DeepSeek rate limit reached. The search was not retried indefinitely." : `DeepSeek returned HTTP ${response.status}.`;

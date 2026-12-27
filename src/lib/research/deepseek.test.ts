@@ -81,6 +81,29 @@ test("a successful search records the query and only the returned URL", async ()
   assert.doesNotMatch(result.analysis, /invented\.example/);
 });
 
+test("HTTP 402 stops further searches, is not retried, and invents nothing", async () => {
+  let calls = 0;
+  const result = await liveResearch({
+    material: "Lenacapavir access in Kenya needs a live source check.",
+    instructions: "Find the original announcement and the published price.",
+    training: [],
+    apiKey: "test-key-not-real",
+    fetchImpl: (async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: { message: "Insufficient Balance" } }), { status: 402 });
+    }) as typeof fetch,
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.blocked, "balance");
+  assert.equal(result.ok, false);
+  assert.equal(result.incomplete, true);
+  assert.equal(result.sources.length, 0);
+  assert.equal(result.queries.length, 1);
+  assert.equal(result.analysis, "");
+  assert.match(result.message, /DeepSeek API balance is insufficient\. Add API credit to continue live research\./);
+  assert.match(result.message, /https:\/\/platform\.deepseek\.com\//);
+});
+
 test("queries name the institutions being searched and stay within the cap", () => {
   const queries = buildQueries("essential health services in Kenya", "Find the budget and timeline.");
   assert.equal(queries.length, 3);

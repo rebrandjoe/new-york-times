@@ -237,6 +237,7 @@ export async function runInvestigation(supabase: Client, userId: string, session
   }
 
   await mark("official", "running", "Checking the WHO news feed.", 30);
+  const provisionalOfficial: string[] = [];
   try {
     const xml = await fetchText("https://www.who.int/rss-feeds/news-english.xml");
     const items = rssItems(xml)
@@ -272,6 +273,7 @@ export async function runInvestigation(supabase: Client, userId: string, session
         .select("id")
         .single();
       if (!source) continue;
+      provisionalOfficial.push(source.id);
       const { data: passage } = await supabase
         .from("research_passages")
         .insert({
@@ -355,6 +357,18 @@ export async function runInvestigation(supabase: Client, userId: string, session
     }
   }
   await mark("external", live.ok ? "completed" : "failed", live.message, 100);
+
+  const openedLive = live.sources.filter((source) => source.opened);
+  if (!live.ok || openedLive.length === 0) {
+    if (openedLive.length === 0 && provisionalOfficial.length > 0) {
+      await supabase.from("research_passages").delete().in("source_id", provisionalOfficial);
+      await supabase.from("research_sources").delete().in("id", provisionalOfficial);
+    }
+    await noteEvent("Research incomplete", "failed", live.message);
+    await mark("report", "failed", live.message, 100);
+    await supabase.from("research_sessions").update({ status: "open" }).eq("id", sessionId);
+    return;
+  }
 
   await mark("claims", "running", "Comparing sentences in the pasted material with retrieved passages.", 60);
   const statements = claimSentences(material, 6).filter((statement) => !seenClaims.has(statement));
@@ -486,7 +500,8 @@ export async function runInvestigation(supabase: Client, userId: string, session
     .from("research_sessions")
     .update({ status: report ? "report_ready" : "open" })
     .eq("id", sessionId);
-  await mark("report", report ? "completed" : "failed", report ? "Report saved." : "The report row was not saved.", 100);
+  await mark("report", report ? "completed" : "failed", report ? "Research completed." : "The report row was not saved.", 100);
+  if (report) await noteEvent("Research completed", "completed", "The report is in the writing area.");
 }
 
 function linksFallback(html: string) {
