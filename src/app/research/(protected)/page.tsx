@@ -1,63 +1,66 @@
 import Link from "next/link";
-import { researchSignOutAction } from "@/lib/research/auth";
+import { SessionList, type DeskSession } from "@/components/research/SessionList";
 import { requireResearchUser } from "@/lib/research/guard";
 
 export const metadata = {
   robots: { index: false, follow: false },
-  title: "Research Desk | The Mmwa Health Network",
+  title: "Dashboard | Research Desk",
 };
 
 export default async function ResearchDeskPage() {
   const { supabase, user } = await requireResearchUser();
-
-  const { data: sessions, error } = await supabase
+  const { data, error } = await supabase
     .from("research_sessions")
-    .select("id, title, topic, status, created_at, updated_at")
-    .order("updated_at", { ascending: false });
+    .select("id, title, topic, status, updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(5);
+
+  const sessions = (data ?? []) as DeskSession[];
+  const inProgress = sessions.filter((session) => session.status === "investigating").length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-3xl font-bold text-white">Research Desk</h1>
-          <p className="mt-2 text-gray-secondary-light">
-            Private editorial workspace. Signed in as {user.email}.
-          </p>
+    <>
+      <p className="rd-kicker">Dashboard</p>
+      <h1 className="rd-title">Newsroom workspace</h1>
+      <p className="rd-lead">
+        Signed in as {user.email}. This desk is separate from the public website. It shows only
+        Research Desk records.
+      </p>
+
+      <div className="rd-grid">
+        <section className="rd-panel">
+          <h2>Recent sessions</h2>
+          <p className="rd-stat">{sessions.length}</p>
+          <p className="rd-muted">Showing the latest five records.</p>
+        </section>
+        <section className="rd-panel">
+          <h2>In progress</h2>
+          <p className="rd-stat">{inProgress}</p>
+          <p className="rd-muted">Sessions marked in progress among those five.</p>
+        </section>
+        <section className="rd-panel">
+          <h2>Collection</h2>
+          <p className="rd-stat">Off</p>
+          <p className="rd-muted">Source discovery and automated checks are not running.</p>
+        </section>
+      </div>
+
+      {error && (
+        <div className="rd-alert" role="alert">
+          <strong>Error</strong>
+          Sessions could not be loaded.
         </div>
-        <form action={researchSignOutAction}>
-          <button
-            type="submit"
-            className="border border-white/20 px-3 py-1.5 text-sm text-offwhite hover:border-accent hover:text-accent"
-          >
-            Sign out
-          </button>
-        </form>
-      </div>
+      )}
 
-      <div className="mt-8">
-        <Link
-          href="/research/new"
-          className="inline-block bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90"
-        >
-          New research session
-        </Link>
-      </div>
-
-      {error && <p className="mt-6 text-red-400">Error loading sessions: {error.message}</p>}
-
-      <ul className="mt-6 space-y-3">
-        {sessions?.length === 0 && <li className="text-gray-muted">No sessions yet.</li>}
-        {sessions?.map((s) => (
-          <li key={s.id} className="border border-white/10 p-4">
-            <Link href={`/research/${s.id}`} className="font-medium text-accent hover:underline">
-              {s.title}
-            </Link>
-            <p className="text-sm text-gray-muted">
-              {s.topic} · {s.status} · updated {new Date(s.updated_at).toLocaleDateString()}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
+      <section className="rd-panel" style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <h2>Latest sessions</h2>
+          <Link href="/research/new" className="rd-btn" style={{ textDecoration: "none" }}>
+            New session
+          </Link>
+        </div>
+        <SessionList sessions={sessions} />
+      </section>
+    </>
   );
 }

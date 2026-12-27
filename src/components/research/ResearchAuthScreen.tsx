@@ -1,16 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { FormField } from "@/components/form/FormField";
-import { FormMessage } from "@/components/form/FormMessage";
-import { PasswordField } from "@/components/form/PasswordField";
-import { SubmitButton } from "@/components/form/SubmitButton";
-import { SuccessMessage } from "@/components/form/SuccessMessage";
-import {
-  researchSignInAction,
-  researchSignUpAction,
-} from "@/lib/research/auth";
+import { researchSignInAction, researchSignUpAction } from "@/lib/research/auth";
 import { initialResearchAuthState } from "@/lib/research/auth-state";
 
 type Mode = "sign-in" | "sign-up";
@@ -23,77 +15,93 @@ function withRedirect(path: string, redirectTo: string) {
 export function ResearchAuthScreen({ mode, redirectTo }: { mode: Mode; redirectTo: string }) {
   const [signInState, signInFormAction] = useActionState(researchSignInAction, initialResearchAuthState);
   const [signUpState, signUpFormAction] = useActionState(researchSignUpAction, initialResearchAuthState);
+  const [visible, setVisible] = useState(false);
 
   return (
-    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 py-16">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Research Desk</p>
-      <h1 className="mt-3 font-serif text-4xl font-extrabold text-white">
-        {mode === "sign-in" ? "Sign in" : "Create a Research Desk account"}
-      </h1>
-      <p className="mt-3 text-sm text-gray-secondary-light">
-        This sign-in is only for the Research Desk. It does not use the public website account.
-      </p>
-
-      <div role="tablist" aria-label="Research Desk sign in or create account" className="mt-8 flex border-b border-charcoal">
-        <Link
-          href={withRedirect("/research/sign-in", redirectTo)}
-          role="tab"
-          aria-selected={mode === "sign-in"}
-          className={`flex-1 border-b-2 px-4 py-3 text-center text-sm font-bold ${
-            mode === "sign-in" ? "border-accent text-accent" : "border-transparent text-gray-secondary"
-          }`}
-        >
-          Sign in
-        </Link>
-        <Link
-          href={withRedirect("/research/sign-up", redirectTo)}
-          role="tab"
-          aria-selected={mode === "sign-up"}
-          className={`flex-1 border-b-2 px-4 py-3 text-center text-sm font-bold ${
-            mode === "sign-up" ? "border-accent text-accent" : "border-transparent text-gray-secondary"
-          }`}
-        >
-          Create account
-        </Link>
-      </div>
-
-      <div className="border border-t-0 border-white/10 bg-charcoal p-6 sm:p-8">
+    <div className="rd-auth">
+      <div className="rd-auth-card">
+        <p className="rd-kicker">Research Desk</p>
+        <h1 className="rd-title" style={{ fontSize: 34 }}>
+          {mode === "sign-in" ? "Sign in" : "Create an account"}
+        </h1>
+        <p className="rd-lead">
+          This sign-in is only for the Research Desk. It does not open the public website account.
+        </p>
+        <div className="rd-tabs" role="tablist" aria-label="Research Desk sign in or create account">
+          <Link href={withRedirect("/research/sign-in", redirectTo)} role="tab" aria-selected={mode === "sign-in"}>
+            Sign in
+          </Link>
+          <Link href={withRedirect("/research/sign-up", redirectTo)} role="tab" aria-selected={mode === "sign-up"}>
+            Create account
+          </Link>
+        </div>
         {mode === "sign-in" ? (
-          <form action={signInFormAction} className="flex flex-col gap-5" noValidate>
+          <form action={signInFormAction} className="rd-form">
             <input type="hidden" name="redirectTo" value={redirectTo} />
-            <FormField id="research-email" name="email" label="Email" type="email" autoComplete="email" />
-            <PasswordField
-              id="research-password"
-              name="password"
-              label="Password"
-              autoComplete="current-password"
-            />
-            <FormMessage status={signInState.status} message={signInState.message} />
-            <SubmitButton>Sign in</SubmitButton>
+            <label>
+              Email
+              <input id="research-email" name="email" type="email" autoComplete="email" required />
+            </label>
+            <label>
+              Password
+              <input
+                id="research-password"
+                name="password"
+                type={visible ? "text" : "password"}
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <button type="button" className="rd-btn-ghost" onClick={() => setVisible((v) => !v)}>
+              {visible ? "Hide password" : "Show password"}
+            </button>
+            {signInState.status === "error" && signInState.message && (
+              <div className="rd-alert" role="alert">
+                <strong>Error</strong>
+                {signInState.message}
+              </div>
+            )}
+            <button type="submit" className="rd-btn">
+              Sign in
+            </button>
           </form>
         ) : (
-          <form action={signUpFormAction} className="flex flex-col gap-5" noValidate>
+          <form action={signUpFormAction} className="rd-form">
             <input type="hidden" name="redirectTo" value={redirectTo} />
-            <FormField id="research-name" name="fullName" label="Full name" autoComplete="name" />
-            <FormField id="research-email" name="email" label="Email" type="email" autoComplete="email" />
-            <PasswordField
-              id="research-password"
-              name="password"
-              label="Password"
-              autoComplete="new-password"
-            />
-            <PasswordField
-              id="research-confirm"
-              name="confirmPassword"
-              label="Confirm password"
-              autoComplete="new-password"
-            />
-            {signUpState.status === "success" && signUpState.message ? (
-              <SuccessMessage>{signUpState.message}</SuccessMessage>
-            ) : (
-              <FormMessage status={signUpState.status} message={signUpState.message} />
+            <label>
+              Full name
+              <input name="fullName" autoComplete="name" required />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" autoComplete="email" required />
+            </label>
+            <label>
+              Password
+              <input name="password" type={visible ? "text" : "password"} autoComplete="new-password" required />
+            </label>
+            <label>
+              Confirm password
+              <input name="confirmPassword" type={visible ? "text" : "password"} autoComplete="new-password" required />
+            </label>
+            <button type="button" className="rd-btn-ghost" onClick={() => setVisible((v) => !v)}>
+              {visible ? "Hide passwords" : "Show passwords"}
+            </button>
+            {signUpState.status === "error" && signUpState.message && (
+              <div className="rd-alert" role="alert">
+                <strong>Error</strong>
+                {signUpState.message}
+              </div>
             )}
-            <SubmitButton>Create account</SubmitButton>
+            {signUpState.status === "success" && signUpState.message && (
+              <p className="rd-status rd-status-ok" role="status">
+                <span aria-hidden="true">●</span>
+                <span>Completed: {signUpState.message}</span>
+              </p>
+            )}
+            <button type="submit" className="rd-btn">
+              Create account
+            </button>
           </form>
         )}
       </div>

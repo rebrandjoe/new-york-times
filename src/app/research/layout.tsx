@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./research.css";
 
 export const dynamic = "force-dynamic";
 
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ResearchLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <div className="research-desk">{children}</div>;
 }
