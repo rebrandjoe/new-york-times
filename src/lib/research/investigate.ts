@@ -1,6 +1,7 @@
 import type { createResearchClient } from "./supabase-server";
 import { assessClaim, claimSentences, coveragePercent, searchTerms } from "./assess";
 import { nextInstructionTurn, readActivity, readTurns, splitWorkspace, type ActivityEvent } from "./workspace-text";
+import { liveResearch } from "./deepseek";
 
 type Client = Awaited<ReturnType<typeof createResearchClient>>;
 
@@ -298,12 +299,54 @@ export async function runInvestigation(supabase: Client, userId: string, session
     await mark("official", "failed", error instanceof Error ? error.message : "WHO feed could not be retrieved.", 100);
   }
 
-  await mark(
-    "external",
-    "failed",
-    "No external news search provider is configured on this deployment. Reuters, AP and other publications were not searched, and no results were invented.",
-    100
-  );
+  let modelNotes = "";
+  await mark("external", "running", "Starting live web search through DeepSeek.", 40);
+  const live = await liveResearch({
+    material,
+    instructions,
+    training: [...(profile ?? []).map((row) => row.principles), ...(training ?? []).map((row) => row.note)].filter(Boolean),
+    onEvent: noteEvent,
+  });
+  modelNotes = live.analysis;
+  for (const source of live.sources) {
+    if (knownUrls.has(source.url)) {
+      await noteEvent("Source already saved", "completed", source.url);
+      continue;
+    }
+    const { data: row } = await supabase
+      .from("research_sources")
+      .insert({
+        owner_id: userId,
+        session_id: sessionId,
+        kind: source.kind,
+        source_tier: source.kind === "official" || source.kind === "peer_reviewed" ? "primary" : "secondary",
+        title: source.title,
+        url: source.url,
+        institution: source.publisher,
+        published_at: source.publishedAt,
+        retrieved_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (!row) continue;
+    knownUrls.add(source.url);
+    const body = source.opened
+      ? source.passage
+      : "This page was not retrieved in full. A search snippet is not treated as verification.";
+    const { data: passage } = await supabase
+      .from("research_passages")
+      .insert({
+        owner_id: userId,
+        session_id: sessionId,
+        source_id: row.id,
+        body,
+        locator: source.opened ? `search: ${source.query.slice(0, 180)}` : "not-opened",
+      })
+      .select("id")
+      .single();
+    if (passage && source.opened) passages.push({ id: passage.id, body, title: source.title, url: source.url });
+  }
+  await mark("external", live.ok ? "completed" : "failed", live.message, 100);
 
   await mark("claims", "running", "Comparing sentences in the pasted material with retrieved passages.", 60);
   const statements = claimSentences(material, 6).filter((statement) => !seenClaims.has(statement));
@@ -380,6 +423,9 @@ export async function runInvestigation(supabase: Client, userId: string, session
     trainingNotes.length
       ? `Approved training was loaded (${trainingNotes.length} item${trainingNotes.length === 1 ? "" : "s"}) and is listed as editorial context, not as evidence.`
       : "No approved training was saved for this account.",
+    modelNotes
+      ? `Model notes, not evidence: ${modelNotes}`
+      : "No model notes were saved.",
     "Search Console is not connected. No impressions, clicks, rankings or search volumes are reported.",
   ].join("\n\n");
 

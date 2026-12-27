@@ -19,7 +19,11 @@ export default async function ResearchSettingsPage() {
         <ul className="rd-list">
           <li>The public JosephMmwa.com search page and up to three article pages.</li>
           <li>The WHO English news feed.</li>
-          <li>No external news search provider is configured.</li>
+          <li>
+            {process.env.DEEPSEEK_API_KEY
+              ? "DeepSeek live web search is configured for this deployment. Searches are capped at three queries and six sources."
+              : "DeepSeek live web search is not configured. Add DEEPSEEK_API_KEY to the Vercel Preview environment. No live sources will be invented."}
+          </li>
           <li>Search Console is not connected, so no traffic figures are shown.</li>
         </ul>
       </section>
