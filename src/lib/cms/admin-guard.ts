@@ -33,15 +33,23 @@ export async function logAdminAction(
  * manage ..." policies), this just gives a clean redirect instead of a
  * confusing empty-data or permission-denied state in the UI.
  */
-export async function requireAdmin() {
+export async function requireAdmin(returnTo = "/admin") {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user || user.email !== ADMIN_EMAIL) {
-    redirect("/sign-in?redirectTo=/admin");
+    redirect(adminSignInPath(returnTo));
   }
 
   return { supabase, user };
+}
+
+/** Relative sign-in path only. Never an absolute production URL. */
+export function adminSignInPath(returnTo: string) {
+  const path = returnTo.startsWith("/") && !returnTo.startsWith("//") && !returnTo.includes("://")
+    ? returnTo
+    : "/admin";
+  return `/sign-in?redirectTo=${encodeURIComponent(path)}`;
 }

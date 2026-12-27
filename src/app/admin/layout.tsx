@@ -25,6 +25,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </span>
           </div>
           <div className="flex items-center gap-4 text-sm">
+            <Link href="/admin-portal" className="focus-ring text-gray-secondary-light hover:text-accent">
+              Portal
+            </Link>
             <Link href="/" className="focus-ring text-gray-secondary-light hover:text-accent">
               View site
             </Link>

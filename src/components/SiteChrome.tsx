@@ -19,8 +19,9 @@ export function SiteChrome({
 }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const isResearch = pathname?.startsWith("/research");
 
-  if (isAdmin) {
+  if (isAdmin || isResearch) {
     return <main id="main-content">{children}</main>;
   }
 
