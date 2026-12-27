@@ -154,7 +154,7 @@ export async function runInvestigation(supabase: Client, userId: string, session
     .like("topic", "training-approved:%");
   const { data: profile } = await supabase.from("editorial_style_profiles").select("principles").limit(1);
 
-  if (material.trim().length < 40) {
+  if (material.trim().length < 12) {
     await mark("read", "failed", "Paste an article or a question of at least a few sentences before starting.", 100);
     await supabase.from("research_sessions").update({ status: "open" }).eq("id", sessionId);
     return;

@@ -6,6 +6,7 @@ import { saveReportText, saveWorkspace } from "@/lib/research/workspace";
 import type { WorkspaceData } from "@/lib/research/workspace";
 import type { PanelSource } from "@/lib/research/panel";
 import { readActivity, safeHttpUrl } from "@/lib/research/workspace-text";
+import { shouldResumeResearch } from "@/lib/research/research-handoff";
 
 export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [material, setMaterial] = useState(initial.material);
@@ -14,7 +15,10 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [activity, setActivity] = useState(initial.activity);
   const [status, setStatus] = useState(initial.status);
   const [sources, setSources] = useState<PanelSource[]>(initial.sources);
-  const [running, setRunning] = useState(false);
+  const [running, setRunning] = useState(() => {
+    const flagged = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("rd-researching") : null;
+    return shouldResumeResearch({ status: initial.status, sessionId: initial.id, handoffId: flagged });
+  });
   const [selectedScore, setSelectedScore] = useState<string | null>(null);
   const skipMaterial = useRef(true);
   const skipReport = useRef(true);
@@ -23,6 +27,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const seenReport = useRef(initial.reportId);
   const pollGen = useRef(0);
   const router = useRouter();
+  const RESEARCHING = "rd-researching";
 
   function investigationId() {
     if (draftId.current) return draftId.current;
@@ -101,7 +106,10 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
         setReportText(data.report.summary ?? "");
       }
       if (data.status === "investigating") window.setTimeout(poll, 1500);
-      else setRunning(false);
+      else {
+        sessionStorage.removeItem(RESEARCHING);
+        setRunning(false);
+      }
     }
     void poll();
     return () => { stop = true; };
@@ -131,16 +139,25 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       return;
     }
     savedAt.current = saved.savedAt;
+    sessionStorage.setItem(RESEARCHING, id);
     if (!initial.id) {
       sessionStorage.removeItem("rd-draft-id");
       router.replace(`/research?session=${id}`);
     }
-    router.refresh();
-    await fetch("/api/research/run", {
+    const kicked = await fetch("/api/research/run", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ sessionId: id }),
     });
+    if (!kicked.ok) {
+      sessionStorage.removeItem(RESEARCHING);
+      setRunning(false);
+      setStatus("open");
+      const body = await kicked.json().catch(() => ({}));
+      setSaveLabel(body.message || "Research could not start.");
+      return;
+    }
+    router.refresh();
   }
 
   const events = readActivity(activity);
@@ -193,6 +210,11 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
             <div className="rd-ring" />
             <div className="rd-activity-label">Researching live sources</div>
             {currentActivity && <div className="rd-activity-label" style={{ fontSize: 12 }}>{currentActivity}</div>}
+          </div>
+        )}
+        {!busy && events.some((event) => event.status === "failed") && (
+          <div className="rd-activity-label" style={{ marginTop: 12, color: "var(--accent)" }}>
+            {events.filter((event) => event.status === "failed").slice(-1)[0]?.detail || "Research could not continue."}
           </div>
         )}
 

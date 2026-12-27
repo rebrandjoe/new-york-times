@@ -18,6 +18,9 @@ export async function POST(request: Request) {
   const { data } = await supabase.from("research_sessions").select("id").eq("id", sessionId).maybeSingle();
   if (!data) return Response.json({ ok: false, message: "Investigation not found." }, { status: 404 });
 
+  // Mark investigating before the response so a client remount after
+  // navigation loads the session in the researching state and starts polling.
+  await supabase.from("research_sessions").update({ status: "investigating" }).eq("id", sessionId);
   const work = runInvestigation(supabase, user.id, sessionId);
   after(() => work);
   return Response.json({ ok: true });
