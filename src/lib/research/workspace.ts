@@ -216,6 +216,7 @@ export async function saveWorkspace(input: {
   if (instructionError) return { ok: false, message: "Save failed. The instructions were not stored." };
   const turnError = await upsertMemory(supabase, user.id, input.id, TURNS, JSON.stringify(turns));
   if (turnError) return { ok: false, message: "Save failed. The instruction history was not stored." };
+  revalidatePath("/research");
   return { ok: true, id: input.id, savedAt };
 }
 

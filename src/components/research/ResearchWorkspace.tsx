@@ -21,6 +21,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const draftId = useRef(initial.id);
   const savedAt = useRef(initial.updatedAt);
   const seenReport = useRef(initial.reportId);
+  const pollGen = useRef(0);
   const router = useRouter();
 
   function investigationId() {
@@ -57,6 +58,7 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
           sessionStorage.removeItem("rd-draft-id");
           router.replace(`/research?session=${id}`);
         }
+        router.refresh();
         setSaveLabel("Saved");
       } else {
         setSaveLabel(result.stale ? "Stale — refresh" : "Save failed");
@@ -83,11 +85,14 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   // Poll while researching
   useEffect(() => {
     if (!running && status !== "investigating") return;
+    const gen = pollGen.current;
     let stop = false;
     async function poll() {
+      if (stop || gen !== pollGen.current) return;
       const response = await fetch(`/api/research/state?session=${investigationId()}`);
-      if (!response.ok || stop) return;
+      if (!response.ok || stop || gen !== pollGen.current) return;
       const data = await response.json();
+      if (gen !== pollGen.current) return;
       setStatus(data.status);
       setActivity(data.activity ?? "");
       setSources(data.sources ?? []);
@@ -105,6 +110,12 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   async function start() {
     if (running) return;
     const id = investigationId();
+    // Drop any results that belong to a previous investigation or prior run.
+    pollGen.current += 1;
+    setSources([]);
+    setActivity("");
+    setReportText("");
+    seenReport.current = "";
     setRunning(true);
     setStatus("investigating");
     const saved = await saveWorkspace({
@@ -120,6 +131,11 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       return;
     }
     savedAt.current = saved.savedAt;
+    if (!initial.id) {
+      sessionStorage.removeItem("rd-draft-id");
+      router.replace(`/research?session=${id}`);
+    }
+    router.refresh();
     await fetch("/api/research/run", {
       method: "POST",
       headers: { "content-type": "application/json" },

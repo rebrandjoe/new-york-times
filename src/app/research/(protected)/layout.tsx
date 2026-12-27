@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { Suspense } from "react";
 import { ResearchShell } from "@/components/research/ResearchShell";
 import { requireResearchUser } from "@/lib/research/guard";
