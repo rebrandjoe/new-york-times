@@ -37,6 +37,18 @@ export function GoogleButton({ redirectTo }: { redirectTo?: string }) {
 
   async function handleClick() {
     setIsPending(true);
+    if (redirectTo) {
+      const cookieResponse = await fetch("/auth/oauth-destination", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ redirectTo }),
+      });
+      if (!cookieResponse.ok) {
+        setIsPending(false);
+        return;
+      }
+    }
     const supabase = createClient();
     const params = redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : "";
     await supabase.auth.signInWithOAuth({
