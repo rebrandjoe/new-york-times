@@ -6,14 +6,11 @@ import { usePathname } from "next/navigation";
 import { researchSignOutAction } from "@/lib/research/auth";
 
 const NAV = [
-  { href: "/research", label: "Dashboard" },
-  { href: "/research/new", label: "Research input" },
-  { href: "/research/activity", label: "Activity" },
-  { href: "/research/sources", label: "Sources" },
-  { href: "/research/evidence", label: "Evidence" },
-  { href: "/research/reports", label: "Reports" },
-  { href: "/research/sessions", label: "Sessions" },
-  { href: "/research/settings", label: "Settings" },
+  { href: "/research", label: "RESEARCH" },
+  { href: "/research/activity", label: "ACTIVITY" },
+  { href: "/research/training", label: "TRAINING" },
+  { href: "/research/reports", label: "REPORTS" },
+  { href: "/research/settings", label: "SETTINGS" },
 ];
 
 function isCurrent(pathname: string, href: string) {
@@ -37,13 +34,13 @@ export function ResearchShell({
         <Link href="/research" className="rd-brand">
           <span className="rd-mark" aria-hidden="true" />
           <span>
-            <span className="rd-brand-name">RESEARCH DESK</span>
-            <span className="rd-brand-sub">Mmwa Health Network</span>
+            <span className="rd-brand-name">THE MMWA</span>
+            <span className="rd-brand-sub">Research Desk</span>
           </span>
         </Link>
         <div className="rd-header-actions">
           <span className="rd-email">{email}</span>
-          <button type="button" className="rd-menu-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <button type="button" className="rd-menu-btn" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
             {open ? "Close" : "Menu"}
           </button>
           <form action={researchSignOutAction}>
