@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/cms/admin-guard";
-import { DashboardsMenu } from "@/components/portal/DashboardsMenu";
-import { connectResearchDeskAction, portalSignOutAction } from "./actions";
+import { connectResearchDeskAction } from "./actions";
 import { createResearchClient } from "@/lib/research/supabase-server";
-import { portalAuthorized, researchPortalAuthorized } from "@/lib/portal/handoff";
-import "@/app/research/research.css";
+import { researchPortalAuthorized } from "@/lib/portal/handoff";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Admin Portal",
@@ -13,6 +13,20 @@ export const metadata: Metadata = {
 };
 
 type Props = { searchParams: Promise<{ error?: string }> };
+
+const cardStyle = {
+  display: "block",
+  width: "100%",
+  minHeight: 176,
+  padding: 24,
+  border: "1px solid #dedede",
+  borderRadius: 12,
+  background: "#ffffff",
+  color: "#171717",
+  textAlign: "left" as const,
+  textDecoration: "none",
+  cursor: "pointer",
+};
 
 export default async function AdminPortalPage({ searchParams }: Props) {
   const { user } = await requireAdmin("/admin-portal");
@@ -22,55 +36,54 @@ export default async function AdminPortalPage({ searchParams }: Props) {
   const researchReady = Boolean(researchUser && researchPortalAuthorized(researchUser));
 
   return (
-    <div className="rd-shell">
-      <header className="rd-header">
-        <Link href="/admin-portal" className="rd-brand">
-          <span className="rd-monogram">M</span>
-          <span className="rd-wordmark">THE MMWA HEALTH NETWORK</span>
-          <span className="rd-desk-id">Admin Portal</span>
-        </Link>
-        <nav className="rd-nav">
-          <DashboardsMenu current="portal" />
-          <form action={portalSignOutAction}>
-            <button type="submit" className="rd-nav-btn">Sign out</button>
-          </form>
-        </nav>
-      </header>
-
-      <main style={{ maxWidth: 880, margin: "0 auto", padding: "40px 16px" }}>
-        <h1 style={{ fontSize: 22, fontWeight: 650, margin: "0 0 8px" }}>Admin Portal</h1>
-        <p style={{ color: "var(--muted)", margin: "0 0 28px", fontSize: 14 }}>
-          Signed in as {portalAuthorized(user.email) ? user.email : "unauthorized"}. Choose a dashboard.
-        </p>
+    <main style={{ minHeight: "100vh", background: "#f6f7f8", color: "#171717", padding: "56px 20px" }}>
+      <section style={{ maxWidth: 760, margin: "0 auto" }}>
+        <header style={{ marginBottom: 32 }}>
+          <p style={{ margin: "0 0 8px", color: "#666", fontSize: 12, fontWeight: 700, letterSpacing: "0.12em" }}>
+            THE MMWA HEALTH NETWORK
+          </p>
+          <h1 style={{ margin: 0, fontSize: 30, lineHeight: 1.2, fontWeight: 700 }}>Admin dashboards</h1>
+          <p style={{ margin: "10px 0 0", color: "#666", fontSize: 14 }}>
+            Signed in as {user.email}. Choose where you want to work.
+          </p>
+        </header>
 
         {params.error && (
-          <p style={{ color: "var(--accent)", fontSize: 13, marginBottom: 20 }}>{params.error}</p>
-        )}
-
-        {!researchReady && (
-          <form action={connectResearchDeskAction} style={{ marginBottom: 24 }}>
-            <button type="submit" className="rd-btn-primary">Connect Research Desk</button>
-            <p style={{ color: "var(--muted)", fontSize: 12, marginTop: 8 }}>
-              Uses your verified website administrator session. No second password is requested.
-            </p>
-          </form>
+          <p role="alert" style={{ margin: "0 0 20px", padding: 12, borderRadius: 8, background: "#fff1f1", color: "#a01818", fontSize: 13 }}>
+            {params.error}
+          </p>
         )}
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
-          <Link href="/admin" className="rd-source" style={{ display: "block", textDecoration: "none", color: "inherit", padding: 20 }}>
-            <div style={{ fontSize: 12, color: "var(--accent)", marginBottom: 6 }}>Dashboard</div>
-            <div style={{ fontWeight: 650, marginBottom: 6 }}>Website Administration</div>
-            <div style={{ color: "var(--muted)", fontSize: 13 }}>Manage the public website: articles, media, ticker, comments, subscriptions and newsletter.</div>
+          <Link href="/admin" style={cardStyle}>
+            <span style={{ display: "block", marginBottom: 12, color: "#777", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em" }}>DASHBOARD 01</span>
+            <span style={{ display: "block", marginBottom: 8, fontSize: 19, fontWeight: 700 }}>Website Administration</span>
+            <span style={{ display: "block", color: "#666", fontSize: 13, lineHeight: 1.6 }}>
+              Manage the public website, articles, media, comments, subscriptions and newsletter.
+            </span>
           </Link>
-          <Link href="/research" className="rd-source" style={{ display: "block", textDecoration: "none", color: "inherit", padding: 20 }}>
-            <div style={{ fontSize: 12, color: "var(--accent)", marginBottom: 6 }}>Dashboard</div>
-            <div style={{ fontWeight: 650, marginBottom: 6 }}>Research Desk</div>
-            <div style={{ color: "var(--muted)", fontSize: 13 }}>
-              {researchReady ? "Open the research and editorial intelligence workspace." : "Connect the Research Desk session first."}
-            </div>
-          </Link>
+
+          {researchReady ? (
+            <Link href="/research" style={cardStyle}>
+              <span style={{ display: "block", marginBottom: 12, color: "#777", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em" }}>DASHBOARD 02</span>
+              <span style={{ display: "block", marginBottom: 8, fontSize: 19, fontWeight: 700 }}>Research Desk</span>
+              <span style={{ display: "block", color: "#666", fontSize: 13, lineHeight: 1.6 }}>
+                Open the newsroom research and editorial intelligence workspace.
+              </span>
+            </Link>
+          ) : (
+            <form action={connectResearchDeskAction}>
+              <button type="submit" style={cardStyle}>
+                <span style={{ display: "block", marginBottom: 12, color: "#777", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em" }}>DASHBOARD 02</span>
+                <span style={{ display: "block", marginBottom: 8, fontSize: 19, fontWeight: 700 }}>Research Desk</span>
+                <span style={{ display: "block", color: "#666", fontSize: 13, lineHeight: 1.6 }}>
+                  Continue with your existing administrator sign-in. Your Research Desk session will be connected securely.
+                </span>
+              </button>
+            </form>
+          )}
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
