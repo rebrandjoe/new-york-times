@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
-import { createResearchClient } from "@/lib/research/supabase-server";
 import Link from "next/link";
+import { researchSignOutAction } from "@/lib/research/auth";
+import { requireResearchUser } from "@/lib/research/guard";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -8,12 +8,7 @@ export const metadata = {
 };
 
 export default async function ResearchDeskPage() {
-  const supabase = await createResearchClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/sign-in?redirectTo=/research");
-  }
+  const { supabase, user } = await requireResearchUser();
 
   const { data: sessions, error } = await supabase
     .from("research_sessions")
@@ -22,10 +17,22 @@ export default async function ResearchDeskPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="font-serif text-3xl font-bold text-white">Research Desk</h1>
-      <p className="mt-2 text-gray-secondary-light">
-        Private editorial workspace. Signed in as {user.email}.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-white">Research Desk</h1>
+          <p className="mt-2 text-gray-secondary-light">
+            Private editorial workspace. Signed in as {user.email}.
+          </p>
+        </div>
+        <form action={researchSignOutAction}>
+          <button
+            type="submit"
+            className="border border-white/20 px-3 py-1.5 text-sm text-offwhite hover:border-accent hover:text-accent"
+          >
+            Sign out
+          </button>
+        </form>
+      </div>
 
       <div className="mt-8">
         <Link
@@ -36,14 +43,10 @@ export default async function ResearchDeskPage() {
         </Link>
       </div>
 
-      {error && (
-        <p className="mt-6 text-red-400">Error loading sessions: {error.message}</p>
-      )}
+      {error && <p className="mt-6 text-red-400">Error loading sessions: {error.message}</p>}
 
       <ul className="mt-6 space-y-3">
-        {sessions?.length === 0 && (
-          <li className="text-gray-muted">No sessions yet.</li>
-        )}
+        {sessions?.length === 0 && <li className="text-gray-muted">No sessions yet.</li>}
         {sessions?.map((s) => (
           <li key={s.id} className="border border-white/10 p-4">
             <Link href={`/research/${s.id}`} className="font-medium text-accent hover:underline">
