@@ -21,6 +21,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*",
+    "/admin-portal",
+    "/admin-portal/:path*",
     "/account/:path*",
     "/sign-in",
     "/sign-up",
