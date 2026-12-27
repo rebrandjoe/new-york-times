@@ -27,7 +27,11 @@ export function AuthTabsPage({ defaultTab }: { defaultTab: Tab }) {
 
   function selectTab(next: Tab) {
     setTab(next);
-    router.replace(next === "sign-in" ? "/sign-in" : "/sign-up");
+    const params = new URLSearchParams();
+    if (redirectTo) params.set("redirectTo", redirectTo);
+    if (authError) params.set("authError", authError);
+    const query = params.toString();
+    router.replace(`${next === "sign-in" ? "/sign-in" : "/sign-up"}${query ? `?${query}` : ""}`);
   }
 
   return (
@@ -75,53 +79,31 @@ export function AuthTabsPage({ defaultTab }: { defaultTab: Tab }) {
           <div className="h-1 w-12 bg-accent" />
 
           {tab === "sign-in" ? (
-            <>
-              <form action={signInFormAction} className="mt-6 flex flex-col gap-5" noValidate>
-                {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
-                <FormField id="email" name="email" label="Email" type="email" autoComplete="email" />
-                <PasswordField
-                  id="password"
-                  name="password"
-                  label="Password"
-                  autoComplete="current-password"
-                />
-                <div className="text-right">
-                  <Link
-                    href="/forgot-password"
-                    className="focus-ring text-sm text-gray-secondary-light hover:text-accent"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <FormMessage status={signInState.status} message={signInState.message} />
-                <SubmitButton>Sign In</SubmitButton>
-              </form>
-            </>
+            <form action={signInFormAction} className="mt-6 flex flex-col gap-5" noValidate>
+              {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
+              <FormField id="email" name="email" label="Email" type="email" autoComplete="email" />
+              <PasswordField id="password" name="password" label="Password" autoComplete="current-password" />
+              <div className="text-right">
+                <Link href="/forgot-password" className="focus-ring text-sm text-gray-secondary-light hover:text-accent">
+                  Forgot password?
+                </Link>
+              </div>
+              <FormMessage status={signInState.status} message={signInState.message} />
+              <SubmitButton>Sign In</SubmitButton>
+            </form>
           ) : (
-            <>
-              <form action={signUpFormAction} className="mt-6 flex flex-col gap-5" noValidate>
-                <FormField id="fullName" name="fullName" label="Full name" autoComplete="name" />
-                <FormField id="email" name="email" label="Email" type="email" autoComplete="email" />
-                <PasswordField
-                  id="password"
-                  name="password"
-                  label="Password"
-                  autoComplete="new-password"
-                />
-                <PasswordField
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  label="Confirm password"
-                  autoComplete="new-password"
-                />
-                {signUpState.status === "success" && signUpState.message ? (
-                  <SuccessMessage>{signUpState.message}</SuccessMessage>
-                ) : (
-                  <FormMessage status={signUpState.status} message={signUpState.message} />
-                )}
-                <SubmitButton>Create Account</SubmitButton>
-              </form>
-            </>
+            <form action={signUpFormAction} className="mt-6 flex flex-col gap-5" noValidate>
+              <FormField id="fullName" name="fullName" label="Full name" autoComplete="name" />
+              <FormField id="email" name="email" label="Email" type="email" autoComplete="email" />
+              <PasswordField id="password" name="password" label="Password" autoComplete="new-password" />
+              <PasswordField id="confirmPassword" name="confirmPassword" label="Confirm password" autoComplete="new-password" />
+              {signUpState.status === "success" && signUpState.message ? (
+                <SuccessMessage>{signUpState.message}</SuccessMessage>
+              ) : (
+                <FormMessage status={signUpState.status} message={signUpState.message} />
+              )}
+              <SubmitButton>Create Account</SubmitButton>
+            </form>
           )}
 
           <div className="mt-6 flex items-center gap-3" aria-hidden="true">
