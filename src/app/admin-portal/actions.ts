@@ -12,7 +12,9 @@ export async function connectResearchDeskAction() {
   if (!result.ok) {
     redirect(`/admin-portal?error=${encodeURIComponent(result.message)}`);
   }
-  redirect("/admin-portal");
+  // The server action has just written the Research Desk auth cookies.
+  // Navigate straight into the workspace instead of asking the user to click twice.
+  redirect("/research");
 }
 
 export async function portalSignOutAction() {
