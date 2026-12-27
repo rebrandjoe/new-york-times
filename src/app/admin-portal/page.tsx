@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<{ error?: string }> };
 
 export default async function AdminPortalPage({ searchParams }: Props) {
-  const { user } = await requireAdmin();
+  const { user } = await requireAdmin("/admin-portal");
   const params = await searchParams;
   const research = await createResearchClient().catch(() => null);
   const researchUser = research ? (await research.auth.getUser()).data.user : null;

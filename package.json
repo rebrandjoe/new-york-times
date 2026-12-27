@@ -7,7 +7,7 @@
     "build": "next build && serwist build serwist.config.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/research/access.test.ts src/lib/research/auth-boundary.test.ts src/lib/research/assess.test.ts src/lib/research/session-id.test.ts src/lib/research/workspace-text.test.ts src/lib/research/deepseek.test.ts src/lib/research/newsroom-report.test.ts src/lib/research/research-handoff.test.ts src/lib/research/topic-match.test.ts src/lib/portal/handoff.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/research/access.test.ts src/lib/research/auth-boundary.test.ts src/lib/research/assess.test.ts src/lib/research/session-id.test.ts src/lib/research/workspace-text.test.ts src/lib/research/deepseek.test.ts src/lib/research/newsroom-report.test.ts src/lib/research/research-handoff.test.ts src/lib/research/topic-match.test.ts src/lib/portal/handoff.test.ts src/lib/portal/route.test.ts"
   },
   "dependencies": {
     "@serwist/next": "^9.5.12",

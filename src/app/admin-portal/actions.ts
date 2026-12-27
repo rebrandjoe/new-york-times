@@ -7,7 +7,7 @@ import { createResearchClient } from "@/lib/research/supabase-server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function connectResearchDeskAction() {
-  const { user } = await requireAdmin();
+  const { user } = await requireAdmin("/admin-portal");
   const result = await establishResearchSession(user);
   if (!result.ok) {
     redirect(`/admin-portal?error=${encodeURIComponent(result.message)}`);
@@ -22,5 +22,5 @@ export async function portalSignOutAction() {
     website.auth.signOut(),
     research ? research.auth.signOut() : Promise.resolve(),
   ]);
-  redirect("/sign-in");
+  redirect("/sign-in?redirectTo=/admin-portal");
 }
