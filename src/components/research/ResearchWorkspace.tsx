@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveReportText, saveWorkspace } from "@/lib/research/workspace";
+import { clearResearchResults, saveReportText, saveWorkspace } from "@/lib/research/workspace";
 import type { WorkspaceData } from "@/lib/research/workspace";
 import type { PanelSource } from "@/lib/research/panel";
 import { readActivity, safeHttpUrl } from "@/lib/research/workspace-text";
@@ -59,6 +59,15 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
       });
       if (result.ok) {
         savedAt.current = result.savedAt;
+        // A changed topic must not keep the previous investigation's sources or report.
+        if (material.trim() !== (initial.material || "").trim() && (sources.length > 0 || reportText)) {
+          pollGen.current += 1;
+          setSources([]);
+          setActivity("");
+          setReportText("");
+          seenReport.current = "";
+          await clearResearchResults(id);
+        }
         if (!initial.id) {
           sessionStorage.removeItem("rd-draft-id");
           router.replace(`/research?session=${id}`);

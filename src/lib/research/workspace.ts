@@ -220,6 +220,21 @@ export async function saveWorkspace(input: {
   return { ok: true, id: input.id, savedAt };
 }
 
+
+export async function clearResearchResults(sessionId: string) {
+  if (!isResearchSessionId(sessionId)) return { ok: false as const };
+  const { supabase } = await requireResearchUser();
+  await Promise.all([
+    supabase.from("research_sources").delete().eq("session_id", sessionId),
+    supabase.from("research_passages").delete().eq("session_id", sessionId),
+    supabase.from("research_reports").delete().eq("session_id", sessionId),
+    supabase.from("editorial_memory").delete().eq("session_id", sessionId).eq("topic", "desk:activity"),
+  ]);
+  await supabase.from("research_sessions").update({ status: "open" }).eq("id", sessionId);
+  revalidatePath("/research");
+  return { ok: true as const };
+}
+
 export async function renameInvestigation(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const title = String(formData.get("title") ?? "").trim().slice(0, 140);
