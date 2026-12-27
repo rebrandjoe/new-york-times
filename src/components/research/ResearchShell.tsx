@@ -28,9 +28,9 @@ export function ResearchShell({
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
-    const saved = localStorage.getItem("rd-theme") as "dark" | "light" | null;
-    if (saved) setTheme(saved);
-    document.documentElement.dataset.theme = saved || "dark";
+    const saved = (localStorage.getItem("rd-theme") as "dark" | "light" | null) || "dark";
+    document.documentElement.dataset.theme = saved;
+    // Keep React state in sync only via the toggle handler; initial render uses default.
   }, []);
 
   function toggleTheme() {
