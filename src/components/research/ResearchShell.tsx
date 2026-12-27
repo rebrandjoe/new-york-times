@@ -54,6 +54,7 @@ export function ResearchShell({
           <span className="rd-desk-id">Research Desk</span>
         </Link>
         <nav className="rd-nav">
+          <Link href="/research" className="rd-nav-link">New</Link>
           <button
             type="button"
             className="rd-nav-btn"

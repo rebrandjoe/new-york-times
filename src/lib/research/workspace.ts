@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { resultsMatchMaterial } from "./topic-match";
 import { redirect } from "next/navigation";
 import { requireResearchUser } from "./guard";
 import { isResearchSessionId, newResearchSessionId, sessionSaveAction } from "./session-id";
@@ -90,13 +91,8 @@ export async function loadWorkspace(sessionId?: string): Promise<WorkspaceData> 
       .maybeSingle();
     session = data;
   } else {
-    const { data } = await supabase
-      .from("research_sessions")
-      .select("id, title, status, updated_at")
-      .neq("status", "archived")
-      .order("updated_at", { ascending: false })
-      .limit(1);
-    session = data?.[0] ?? null;
+    // A bare /research is a new investigation. Past work stays in History.
+    return blankWorkspace();
   }
 
   if (!session) return blankWorkspace();
@@ -118,22 +114,29 @@ export async function loadWorkspace(sessionId?: string): Promise<WorkspaceData> 
     .map((event) => event.detail)
     .filter((detail) => detail.startsWith("http"));
 
+  const editor = composeEditor({
+    material: editorText(material?.note ?? "", instructions?.note ?? ""),
+    source: source?.note ?? "",
+    instructions: instructions?.note ?? "",
+    turns: savedTurns,
+  });
+  const described = describeSources(sourceRows.data ?? [], passageRows.data ?? [], failedUrls);
+  const haystack = [report?.summary ?? "", ...described.map((item) => `${item.title} ${item.institution}`)].join(" ");
+  const matched = resultsMatchMaterial(editor, haystack);
+  if (!matched && (described.length > 0 || report)) {
+    await clearResearchResults(session.id);
+  }
   return {
     id: session.id,
     title: session.title,
-    status: session.status,
-    material: composeEditor({
-      material: editorText(material?.note ?? "", instructions?.note ?? ""),
-      source: source?.note ?? "",
-      instructions: instructions?.note ?? "",
-      turns: savedTurns,
-    }),
+    status: matched ? session.status : "open",
+    material: editor,
     instructions: instructions?.note ?? "",
-    activity: activity?.note ?? "",
+    activity: matched ? activity?.note ?? "" : "",
     updatedAt: session.updated_at,
-    report: report?.summary ?? "",
-    reportId: report?.id ?? "",
-    sources: describeSources(sourceRows.data ?? [], passageRows.data ?? [], failedUrls),
+    report: matched ? report?.summary ?? "" : "",
+    reportId: matched ? report?.id ?? "" : "",
+    sources: matched ? described : [],
   };
 }
 

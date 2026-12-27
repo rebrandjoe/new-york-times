@@ -7,14 +7,19 @@ import type { WorkspaceData } from "@/lib/research/workspace";
 import type { PanelSource } from "@/lib/research/panel";
 import { readActivity, safeHttpUrl } from "@/lib/research/workspace-text";
 import { shouldResumeResearch } from "@/lib/research/research-handoff";
+import { resultsMatchMaterial } from "@/lib/research/topic-match";
 
 export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   const [material, setMaterial] = useState(initial.material);
-  const [reportText, setReportText] = useState(initial.report);
+  const matched = resultsMatchMaterial(
+    initial.material,
+    [initial.report, ...initial.sources.map((source) => `${source.title} ${source.institution}`)].join(" ")
+  );
+  const [reportText, setReportText] = useState(matched ? initial.report : "");
   const [saveLabel, setSaveLabel] = useState(initial.material || initial.report ? "Saved" : "");
-  const [activity, setActivity] = useState(initial.activity);
-  const [status, setStatus] = useState(initial.status);
-  const [sources, setSources] = useState<PanelSource[]>(initial.sources);
+  const [activity, setActivity] = useState(matched ? initial.activity : "");
+  const [status, setStatus] = useState(matched ? initial.status : "open");
+  const [sources, setSources] = useState<PanelSource[]>(matched ? initial.sources : []);
   const [running, setRunning] = useState(() => {
     const flagged = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("rd-researching") : null;
     return shouldResumeResearch({ status: initial.status, sessionId: initial.id, handoffId: flagged });
@@ -127,7 +132,6 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
   async function start() {
     if (running) return;
     const id = investigationId();
-    // Drop any results that belong to a previous investigation or prior run.
     pollGen.current += 1;
     setSources([]);
     setActivity("");
@@ -143,11 +147,12 @@ export function ResearchWorkspace({ initial }: { initial: WorkspaceData }) {
     });
     if (!saved.ok) {
       setRunning(false);
-      setStatus(initial.status || "open");
+      setStatus("open");
       setSaveLabel(saved.message || "Could not start");
       return;
     }
     savedAt.current = saved.savedAt;
+    await clearResearchResults(id);
     sessionStorage.setItem(RESEARCHING, id);
     if (!initial.id) {
       sessionStorage.removeItem("rd-draft-id");
