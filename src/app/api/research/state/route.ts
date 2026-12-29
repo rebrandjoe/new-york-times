@@ -1,14 +1,14 @@
-import { createResearchClient } from "@/lib/research/supabase-server";
-import { requireResearchUser } from "@/lib/research/guard";
+import { authorizeResearchApi } from "@/lib/research/guard";
 import { isResearchSessionId } from "@/lib/research/session-id";
 import { describeSources } from "@/lib/research/panel";
 import { readActivity } from "@/lib/research/workspace-text";
 
 export async function GET(request: Request) {
-  await requireResearchUser();
+  const auth = await authorizeResearchApi();
+  if (!auth.ok) return auth.response;
+  const { supabase } = auth;
   const sessionId = new URL(request.url).searchParams.get("session") ?? "";
   if (!isResearchSessionId(sessionId)) return Response.json({ ok: false }, { status: 400 });
-  const supabase = await createResearchClient();
   const [{ data: session }, { data: memory }, { data: sources }, { data: passages }, { data: report }] = await Promise.all([
     supabase.from("research_sessions").select("status, updated_at, title").eq("id", sessionId).maybeSingle(),
     supabase
