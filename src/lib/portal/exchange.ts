@@ -92,9 +92,12 @@ export async function establishResearchSession(websiteUser: { id: string; email?
     return { ok: false as const, message: "Handoff replay protection failed." };
   }
 
-  await admin.auth.admin.updateUserById(researchUser.id, {
+  const updatedUser = await admin.auth.admin.updateUserById(researchUser.id, {
     app_metadata: { ...researchUser.app_metadata, portal_admin: true },
   });
+  if (updatedUser.error) {
+    return { ok: false as const, message: "Could not authorize the Research Desk administrator." };
+  }
 
   const link = await admin.auth.admin.generateLink({ type: "magiclink", email: ADMIN_EMAIL });
   const tokenHashFromLink = link.data.properties?.hashed_token;
@@ -103,7 +106,8 @@ export async function establishResearchSession(websiteUser: { id: string; email?
   }
 
   const research = await createResearchClient();
-  const verified = await research.auth.verifyOtp({ token_hash: tokenHashFromLink, type: "email" });
+  // generateLink({ type: "magiclink" }) must be paired with verifyOtp type "magiclink".
+  const verified = await research.auth.verifyOtp({ token_hash: tokenHashFromLink, type: "magiclink" });
   if (verified.error || !verified.data.user) {
     return { ok: false as const, message: "The Research Desk session could not be established." };
   }
