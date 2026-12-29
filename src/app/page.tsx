@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/hero/Hero";
-import { HomeBoard } from "@/components/sections/HomeBoard";
+import { LeadNews } from "@/components/sections/LeadNews";
 import { EditorsAndMostRead } from "@/components/sections/EditorsAndMostRead";
 import { RegionalSection } from "@/components/sections/RegionalSection";
 import { HealthTopics } from "@/components/sections/HealthTopics";
@@ -105,7 +105,7 @@ export default async function Home() {
         imageSrc="/images/hero-lab.jpg"
         imageAlt="Scientists examining a sample under a microscope"
       />
-      {topStories.length > 0 && <HomeBoard articles={topStories} />}
+      {topStories.length > 0 && <LeadNews articles={topStories} />}
       <EditorsAndMostRead editorsChoice={editorsChoice} mostRead={mostReadDisplay} />
       {regionTabs.length > 0 && <RegionalSection regions={regionTabs} />}
       <HealthTopics topics={topics} />

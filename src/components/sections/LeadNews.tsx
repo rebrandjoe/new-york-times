@@ -93,7 +93,7 @@ export function LeadNews({ articles }: { articles: Article[] }) {
       <div className="mb-6 flex items-end justify-between gap-4 border-b border-charcoal pb-4">
         <h2
           id="lead-news-heading"
-          className="font-serif text-3xl font-extrabold text-white sm:text-4xl"
+          className="font-serif text-2xl font-extrabold text-white sm:text-3xl"
         >
           Top Stories
         </h2>

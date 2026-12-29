@@ -40,9 +40,9 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
           <LogoMark size={32} className="shrink-0 sm:hidden" />
           <LogoMark size={36} className="hidden shrink-0 sm:inline-block" />
           {!isAboutPage && (
-            <span className="font-serif text-[11px] font-extrabold uppercase leading-tight tracking-tight text-accent sm:text-[13px] lg:text-sm">
-              The Mmwa
-              <span className="block">Health Network</span>
+            <span className="font-serif text-[11px] font-extrabold uppercase leading-tight tracking-tight sm:text-[13px] lg:text-sm">
+              <span className="block text-white">THE MMWA</span>
+              <span className="block text-accent">HEALTH NETWORK</span>
             </span>
           )}
         </Link>
