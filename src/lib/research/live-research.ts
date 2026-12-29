@@ -134,7 +134,7 @@ export async function liveResearch(input: {
   const queries = buildQueries(input.material, input.instructions);
   if (!geminiKey && !grokKey) {
     return emptyResult(
-      "Live research is not configured. Add GEMINI_API_KEY for the primary Gemini provider and XAI_API_KEY for the Grok fallback in the Research Desk Preview environment."
+      "Live research is not configured. Add GEMINI_API_KEY for the primary Gemini provider and GROK_API_KEY for the Grok fallback in the Research Desk Preview environment."
     );
   }
 
@@ -146,7 +146,7 @@ export async function liveResearch(input: {
 
   if (geminiKey) {
     await input.onEvent?.("Gemini live research", "running", "Gemini is the primary research provider and is searching the web.");
-    const result = await callGemini(fetchImpl, geminiKey, input.geminiModel || process.env.GEMINI_MODEL || "gemini-2.5-flash", prompt);
+    const result = await callGemini(fetchImpl, geminiKey, input.geminiModel || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", prompt);
     if (result.ok) {
       const parsed = parseGeminiResponse(result.payload);
       if (parsed.text && parsed.citations.length) {
@@ -256,7 +256,7 @@ async function postJson(
     try { payload = JSON.parse(text); } catch { /* handled as a provider error below */ }
     if (!response.ok) {
       const error = stringValue(asRecord(asRecord(payload).error).message) || stringValue(asRecord(payload).message);
-      return { ok: false, message: `Provider returned HTTP ${response.status}.${error ? ` ${error.slice(0, 180)}` : ""}` };
+      return { ok: false, message: `Provider returned HTTP ${response.status}.${error ? ` ${error.slice(0, 400)}` : ""}` };
     }
     return { ok: true, payload };
   } catch (error) {
