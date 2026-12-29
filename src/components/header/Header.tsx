@@ -80,7 +80,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
                 <div className="mt-1 flex items-center gap-5">
                   {isAdmin && (
                     <Link
-                      href="/admin"
+                      href="/admin-portal"
                       className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
                     >
                       Admin
@@ -240,7 +240,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
               )}
               {isAdmin && (
                 <Link
-                  href="/admin"
+                  href="/admin-portal"
                   onClick={() => setDrawerOpen(false)}
                   className="focus-ring py-3 text-sm font-semibold tracking-wide text-accent"
                 >
