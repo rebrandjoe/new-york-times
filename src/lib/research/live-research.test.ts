@@ -71,6 +71,7 @@ test("Gemini is tried first and Grok is used when Gemini is unavailable", async 
 
 test("Gemini is used without calling Grok when its grounded response succeeds", async () => {
   let grokCalled = false;
+  let geminiRequestUrl = "";
   const result = await liveResearch({
     material: "Kenya health programme announcement.",
     instructions: "Find the official source.",
@@ -80,6 +81,7 @@ test("Gemini is used without calling Grok when its grounded response succeeds", 
     fetchImpl: (async (url: RequestInfo | URL) => {
       const target = String(url);
       if (target.includes("generativelanguage.googleapis.com")) {
+        geminiRequestUrl = target;
         return new Response(JSON.stringify({
           candidates: [{
             content: { parts: [{ text: "The official notice is available at https://health.go.ke/notice." }] },
@@ -93,6 +95,7 @@ test("Gemini is used without calling Grok when its grounded response succeeds", 
   });
   assert.equal(result.provider, "gemini");
   assert.equal(result.ok, true);
+  assert.match(geminiRequestUrl, /models%2Fgemini-3\.5-flash-lite:generateContent/);
   assert.equal(grokCalled, false);
 });
 
