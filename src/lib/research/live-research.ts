@@ -32,7 +32,7 @@ type Citation = { title: string; url: string };
 
 const LIMITS = { sources: 6, timeoutMs: 25000, pageTimeoutMs: 8000 };
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
-const GROK_URL = "https://api.x.ai/v1/responses";
+const GROK_URL = "https://api.grok.com/v1/responses";
 
 export function buildQueries(material: string, instructions: string): { label: string; query: string }[] {
   const topic = `${instructions} ${material}`.replace(/\s+/g, " ").trim().slice(0, 180);
@@ -255,8 +255,15 @@ async function postJson(
     let payload: unknown = {};
     try { payload = JSON.parse(text); } catch { /* handled as a provider error below */ }
     if (!response.ok) {
-      const error = stringValue(asRecord(asRecord(payload).error).message) || stringValue(asRecord(payload).message);
-      return { ok: false, message: `Provider returned HTTP ${response.status}.${error ? ` ${error.slice(0, 400)}` : ""}` };
+      const root = asRecord(payload);
+      const errorValue = root.error;
+      const errorObject = asRecord(errorValue);
+      const detail = stringValue(errorObject.message)
+        || stringValue(errorObject.detail)
+        || stringValue(root.message)
+        || (typeof errorValue === "string" ? errorValue : "");
+      const diagnostic = detail || (Object.keys(root).length ? JSON.stringify(root) : text);
+      return { ok: false, message: `Provider returned HTTP ${response.status}.${diagnostic ? ` ${diagnostic.slice(0, 900)}` : ""}` };
     }
     return { ok: true, payload };
   } catch (error) {
