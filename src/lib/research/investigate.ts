@@ -1,7 +1,7 @@
 import type { createResearchClient } from "./supabase-server";
 import { assessClaim, claimSentences, coveragePercent, searchTerms } from "./assess";
 import { nextInstructionTurn, readActivity, readTurns, splitWorkspace, type ActivityEvent } from "./workspace-text";
-import { liveResearch } from "./deepseek";
+import { liveResearch } from "./live-research";
 import { newsroomReport } from "./newsroom-report";
 
 type Client = Awaited<ReturnType<typeof createResearchClient>>;
@@ -305,7 +305,7 @@ export async function runInvestigation(supabase: Client, userId: string, session
   const readSources: { title: string; url: string | null; publishedAt: string | null }[] = [];
   const unreadSources: { title: string; url: string | null }[] = [];
   let modelNotes = "";
-  await mark("external", "running", "Starting live web search through DeepSeek.", 40);
+  await mark("external", "running", "Starting live web research: Gemini primary, Grok fallback.", 40);
   const live = await liveResearch({
     material,
     instructions,
