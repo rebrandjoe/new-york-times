@@ -112,7 +112,7 @@ test("missing provider keys produce a clear Gemini and Grok configuration messag
   assert.equal(called, false);
   assert.equal(result.configured, false);
   assert.match(result.message, /GEMINI_API_KEY/);
-  assert.match(result.message, /XAI_API_KEY/);
+  assert.match(result.message, /GROK_API_KEY/);
 });
 
 test("official and peer-reviewed hosts retain their source classifications", () => {
