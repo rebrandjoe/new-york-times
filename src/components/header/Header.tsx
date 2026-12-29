@@ -31,15 +31,16 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
     <header className="sticky top-0 z-50 bg-black">
       <LiveTicker headline={ticker?.headline ?? null} href={ticker?.href ?? null} />
 
-      <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="focus-ring flex min-w-0 items-center gap-2.5"
+          className="focus-ring flex min-w-0 items-center gap-2 sm:gap-2.5"
           aria-label="The Mmwa Health Network home"
         >
-          <LogoMark size={36} />
+          <LogoMark size={32} className="shrink-0 sm:hidden" />
+          <LogoMark size={36} className="hidden shrink-0 sm:inline-block" />
           {!isAboutPage && (
-            <span className="hidden font-serif text-[13px] font-extrabold uppercase leading-tight tracking-tight text-accent sm:block lg:text-sm">
+            <span className="font-serif text-[11px] font-extrabold uppercase leading-tight tracking-tight text-accent sm:text-[13px] lg:text-sm">
               The Mmwa
               <span className="block">Health Network</span>
             </span>

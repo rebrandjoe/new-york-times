@@ -5,13 +5,12 @@ interface HeroProps {
   imageAlt?: string;
 }
 
-/** Brand hero only. No story headlines live on the photograph. */
 export function Hero({
   imageSrc = null,
   imageAlt = "Scientists examining a sample under a microscope",
 }: HeroProps) {
   return (
-    <section className="relative left-1/2 min-h-[420px] w-screen -translate-x-1/2 overflow-hidden bg-black sm:min-h-[480px] lg:min-h-[560px]">
+    <section className="relative min-h-[78vh] overflow-hidden bg-black lg:min-h-[72vh]">
       {imageSrc ? (
         <Image
           src={imageSrc}
@@ -19,25 +18,23 @@ export function Hero({
           fill
           priority
           sizes="100vw"
-          className="object-cover object-right"
+          className="object-cover object-[72%_center] sm:object-[68%_center] lg:object-[right_center]"
         />
-      ) : null}
+      ) : (
+        <div className="absolute inset-0 bg-charcoal" />
+      )}
 
-      {/* Soft left scrim only, so the photograph stays visible */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/45 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/15 sm:via-black/75 lg:via-black/55 lg:to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 lg:hidden" />
 
-      <div className="relative mx-auto flex min-h-[420px] max-w-[1440px] items-center px-4 py-10 sm:min-h-[480px] sm:px-6 lg:min-h-[560px] lg:px-8">
-        <div className="max-w-xl">
-          <h1 className="font-serif text-4xl font-extrabold uppercase leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl">
-            <span className="block text-white">Your front row to</span>
-            <span className="block text-accent">health news that matters</span>
+      <div className="relative mx-auto flex min-h-[78vh] max-w-[1440px] items-center px-5 py-16 sm:px-8 lg:min-h-[72vh] lg:px-12">
+        <div className="max-w-xl lg:w-1/2">
+          <h1 className="font-serif text-[11vw] font-extrabold leading-[0.96] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            <span className="block">YOUR FRONT ROW TO</span>
+            <span className="block text-accent">HEALTH NEWS THAT MATTERS</span>
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-white sm:text-base">
-            The world’s biggest health and medical stories explained as they happen
-          </p>
-          <span className="mt-5 block h-[3px] w-16 bg-accent" aria-hidden="true" />
-          <p className="mt-4 font-serif text-lg italic text-accent sm:text-xl">
-            If it’s health, it’s here.
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-gray-secondary-light sm:text-lg">
+            The world's biggest health and medical stories explained as they happen
           </p>
         </div>
       </div>
