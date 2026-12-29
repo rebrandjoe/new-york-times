@@ -95,7 +95,7 @@ test("Gemini is used without calling Grok when its grounded response succeeds", 
   });
   assert.equal(result.provider, "gemini");
   assert.equal(result.ok, true);
-  assert.match(geminiRequestUrl, /models%2Fgemini-3\.5-flash-lite:generateContent/);
+  assert.match(geminiRequestUrl, /models\/gemini-3\.5-flash-lite:generateContent/);
   assert.equal(grokCalled, false);
 });
 
