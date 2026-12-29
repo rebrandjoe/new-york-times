@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireAdmin } from "@/lib/cms/admin-guard";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { signOutAction } from "@/lib/actions/auth";
