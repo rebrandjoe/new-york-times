@@ -4,14 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
-import { LogoMark, PublicationName, Tagline, WordmarkLink } from "@/components/Wordmark";
+import { LogoMark, Tagline, WordmarkLink } from "@/components/Wordmark";
 import { signOutAction } from "@/lib/actions/auth";
 import { ADMIN_EMAIL } from "@/lib/constants";
 import { useAuthUser } from "@/lib/hooks/useAuthUser";
 import type { ActiveTicker } from "@/lib/cms/ticker";
 import { primaryNav } from "@/lib/nav";
 import { LiveTicker } from "./LiveTicker";
-import { TopicsMenu } from "./TopicsMenu";
 
 export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
   const pathname = usePathname();
@@ -32,126 +31,89 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
     <header className="sticky top-0 z-50 bg-black">
       <LiveTicker headline={ticker?.headline ?? null} href={ticker?.href ?? null} />
 
-      {/* Brand row: logo + two-line publication name top-left; controls top-right */}
-      <div
-        className={`mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 ${
-          isAboutPage ? "py-3" : "py-3 sm:py-4"
-        }`}
-      >
-        <div className="flex items-start justify-between gap-3 sm:gap-4">
-          {/* Left: logo immediately next to two-line publication name */}
-          <div className="min-w-0">
-            {!isAboutPage && (
-              <>
-                <Link
-                  href="/"
-                  className="focus-ring inline-flex items-center gap-2.5 sm:gap-3"
-                  aria-label="The Mmwa Health Network home"
-                >
-                  <LogoMark size={36} className="sm:hidden" />
-                  <LogoMark size={40} className="hidden sm:inline-block" />
-                  <PublicationName className="text-base sm:text-lg" />
-                </Link>
-              </>
-            )}
-            {isAboutPage && (
-              <Link href="/" className="focus-ring inline-flex" aria-label="The Mmwa Health Network home">
-                <LogoMark size={40} />
-              </Link>
-            )}
-          </div>
+      <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="focus-ring flex min-w-0 items-center gap-2.5"
+          aria-label="The Mmwa Health Network home"
+        >
+          <LogoMark size={36} />
+          {!isAboutPage && (
+            <span className="hidden font-serif text-[13px] font-extrabold uppercase leading-tight tracking-tight text-accent sm:block lg:text-sm">
+              The Mmwa
+              <span className="block">Health Network</span>
+            </span>
+          )}
+        </Link>
 
-          {/* Right: search, auth, subscribe / mobile menu */}
-          <div className="flex shrink-0 items-start gap-2.5 sm:gap-4 md:gap-5">
-            {!isAboutPage && (
-              <Link
-                href="/search"
-                aria-label="Search"
-                className="focus-ring mt-1 text-offwhite transition-colors hover:text-accent touch-manipulation"
-              >
-                <SearchIcon className="h-5 w-5" />
-              </Link>
-            )}
-
-            <div className="hidden items-start gap-5 md:flex">
-              {user === undefined ? (
-                <span className="mt-1 inline-block h-5 w-14" aria-hidden="true" />
-              ) : user ? (
-                <div className="mt-1 flex items-center gap-5">
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
-                    >
-                      Admin
-                    </Link>
-                  )}
-                  <form action={signOutAction}>
-                    <button
-                      type="submit"
-                      className="focus-ring text-sm font-semibold text-offwhite transition-colors hover:text-accent"
-                    >
-                      Sign out
-                    </button>
-                  </form>
-                </div>
-              ) : (
-                <Link
-                  href="/sign-in"
-                  className="focus-ring mt-1 text-sm font-semibold text-offwhite transition-colors hover:text-accent"
-                >
-                  Sign in
-                </Link>
-              )}
-              <Link
-                href="/premium"
-                className="focus-ring mt-0.5 bg-accent px-4 py-2 text-sm font-bold text-black transition-opacity hover:opacity-90"
-              >
-                Subscribe
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              className="focus-ring mt-1 text-offwhite touch-manipulation md:hidden"
-              aria-label="Open menu"
-              aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
-            >
-              <MenuIcon className="h-6 w-6" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <nav
-        aria-label="Primary"
-        className="hidden border-t border-charcoal md:block"
-      >
-        <div className="mx-auto flex max-w-[1440px] items-center gap-7 px-4 sm:px-6 lg:px-8">
-          {primaryNav.map((item) =>
-            item.href === "/topics" ? (
-              <TopicsMenu key={item.href} />
-            ) : (
+        <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-5 xl:flex">
+          {primaryNav.map((item) => {
+            const active = item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(item.href + "/");
+            return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`focus-ring py-4 text-[13px] font-semibold tracking-wide transition-colors ${
-                  pathname === item.href || pathname.startsWith(item.href + "/")
-                    ? "text-accent"
-                    : "text-offwhite hover:text-accent"
+                className={`focus-ring relative py-1 text-[12px] font-semibold tracking-wide ${
+                  active ? "text-accent" : "text-white/90 hover:text-accent"
                 }`}
               >
-                {item.label.toUpperCase()}
+                {item.label}
+                {active && <span className="absolute -bottom-1.5 left-0 right-0 h-[2px] bg-accent" />}
               </Link>
-            )
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <Link href="/search" className="focus-ring p-1 text-white hover:text-accent" aria-label="Search">
+            <SearchIcon className="h-5 w-5" />
+          </Link>
+          {user === undefined ? (
+            <span className="hidden h-8 w-20 lg:inline-block" aria-hidden="true" />
+          ) : user ? (
+            <div className="hidden items-center gap-3 lg:flex">
+              {isAdmin && (
+                <Link href="/admin-portal" className="focus-ring text-xs font-semibold text-white hover:text-accent">
+                  Portal
+                </Link>
+              )}
+              <form action={signOutAction}>
+                <button type="submit" className="focus-ring text-xs font-semibold text-white hover:text-accent">
+                  Sign out
+                </button>
+              </form>
+            </div>
+          ) : (
+            <Link
+              href="/sign-in"
+              className="focus-ring hidden border border-white/80 px-3 py-1.5 text-[11px] font-bold tracking-wide text-white hover:border-accent hover:text-accent lg:inline-flex"
+            >
+              SIGN IN
+            </Link>
           )}
+          <Link
+            href="/premium"
+            className="focus-ring bg-[#D71920] px-3 py-1.5 text-[11px] font-bold tracking-wide text-white hover:opacity-90"
+          >
+            SUBSCRIBE
+          </Link>
+          <button
+            type="button"
+            className="focus-ring text-white xl:hidden"
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <MenuIcon className="h-6 w-6" />
+          </button>
         </div>
-      </nav>
+      </div>
 
       {/* Mobile drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-[60] md:hidden">
+        <div className="fixed inset-0 z-[60] xl:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-black/70"

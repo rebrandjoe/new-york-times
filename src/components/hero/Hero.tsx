@@ -5,9 +5,13 @@ interface HeroProps {
   imageAlt?: string;
 }
 
-export function Hero({ imageSrc = null, imageAlt = "" }: HeroProps) {
+/** Brand hero only. No story headlines live on the photograph. */
+export function Hero({
+  imageSrc = null,
+  imageAlt = "Scientists examining a sample under a microscope",
+}: HeroProps) {
   return (
-    <section className="relative left-1/2 h-[50vh] min-h-[380px] w-screen -translate-x-1/2 overflow-hidden bg-charcoal lg:h-[60vh]">
+    <section className="relative left-1/2 min-h-[420px] w-screen -translate-x-1/2 overflow-hidden bg-black sm:min-h-[480px] lg:min-h-[520px]">
       {imageSrc ? (
         <Image
           src={imageSrc}
@@ -15,25 +19,25 @@ export function Hero({ imageSrc = null, imageAlt = "" }: HeroProps) {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[center_68%]"
+          className="object-cover object-[72%_center]"
         />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal to-black" />
-      )}
+      ) : null}
 
-      {/* Dark scrim the photo bleeds out of, left-to-right, for text legibility */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/10" />
-      {/* Bottom scrim for footer-edge legibility at any breakpoint */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black from-20% via-black/85 via-42% to-black/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
 
-      <div className="relative flex h-full items-center">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <h1 className="max-w-xl font-serif text-[11vw] font-extrabold leading-[0.98] tracking-tight text-white sm:max-w-2xl sm:text-6xl lg:text-7xl">
-            <span className="block text-white">YOUR FRONT ROW TO</span>
-            <span className="block text-accent">HEALTH NEWS THAT MATTERS</span>
+      <div className="relative mx-auto flex min-h-[420px] max-w-[1440px] items-center px-4 py-10 sm:min-h-[480px] sm:px-6 lg:min-h-[520px] lg:px-8">
+        <div className="max-w-xl">
+          <h1 className="font-serif text-4xl font-extrabold uppercase leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl">
+            <span className="block text-white">Your front row to</span>
+            <span className="block text-accent">health news that matters</span>
           </h1>
-          <p className="mt-4 max-w-md text-sm text-gray-secondary-light sm:mt-5 sm:max-w-lg sm:text-lg">
-            The world&apos;s biggest health and medical stories explained as they happen
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-white sm:text-base">
+            The world’s biggest health and medical stories explained as they happen
+          </p>
+          <span className="mt-5 block h-[3px] w-16 bg-accent" aria-hidden="true" />
+          <p className="mt-4 font-serif text-lg italic text-accent sm:text-xl">
+            If it’s health, it’s here.
           </p>
         </div>
       </div>
