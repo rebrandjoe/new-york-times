@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireAdmin } from "@/lib/cms/admin-guard";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { signOutAction } from "@/lib/actions/auth";
@@ -10,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  await requireAdmin("/admin-portal");
 
   return (
     <div className="min-h-screen bg-black text-offwhite">
@@ -25,9 +24,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </span>
           </div>
           <div className="flex items-center gap-4 text-sm">
-            <Link href="/admin-portal" className="focus-ring text-gray-secondary-light hover:text-accent">
-              Portal
-            </Link>
             <Link href="/" className="focus-ring text-gray-secondary-light hover:text-accent">
               View site
             </Link>
