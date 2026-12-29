@@ -29,17 +29,16 @@ function DashboardCard({
   eyebrow,
   kind,
   number,
-  action,
 }: {
-  href?: string;
+  href: string;
   title: string;
   eyebrow: string;
   kind: "website" | "research";
   number: string;
 }) {
   const className = `portal-card portal-card-${kind}`;
-  const content = (
-    <>
+  return (
+    <a href={href} className={className}>
       <div className="portal-card-top">
         <span className="portal-card-number">{number}</span>
         <span className="portal-card-open" aria-hidden="true">↗</span>
@@ -53,18 +52,8 @@ function DashboardCard({
         <span className="portal-card-enter">ENTER <span aria-hidden="true">→</span></span>
       </div>
       <span className="portal-card-watermark" aria-hidden="true">{number}</span>
-    </>
+    </a>
   );
-
-  if (action) {
-    return (
-      <form action={action} className="portal-card-form">
-        <button type="submit" className={className}>{content}</button>
-      </form>
-    );
-  }
-
-  return <a href={href ?? "/admin"} className={className}>{content}</a>;
 }
 
 export default function AdminPortalPage() {
