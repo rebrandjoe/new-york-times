@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/hero/Hero";
-import { LeadNews } from "@/components/sections/LeadNews";
+import { HomeBoard } from "@/components/sections/HomeBoard";
 import { EditorsAndMostRead } from "@/components/sections/EditorsAndMostRead";
 import { RegionalSection } from "@/components/sections/RegionalSection";
 import { HealthTopics } from "@/components/sections/HealthTopics";
@@ -102,10 +102,10 @@ export default async function Home() {
   return (
     <>
       <Hero
-        imageSrc="/images/hero-group.jpg"
-        imageAlt="A diverse group of people smiling together"
+        imageSrc="/images/home-hero.jpg"
+        imageAlt="Scientists examining a sample under a microscope"
       />
-      {topStories.length > 0 && <LeadNews articles={topStories} />}
+      {topStories.length > 0 && <HomeBoard articles={topStories} />}
       <EditorsAndMostRead editorsChoice={editorsChoice} mostRead={mostReadDisplay} />
       {regionTabs.length > 0 && <RegionalSection regions={regionTabs} />}
       <HealthTopics topics={topics} />
