@@ -27,8 +27,11 @@ export async function createResearchClient() {
             if (!isResearchAuthCookie(name, projectRef)) return;
             cookieStore.set(name, value, options);
           });
-        } catch {
-          // Server Component. The research proxy persists refreshed cookies.
+        } catch (error) {
+          // Next throws this when a Server Component refreshes a session.
+          // A Server Action must be allowed to keep the error so the cookie is not discarded.
+          const message = error instanceof Error ? error.message : "";
+          if (!/Cookies can only be modified|Server Component/i.test(message)) throw error;
         }
       },
     },
