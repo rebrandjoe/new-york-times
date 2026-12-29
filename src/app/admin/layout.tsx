@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/cms/admin-guard";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { signOutAction } from "@/lib/actions/auth";
+import { openResearchDeskAction } from "@/app/admin-portal/actions";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -15,7 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-black text-offwhite">
       <div className="border-b border-charcoal">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <div>
             <span className="font-serif text-lg font-extrabold tracking-tight">
               <span className="text-white">JOSEPH</span> <span className="text-accent">MMWA</span>
@@ -24,19 +25,25 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               Admin
             </span>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/admin-portal" className="focus-ring text-gray-secondary-light hover:text-accent">
+          <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Workspaces">
+            <Link href="/" className="focus-ring rounded px-3 py-1.5 text-gray-secondary-light hover:text-accent">
+              Site
+            </Link>
+            <Link href="/admin-portal" className="focus-ring rounded px-3 py-1.5 text-gray-secondary-light hover:text-accent">
               Portal
             </Link>
-            <Link href="/" className="focus-ring text-gray-secondary-light hover:text-accent">
-              View site
-            </Link>
+            <span className="rounded px-3 py-1.5 text-accent">Website</span>
+            <form action={openResearchDeskAction}>
+              <button type="submit" className="focus-ring rounded px-3 py-1.5 text-gray-secondary-light hover:text-accent">
+                Research Desk
+              </button>
+            </form>
             <form action={signOutAction}>
-              <button type="submit" className="focus-ring text-gray-secondary-light hover:text-accent">
+              <button type="submit" className="focus-ring rounded px-3 py-1.5 text-gray-secondary-light hover:text-accent">
                 Sign out
               </button>
             </form>
-          </div>
+          </nav>
         </div>
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <AdminNav />

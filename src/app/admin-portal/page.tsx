@@ -63,6 +63,14 @@ export default async function AdminPortalPage({
             <div className="portal-brand-sub">Admin portal</div>
           </div>
         </div>
+        <nav className="portal-switch" aria-label="Workspaces">
+          <a href="/">Site</a>
+          <span aria-current="page">Portal</span>
+          <a href="/admin">Website</a>
+          <form action={openResearchDeskAction}>
+            <button type="submit">Research Desk</button>
+          </form>
+        </nav>
       </header>
 
       <section className="portal-body" aria-label="Choose a dashboard">
@@ -107,9 +115,19 @@ export default async function AdminPortalPage({
         .portal-header {
           display: flex;
           align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
           padding-bottom: 28px;
           border-bottom: 1px solid #2A2824;
         }
+        .portal-switch { display: flex; align-items: center; gap: 4px; }
+        .portal-switch a, .portal-switch button, .portal-switch span {
+          background: none; border: none; color: #A9A39A; font: inherit; font-size: 13px;
+          padding: 6px 10px; text-decoration: none; cursor: pointer;
+        }
+        .portal-switch a:hover, .portal-switch button:hover { color: var(--gold); }
+        .portal-switch span { color: #F5F1E8; }
         .portal-brand { display: flex; align-items: center; gap: 12px; }
         .portal-monogram {
           width: 36px; height: 36px; display: grid; place-items: center;
