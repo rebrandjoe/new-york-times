@@ -203,12 +203,14 @@ export function mapRowToCmsArticle(row: RawArticleRow): CmsArticle {
       .filter((t): t is { id: string; name: string; slug: string } => t !== null),
     region: row.region,
     country: row.country,
-    author: row.author ?? {
-      id: "",
-      name: "Joseph Mmwa",
-      slug: "joseph-mmwa",
-      title: "Health & Medical Journalist",
-    },
+    author: row.author
+      ? { ...row.author, title: "Health Journalist" }
+      : {
+          id: "",
+          name: "Joseph Mmwa",
+          slug: "joseph-mmwa",
+          title: "Health Journalist",
+        },
     publicationDate: row.publication_date,
     updatedAt: row.updated_at,
     readTimeMinutes: row.read_time_minutes ?? 1,
