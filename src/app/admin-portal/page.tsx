@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { connectResearchDeskAction } from "./actions";
-
 export const metadata: Metadata = {
   title: "Admin Portal | The Mmwa Health Network",
   robots: { index: false, follow: false },
@@ -38,7 +36,6 @@ function DashboardCard({
   eyebrow: string;
   kind: "website" | "research";
   number: string;
-  action?: typeof connectResearchDeskAction;
 }) {
   const className = `portal-card portal-card-${kind}`;
   const content = (
@@ -96,7 +93,7 @@ export default function AdminPortalPage() {
 
       <section className="portal-dashboards" aria-label="Choose a dashboard">
         <DashboardCard href="/admin" title="Website Administration" eyebrow="PUBLICATION MANAGEMENT" kind="website" number="01" />
-        <DashboardCard action={connectResearchDeskAction} title="Research Desk" eyebrow="EDITORIAL INTELLIGENCE" kind="research" number="02" />
+        <DashboardCard href="https://new-york-times-git-feat-mmwa-research-desk-new-york-times1.vercel.app/research" title="Research Desk" eyebrow="EDITORIAL INTELLIGENCE" kind="research" number="02" />
       </section>
 
       <footer className="portal-footer">
