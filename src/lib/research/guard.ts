@@ -44,14 +44,20 @@ export async function authorizeResearchApi() {
   if (access === "anonymous") {
     return {
       ok: false as const,
-      response: Response.json({ ok: false, message: "Sign in required." }, { status: 401 }),
+      response: Response.json(
+        { ok: false, message: "Sign in required." },
+        { status: 401, headers: { "Cache-Control": "no-store" } }
+      ),
     };
   }
   if (access === "forbidden" || !user) {
     await supabase.auth.signOut();
     return {
       ok: false as const,
-      response: Response.json({ ok: false, message: "Not authorized for the Research Desk." }, { status: 403 }),
+      response: Response.json(
+        { ok: false, message: "Not authorized for the Research Desk." },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      ),
     };
   }
 

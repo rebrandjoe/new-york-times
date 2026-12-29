@@ -19,7 +19,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [topicsExpanded, setTopicsExpanded] = useState(false);
   const user = useAuthUser();
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = (user?.email ?? "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? "hidden" : "";

@@ -39,7 +39,7 @@ export async function requireAdmin(returnTo = "/admin") {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user || user.email !== ADMIN_EMAIL) {
+  if (!user || (user.email ?? "").trim().toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
     redirect(adminSignInPath(returnTo));
   }
 

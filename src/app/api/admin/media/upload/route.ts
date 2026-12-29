@@ -15,10 +15,10 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (!user || (user.email ?? "").trim().toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
       return NextResponse.json(
         { status: "error", message: "Not authorized. Sign in as admin and try again." },
-        { status: 401 }
+        { status: user ? 403 : 401 }
       );
     }
 
@@ -48,21 +48,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const isImage = file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/i.test(file.name);
-    const isVideo = file.type.startsWith("video/");
-    if (!isImage && !isVideo) {
+    const extension = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const imageTypes: Record<string, string> = {
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      webp: "image/webp",
+      gif: "image/gif",
+    };
+    const videoTypes: Record<string, string> = {
+      mp4: "video/mp4",
+      webm: "video/webm",
+    };
+    const imageType = imageTypes[extension];
+    const videoType = videoTypes[extension];
+    if (!imageType && !videoType) {
       return NextResponse.json(
-        { status: "error", message: "Unsupported file type — use an image or video." },
+        { status: "error", message: "Unsupported file type — use JPG, PNG, WebP, GIF, MP4 or WebM." },
+        { status: 400 }
+      );
+    }
+    if (file.type && !file.type.startsWith(imageType ? "image/" : "video/")) {
+      return NextResponse.json(
+        { status: "error", message: "The file type does not match its extension." },
         { status: 400 }
       );
     }
 
-    const type = isVideo ? "video" : "image";
-    const extension = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${type}s/${randomUUID()}.${extension || "bin"}`;
+    const type = videoType ? "video" : "image";
+    const contentType = videoType ?? imageType;
+    const path = `${type}s/${randomUUID()}.${extension}`;
 
     const { error: uploadError } = await supabase.storage.from("article-media").upload(path, file, {
-      contentType: file.type || undefined,
+      contentType,
       upsert: false,
     });
 
