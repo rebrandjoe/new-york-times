@@ -13,6 +13,22 @@ const securityHeaders = [
     value: "max-age=31536000; includeSubDomains; preload",
   },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "form-action 'self' https://checkout.paystack.com https://www.paypal.com https://www.sandbox.paypal.com https://checkout.flutterwave.com",
+      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://va.vercel-scripts.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://uhkmgirkogzmnkkidcgm.supabase.co https://gvnzclkohtdsmvnxlndk.supabase.co https://www.google-analytics.com https://www.googletagmanager.com",
+      "font-src 'self' data:",
+      "connect-src 'self' https://uhkmgirkogzmnkkidcgm.supabase.co https://gvnzclkohtdsmvnxlndk.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://va.vercel-scripts.com https://api.paystack.co https://api.paypal.com https://api-m.paypal.com https://api.flutterwave.com",
+      "frame-src 'self' https://checkout.paystack.com https://js.paystack.co https://www.paypal.com https://www.sandbox.paypal.com https://checkout.flutterwave.com",
+    ].join("; "),
+  },
 ];
 
 const nextConfig: NextConfig = {

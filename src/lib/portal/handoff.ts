@@ -1,4 +1,5 @@
 import { ADMIN_EMAIL } from "@/lib/constants";
+import { researchAccess } from "../research/access-decision";
 
 export const HANDOFF_TTL_MS = 60_000;
 
@@ -23,8 +24,7 @@ export function researchPortalAuthorized(user: {
   app_metadata?: Record<string, unknown> | null;
   user_metadata?: Record<string, unknown> | null;
 }): boolean {
-  if (!portalAuthorized(user.email)) return false;
-  return user.app_metadata?.portal_admin === true;
+  return researchAccess(user) === "allowed";
 }
 
 export function handoffDecision(
