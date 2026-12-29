@@ -17,7 +17,7 @@ const SITE_URL = "https://josephmmwa.com";
 const SITE_TITLE = "The Mmwa Health Network — If it's health, it's here";
 const SITE_DESCRIPTION =
   "The world's biggest health and medical news explained as they happen.";
-const HOME_OG_IMAGE = `${SITE_URL}/images/hero-group.jpg`;
+const HOME_OG_IMAGE = `${SITE_URL}/images/hero-lab.jpg`;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -102,8 +102,8 @@ export default async function Home() {
   return (
     <>
       <Hero
-        imageSrc="/images/hero-group.jpg"
-        imageAlt="A diverse group of people smiling together"
+        imageSrc="/images/hero-lab.jpg"
+        imageAlt="Scientists examining a sample under a microscope"
       />
       {topStories.length > 0 && <LeadNews articles={topStories} />}
       <EditorsAndMostRead editorsChoice={editorsChoice} mostRead={mostReadDisplay} />

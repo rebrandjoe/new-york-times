@@ -39,20 +39,18 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
         }`}
       >
         <div className="flex items-start justify-between gap-3 sm:gap-4">
-          {/* Left: logo immediately next to two-line publication name */}
-          <div className="min-w-0">
+          {/* Left: logo immediately next to the publication name, including mobile */}
+          <div className="min-w-0 flex-1">
             {!isAboutPage && (
-              <>
-                <Link
-                  href="/"
-                  className="focus-ring inline-flex items-center gap-2.5 sm:gap-3"
-                  aria-label="The Mmwa Health Network home"
-                >
-                  <LogoMark size={36} className="sm:hidden" />
-                  <LogoMark size={40} className="hidden sm:inline-block" />
-                  <PublicationName className="text-base sm:text-lg" />
-                </Link>
-              </>
+              <Link
+                href="/"
+                className="focus-ring inline-flex max-w-full items-center gap-2 sm:gap-3"
+                aria-label="The Mmwa Health Network home"
+              >
+                <LogoMark size={32} className="shrink-0 sm:hidden" />
+                <LogoMark size={40} className="hidden shrink-0 sm:inline-block" />
+                <PublicationName className="text-[11px] leading-none sm:text-lg" />
+              </Link>
             )}
             {isAboutPage && (
               <Link href="/" className="focus-ring inline-flex" aria-label="The Mmwa Health Network home">

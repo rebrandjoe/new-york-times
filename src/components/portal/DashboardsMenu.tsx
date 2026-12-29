@@ -18,9 +18,13 @@ export function DashboardsMenu({ current }: { current: "portal" | "website" | "r
           <Link href="/admin" className="rd-history-item" onClick={() => setOpen(false)}>
             <span className="rd-history-title">Website Administration{current === "website" ? " · current" : ""}</span>
           </Link>
-          <Link href="/research" className="rd-history-item" onClick={() => setOpen(false)}>
+          <a
+            href="https://new-york-times-git-feat-mmwa-research-desk-new-york-times1.vercel.app/research"
+            className="rd-history-item"
+            onClick={() => setOpen(false)}
+          >
             <span className="rd-history-title">Research Desk{current === "research" ? " · current" : ""}</span>
-          </Link>
+          </a>
         </div>
       )}
     </div>
