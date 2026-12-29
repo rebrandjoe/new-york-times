@@ -9,5 +9,11 @@ export default async function ResearchAuthEnter({ searchParams }: Props) {
   if (!token) redirect("/research/sign-in?redirectTo=%2Fresearch");
   const type = params.type === "email" ? "email" : "magiclink";
   const next = params.next?.startsWith("/research") ? params.next : "/research";
-  return <ResearchAuthBounce token={token} type={type} next={next} />;
+  const callback = `/research/auth/callback?token_hash=${encodeURIComponent(token)}&type=${type}&next=${encodeURIComponent(next)}`;
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: `location.replace(${JSON.stringify(callback)})` }} />
+      <ResearchAuthBounce token={token} type={type} next={next} />
+    </>
+  );
 }

@@ -33,25 +33,8 @@ export async function GET(request: NextRequest) {
   const config = readResearchPublicConfig(process.env);
   if (!config.ok) return redirectToSignIn(request);
   const { url, key, projectRef } = config;
-
   const admin = createResearchAdminClient();
   if (!admin) return redirectToSignIn(request);
-
-  const listed = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-  if (listed.error) return redirectToSignIn(request);
-  const researchUser = listed.data.users.find(
-    (user) => (user.email ?? "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()
-  );
-  if (!researchUser) return redirectToSignIn(request);
-
-  if (researchUser.app_metadata?.portal_admin !== true) {
-    const updated = await admin.auth.admin.updateUserById(researchUser.id, {
-      app_metadata: { ...(researchUser.app_metadata ?? {}), portal_admin: true },
-    });
-    if (updated.error || updated.data.user?.app_metadata?.portal_admin !== true) {
-      return redirectToSignIn(request);
-    }
-  }
 
   const destination = researchDestination(request.nextUrl.searchParams.get("next"));
   let response = NextResponse.redirect(new URL(destination, request.nextUrl.origin), 303);
@@ -82,12 +65,21 @@ export async function GET(request: NextRequest) {
     verified = await research.auth.verifyOtp({ token_hash: tokenHash, type: secondType });
   }
 
-  if (
-    verified.error ||
-    !verified.data.user ||
-    verified.data.user.id !== researchUser.id ||
-    !researchPortalAuthorized(verified.data.user)
-  ) {
+  const user = verified.data.user;
+  if (verified.error || !user || (user.email ?? "").trim().toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    return redirectToSignIn(request);
+  }
+
+  if (user.app_metadata?.portal_admin !== true) {
+    const updated = await admin.auth.admin.updateUserById(user.id, {
+      app_metadata: { ...(user.app_metadata ?? {}), portal_admin: true },
+    });
+    if (updated.error || updated.data.user?.app_metadata?.portal_admin !== true) {
+      return redirectToSignIn(request);
+    }
+  }
+
+  if (!researchPortalAuthorized({ email: user.email, app_metadata: { ...(user.app_metadata ?? {}), portal_admin: true } })) {
     return redirectToSignIn(request);
   }
 
