@@ -353,4 +353,23 @@
   .rd-workspace { grid-template-columns: 1fr; }
   .rd-side-pane { border-top: 1px solid var(--border); }
   .rd-history-panel { width: 100%; right: 0; left: 0; }
+
+  .rd-header {
+    height: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .rd-wordmark, .rd-desk-id, .rd-auth span { display: none; }
+
+  .rd-nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+
+  .rd-nav-btn, .rd-nav-link { padding: 6px 8px; font-size: 12px; }
+  .rd-nav-site { color: var(--text); font-weight: 600; }
 }

@@ -54,7 +54,7 @@ export function ResearchShell({
           <span className="rd-desk-id">Research Desk</span>
         </Link>
         <nav className="rd-nav">
-          <a href="https://josephmmwa.com" className="rd-nav-link">Site</a>
+          <a href="https://josephmmwa.com" className="rd-nav-link rd-nav-site">Site</a>
           <a href="https://josephmmwa.com/admin-portal" className="rd-nav-link">Portal</a>
           <a href="https://josephmmwa.com/admin" className="rd-nav-link">Website</a>
           <Link href="/research" className="rd-nav-link rd-nav-current">Research</Link>
