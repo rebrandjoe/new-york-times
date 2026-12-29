@@ -130,7 +130,7 @@ export async function liveResearch(input: {
 }): Promise<LiveResearch> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const geminiKey = (input.geminiApiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
-  const grokKey = (input.grokApiKey ?? process.env.XAI_API_KEY ?? "").trim();
+  const grokKey = (input.grokApiKey ?? process.env.GROK_API_KEY ?? process.env.XAI_API_KEY ?? "").trim();
   const queries = buildQueries(input.material, input.instructions);
   if (!geminiKey && !grokKey) {
     return emptyResult(
@@ -186,7 +186,7 @@ export async function liveResearch(input: {
 
   if (!provider) {
     const missing = !geminiKey ? " GEMINI_API_KEY is missing." : "";
-    const fallbackMissing = !grokKey ? " XAI_API_KEY is missing, so no fallback is available." : "";
+    const fallbackMissing = !grokKey ? " GROK_API_KEY is missing, so no fallback is available." : "";
     return emptyResult(`Live web research failed.${missing}${fallbackMissing} ${failures.join(" ")}`.trim());
   }
 
