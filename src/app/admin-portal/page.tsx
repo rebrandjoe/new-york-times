@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { connectResearchDeskAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Admin Portal | The Mmwa Health Network",
   robots: { index: false, follow: false },
 };
-
-const RESEARCH_DESK_URL =
-  "https://new-york-times-git-feat-mmwa-research-desk-new-york-times1.vercel.app/research";
 
 function Mark({ kind }: { kind: "website" | "research" }) {
   return (
@@ -33,22 +31,18 @@ function DashboardCard({
   eyebrow,
   kind,
   number,
-  external = false,
+  action,
 }: {
-  href: string;
+  href?: string;
   title: string;
   eyebrow: string;
   kind: "website" | "research";
   number: string;
-  external?: boolean;
+  action?: typeof connectResearchDeskAction;
 }) {
-  return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className={`portal-card portal-card-${kind}`}
-    >
+  const className = `portal-card portal-card-${kind}`;
+  const content = (
+    <>
       <div className="portal-card-top">
         <span className="portal-card-number">{number}</span>
         <span className="portal-card-open" aria-hidden="true">↗</span>
@@ -62,8 +56,18 @@ function DashboardCard({
         <span className="portal-card-enter">ENTER <span aria-hidden="true">→</span></span>
       </div>
       <span className="portal-card-watermark" aria-hidden="true">{number}</span>
-    </a>
+    </>
   );
+
+  if (action) {
+    return (
+      <form action={action} className="portal-card-form">
+        <button type="submit" className={className}>{content}</button>
+      </form>
+    );
+  }
+
+  return <a href={href ?? "/admin"} className={className}>{content}</a>;
 }
 
 export default function AdminPortalPage() {
@@ -92,7 +96,7 @@ export default function AdminPortalPage() {
 
       <section className="portal-dashboards" aria-label="Choose a dashboard">
         <DashboardCard href="/admin" title="Website Administration" eyebrow="PUBLICATION MANAGEMENT" kind="website" number="01" />
-        <DashboardCard href={RESEARCH_DESK_URL} title="Research Desk" eyebrow="EDITORIAL INTELLIGENCE" kind="research" number="02" external />
+        <DashboardCard action={connectResearchDeskAction} title="Research Desk" eyebrow="EDITORIAL INTELLIGENCE" kind="research" number="02" />
       </section>
 
       <footer className="portal-footer">
