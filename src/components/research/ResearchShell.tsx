@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { researchSignOutAction } from "@/lib/research/auth";
-import { DashboardsMenu } from "@/components/portal/DashboardsMenu";
 
 export type InvestigationLink = {
   id: string;
@@ -55,7 +54,10 @@ export function ResearchShell({
           <span className="rd-desk-id">Research Desk</span>
         </Link>
         <nav className="rd-nav">
-          <DashboardsMenu current="research" />
+          <a href="https://josephmmwa.com" className="rd-nav-link">Site</a>
+          <a href="https://josephmmwa.com/admin-portal" className="rd-nav-link">Portal</a>
+          <a href="https://josephmmwa.com/admin" className="rd-nav-link">Website</a>
+          <Link href="/research" className="rd-nav-link rd-nav-current">Research</Link>
           <Link href="/research" className="rd-nav-link">New</Link>
           <button
             type="button"

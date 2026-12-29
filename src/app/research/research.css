@@ -86,7 +86,9 @@
 .rd-nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
+  justify-content: flex-end;
 }
 
 .rd-nav-btn, .rd-nav-link {
@@ -106,6 +108,11 @@
 .rd-nav-btn:hover, .rd-nav-link:hover, .rd-nav-btn[aria-expanded="true"] {
   color: var(--text);
   background: var(--surface);
+}
+
+.rd-nav-current {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .rd-auth {
