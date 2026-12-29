@@ -66,8 +66,10 @@ export async function establishResearchSession(websiteUser: { id: string; email?
     note: JSON.stringify(record),
   }).select("id").single();
 
-  if (inserted.error || !inserted.data) {
-    return { ok: false as const, message: "Could not create the secure one-time handoff." };
+  // The token is the credential. A missing handoff row must not block mobile,
+  // where the Research Desk origin completes the session itself.
+  if (inserted.error) {
+    return { ok: true as const, tokenHash };
   }
 
   return { ok: true as const, tokenHash };

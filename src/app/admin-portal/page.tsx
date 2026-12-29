@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openResearchDeskAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Admin Portal | The Mmwa Health Network",
@@ -46,7 +47,12 @@ function DashboardCard({
   );
 }
 
-export default function AdminPortalPage() {
+export default async function AdminPortalPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <main className="portal-shell">
       <header className="portal-header">
@@ -62,6 +68,9 @@ export default function AdminPortalPage() {
       <section className="portal-body" aria-label="Choose a dashboard">
         <h1>Choose a workspace</h1>
         <p className="portal-lead">Open the publication dashboard or the research desk.</p>
+        {params.error ? (
+          <p role="alert" className="portal-error">{params.error}</p>
+        ) : null}
         <div className="portal-cards">
           <DashboardCard
             href="/admin"
@@ -69,12 +78,16 @@ export default function AdminPortalPage() {
             description="Articles, pages and publication settings."
             kind="website"
           />
-          <DashboardCard
-            href="https://new-york-times-git-feat-mmwa-research-desk-new-york-times1.vercel.app/research"
-            title="Research desk"
-            description="Research workspace and editorial intelligence."
-            kind="research"
-          />
+          <form action={openResearchDeskAction} className="portal-card-form">
+            <button type="submit" className="portal-card portal-card-research">
+              <Mark kind="research" />
+              <span className="portal-card-copy">
+                <span className="portal-card-title">Research desk</span>
+                <span className="portal-card-description">Research workspace and editorial intelligence.</span>
+              </span>
+              <span className="portal-card-arrow" aria-hidden="true">→</span>
+            </button>
+          </form>
         </div>
       </section>
 
@@ -115,14 +128,20 @@ export default function AdminPortalPage() {
           line-height: 1.2;
         }
         .portal-lead { margin: 10px 0 32px; font-size: 15px; line-height: 1.5; color: #A9A39A; }
+        .portal-error { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #5A2A2A; background: #1A1010; color: #F0C7C7; font-size: 13px; }
         .portal-cards { display: flex; flex-direction: column; gap: 12px; }
+        .portal-card-form { margin: 0; }
         .portal-card {
           display: flex; align-items: center; gap: 16px;
+          width: 100%;
           padding: 20px 22px;
           border: 1px solid #2A2824;
           background: #111111;
           color: inherit;
           text-decoration: none;
+          text-align: left;
+          font: inherit;
+          cursor: pointer;
           transition: border-color .15s ease, background .15s ease;
         }
         .portal-card:hover { border-color: var(--gold); background: #161616; }

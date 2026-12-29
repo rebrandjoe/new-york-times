@@ -203,11 +203,11 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
               )}
               {isAdmin && (
                 <Link
-                  href="/admin"
+                  href="/admin-portal"
                   onClick={() => setDrawerOpen(false)}
                   className="focus-ring py-3 text-sm font-semibold tracking-wide text-accent"
                 >
-                  ADMIN
+                  PORTAL
                 </Link>
               )}
             </nav>

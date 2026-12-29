@@ -9,16 +9,16 @@ import { createClient } from "@/lib/supabase/server";
 const RESEARCH_DESK_ORIGIN =
   "https://new-york-times-git-feat-mmwa-research-desk-new-york-times1.vercel.app";
 
-export async function connectResearchDeskAction() {
+export async function openResearchDeskAction() {
   const { user } = await requireAdmin("/admin-portal");
   const result = await establishResearchSession(user);
   if (!result.ok) {
     redirect(`/admin-portal?error=${encodeURIComponent(result.message)}`);
   }
 
-  const callback = new URL("/research/auth/callback", RESEARCH_DESK_ORIGIN);
+  const callback = new URL("/research/auth/enter", RESEARCH_DESK_ORIGIN);
   callback.searchParams.set("token_hash", result.tokenHash);
-  callback.searchParams.set("type", "email");
+  callback.searchParams.set("type", "magiclink");
   callback.searchParams.set("next", "/research");
   redirect(callback.toString());
 }
