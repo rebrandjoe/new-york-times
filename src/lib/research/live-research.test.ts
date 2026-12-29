@@ -46,7 +46,7 @@ test("Gemini is tried first and Grok is used when Gemini is unavailable", async 
       if (target.includes("generativelanguage.googleapis.com")) {
         return new Response(JSON.stringify({ error: { message: "temporarily unavailable" } }), { status: 503 });
       }
-      if (target.includes("api.x.ai")) {
+      if (target.includes("api.grok.com")) {
         return new Response(JSON.stringify({
           output: [{
             type: "message",
@@ -62,7 +62,7 @@ test("Gemini is tried first and Grok is used when Gemini is unavailable", async 
     }) as typeof fetch,
   });
   assert.equal(calls[0]?.includes("generativelanguage.googleapis.com"), true);
-  assert.equal(calls[1]?.includes("api.x.ai"), true);
+  assert.equal(calls[1]?.includes("api.grok.com"), true);
   assert.equal(result.provider, "grok");
   assert.equal(result.ok, true);
   assert.equal(result.sources[0]?.opened, true);
@@ -89,7 +89,7 @@ test("Gemini is used without calling Grok when its grounded response succeeds", 
           }],
         }), { status: 200 });
       }
-      if (target.includes("api.x.ai")) grokCalled = true;
+      if (target.includes("api.grok.com")) grokCalled = true;
       return new Response("<html><body><main>The Ministry of Health published an official notice about the programme and its eligibility requirements for patients.</main></body></html>", { status: 200 });
     }) as typeof fetch,
   });
