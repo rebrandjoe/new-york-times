@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isResearchAuthCookie, researchProjectRef } from "./cookies";
+import { isResearchAuthCookie } from "./cookies";
+import { readResearchPublicConfig } from "./runtime-env";
 
 /**
  * Refresh only the Research Desk session.
@@ -8,13 +9,11 @@ import { isResearchAuthCookie, researchProjectRef } from "./cookies";
  * that does not belong to the Research Desk project.
  */
 export async function updateResearchSession(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_RESEARCH_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_RESEARCH_SUPABASE_PUBLISHABLE_KEY;
-  const projectRef = researchProjectRef(url);
-
-  if (!url || !key || !projectRef) {
+  const config = readResearchPublicConfig(process.env);
+  if (!config.ok) {
     return NextResponse.next({ request });
   }
+  const { url, key, projectRef } = config;
 
   const pathname = request.nextUrl.pathname;
   request.headers.set("x-research-pathname", pathname);

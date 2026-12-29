@@ -1,6 +1,7 @@
 import { ADMIN_EMAIL } from "@/lib/constants";
 import { createResearchAdminClient } from "@/lib/research/admin";
 import { createResearchClient } from "@/lib/research/supabase-server";
+import { ResearchConfigError } from "@/lib/research/runtime-env";
 import { portalAuthorized } from "./handoff";
 import { inspectResearchServiceEnv, researchServiceMessage, serviceAuthFailureMessage } from "./service-env";
 
@@ -55,27 +56,41 @@ export async function establishResearchSession(websiteUser: { id: string; email?
     };
   }
 
-  const research = await createResearchClient();
-  const verified = await research.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
-  if (verified.error || !verified.data.user) {
-    const replayed = verified.error && /expired|already|invalid|used/i.test(verified.error.message);
-    return {
-      ok: false as const,
-      message: replayed
-        ? "The Research Desk handoff had already been used or had expired."
-        : "The Research Desk session could not be established.",
-    };
-  }
+  try {
+    const research = await createResearchClient({ persistCookies: true });
+    const verified = await research.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+    if (verified.error || !verified.data.user) {
+      const replayed = verified.error && /expired|already|invalid|used/i.test(verified.error.message);
+      return {
+        ok: false as const,
+        message: replayed
+          ? "The Research Desk handoff had already been used or had expired."
+          : "The Research Desk session could not be established.",
+      };
+    }
 
-  const {
-    data: { user },
-  } = await research.auth.getUser();
-  if (!user || !portalAuthorized(user.email) || user.app_metadata?.portal_admin !== true) {
-    await research.auth.signOut();
-    return { ok: false as const, message: "The Research Desk session failed authorization." };
+    const {
+      data: { user },
+    } = await research.auth.getUser();
+    if (!user || !portalAuthorized(user.email)) {
+      await research.auth.signOut();
+      return { ok: false as const, message: "The Research Desk session did not persist after sign-in." };
+    }
+    if (user.app_metadata?.portal_admin !== true) {
+      await research.auth.signOut();
+      return { ok: false as const, message: "The Research Desk session is missing administrator authorization." };
+    }
+    return { ok: true as const };
+  } catch (error) {
+    if (error instanceof ResearchConfigError) {
+      return { ok: false as const, message: error.message };
+    }
+    const message = error instanceof Error ? error.message : "";
+    if (/Cookies can only be modified|Server Component/i.test(message)) {
+      return { ok: false as const, message: "The Research Desk session could not be saved to this browser." };
+    }
+    return { ok: false as const, message: "The Research Desk session could not be established." };
   }
-
-  return { ok: true as const };
 }
 
 async function findOrCreateAdministrator(admin: NonNullable<ReturnType<typeof createResearchAdminClient>>) {
@@ -89,6 +104,8 @@ async function findOrCreateAdministrator(admin: NonNullable<ReturnType<typeof cr
     email_confirm: true,
     app_metadata: { portal_admin: true },
   });
-  if (created.error || !created.data.user?.email) throw created.error ?? new Error("The Research Desk administrator could not be created.");
+  if (created.error || !created.data.user?.email) {
+    throw created.error ?? new Error("The Research Desk administrator could not be created.");
+  }
   return created.data.user as AuthUser;
 }

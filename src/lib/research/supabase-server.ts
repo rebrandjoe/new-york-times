@@ -1,20 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { isResearchAuthCookie, researchProjectRef } from "./cookies";
+import { isResearchAuthCookie } from "./cookies";
 import type { ResearchDatabase } from "./database.types";
+import { readResearchPublicConfig, ResearchConfigError } from "./runtime-env";
 
-export async function createResearchClient() {
+export async function createResearchClient(options?: { persistCookies?: boolean }) {
   const cookieStore = await cookies();
-
-  const url = process.env.NEXT_PUBLIC_RESEARCH_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_RESEARCH_SUPABASE_PUBLISHABLE_KEY;
-  const projectRef = researchProjectRef(url);
-
-  if (!url || !key || !projectRef) {
-    throw new Error(
-      "Research Desk Supabase environment variables are not configured for this deployment."
-    );
+  const config = readResearchPublicConfig(process.env);
+  if (!config.ok) {
+    throw new ResearchConfigError(config.code, process.env.VERCEL_ENV);
   }
+  const { url, key, projectRef } = config;
 
   return createServerClient<ResearchDatabase>(url, key, {
     cookies: {
@@ -22,14 +18,19 @@ export async function createResearchClient() {
         return cookieStore.getAll().filter((cookie) => isResearchAuthCookie(cookie.name, projectRef));
       },
       setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
+        const write = () => {
+          cookiesToSet.forEach(({ name, value, options: cookieOptions }) => {
             if (!isResearchAuthCookie(name, projectRef)) return;
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, cookieOptions);
           });
+        };
+        if (options?.persistCookies) {
+          write();
+          return;
+        }
+        try {
+          write();
         } catch (error) {
-          // Next throws this when a Server Component refreshes a session.
-          // A Server Action must be allowed to keep the error so the cookie is not discarded.
           const message = error instanceof Error ? error.message : "";
           if (!/Cookies can only be modified|Server Component/i.test(message)) throw error;
         }
