@@ -11,7 +11,7 @@ export function Hero({
   imageAlt = "Scientists examining a sample under a microscope",
 }: HeroProps) {
   return (
-    <section className="relative left-1/2 min-h-[420px] w-screen -translate-x-1/2 overflow-hidden bg-black sm:min-h-[480px] lg:min-h-[520px]">
+    <section className="relative left-1/2 min-h-[420px] w-screen -translate-x-1/2 overflow-hidden bg-black sm:min-h-[480px] lg:min-h-[560px]">
       {imageSrc ? (
         <Image
           src={imageSrc}
@@ -19,14 +19,14 @@ export function Hero({
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[72%_center]"
+          className="object-cover object-right"
         />
       ) : null}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-black from-20% via-black/85 via-42% to-black/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
+      {/* Soft left scrim only, so the photograph stays visible */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/45 to-transparent" />
 
-      <div className="relative mx-auto flex min-h-[420px] max-w-[1440px] items-center px-4 py-10 sm:min-h-[480px] sm:px-6 lg:min-h-[520px] lg:px-8">
+      <div className="relative mx-auto flex min-h-[420px] max-w-[1440px] items-center px-4 py-10 sm:min-h-[480px] sm:px-6 lg:min-h-[560px] lg:px-8">
         <div className="max-w-xl">
           <h1 className="font-serif text-4xl font-extrabold uppercase leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl">
             <span className="block text-white">Your front row to</span>

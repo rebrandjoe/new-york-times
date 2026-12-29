@@ -6,12 +6,11 @@ export interface NavLink {
 export const primaryNav: NavLink[] = [
   { label: "HOME", href: "/" },
   { label: "LATEST", href: "/latest" },
-  { label: "GLOBAL", href: "/global" },
-  { label: "AFRICA", href: "/regions/africa" },
   { label: "KENYA", href: "/kenya" },
-  { label: "RESEARCH", href: "/topics/medical-research" },
+  { label: "GLOBAL", href: "/global" },
+  { label: "REGIONS", href: "/regions" },
   { label: "TOPICS", href: "/topics" },
-  { label: "VIDEOS", href: "/videos" },
+  { label: "ABOUT", href: "/about" },
 ];
 
 export const majorRegions = [
