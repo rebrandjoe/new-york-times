@@ -24,9 +24,9 @@ export function Hero({
         <div className="absolute inset-0 bg-charcoal" />
       )}
 
-      {/* Dark only on the left for readable text; fades quickly so the image stays visible */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent sm:via-black/55 lg:via-black/40 lg:to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 lg:hidden" />
+      {/* Stronger left dark so headline + subheading stay on the dark area */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent sm:via-black/65 lg:via-black/50 lg:to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 lg:hidden" />
 
       <div className="relative mx-auto flex min-h-[64vh] max-w-[1440px] items-center px-5 py-12 sm:min-h-[60vh] sm:px-8 lg:min-h-[58vh] lg:px-12">
         <div className="max-w-lg lg:max-w-xl lg:w-[48%]">
@@ -34,7 +34,7 @@ export function Hero({
             <span className="block">YOUR FRONT ROW TO</span>
             <span className="block text-accent">HEALTH NEWS THAT MATTERS</span>
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-gray-secondary-light sm:text-lg">
+          <p className="mt-5 max-w-sm text-sm font-medium leading-relaxed text-white/90 sm:max-w-md sm:text-lg">
             The world's biggest health and medical stories explained as they happen
           </p>
 
