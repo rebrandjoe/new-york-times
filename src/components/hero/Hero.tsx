@@ -39,10 +39,10 @@ export function Hero({
 
           {/* Tagline with small yellow underline — sits in the empty space below the subtitle */}
           <div className="mt-8">
-            <p className="font-sans text-base font-medium tracking-wide text-offwhite sm:text-lg">
+            <p className="font-serif text-xl italic tracking-wide text-offwhite sm:text-2xl lg:text-3xl">
               If it's health, <span className="text-accent">it's here</span>
             </p>
-            <div className="mt-2 h-[2px] w-16 bg-accent" />
+            <div className="mt-2 h-[2px] w-20 bg-accent" />
           </div>
         </div>
       </div>
