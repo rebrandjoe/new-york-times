@@ -36,6 +36,14 @@ export function Hero({
           <p className="mt-5 max-w-md text-sm leading-relaxed text-gray-secondary-light sm:text-lg">
             The world's biggest health and medical stories explained as they happen
           </p>
+
+          {/* Tagline with small yellow underline — sits in the empty space below the subtitle */}
+          <div className="mt-8">
+            <p className="font-sans text-base font-medium tracking-wide text-offwhite sm:text-lg">
+              If it's health, <span className="text-accent">it's here</span>
+            </p>
+            <div className="mt-2 h-[2px] w-16 bg-accent" />
+          </div>
         </div>
       </div>
     </section>
