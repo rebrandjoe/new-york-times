@@ -16,9 +16,6 @@ export function LeadNews({ articles }: { articles: Article[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = articles.length;
-  // Distinguish a tap (open article) from a horizontal swipe (scroll carousel).
-  // Without this, many phones treat the first touch as "maybe scroll" and only
-  // navigate on a second tap.
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const didDrag = useRef(false);
 
@@ -34,7 +31,6 @@ export function LeadNews({ articles }: { articles: Article[] }) {
   const onTrackPointerDown = useCallback((e: React.PointerEvent) => {
     pointerStart.current = { x: e.clientX, y: e.clientY };
     didDrag.current = false;
-    // Stop auto-swipe so it cannot fight the user's vertical page scroll.
     setPaused(true);
   }, []);
 
@@ -57,7 +53,6 @@ export function LeadNews({ articles }: { articles: Article[] }) {
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    // Phones: auto-swipe competes with vertical page scroll and feels laggy.
     if (typeof window !== "undefined" && window.matchMedia("(hover: none), (pointer: coarse)").matches) {
       return;
     }
@@ -82,7 +77,7 @@ export function LeadNews({ articles }: { articles: Article[] }) {
   return (
     <section
       aria-labelledby="lead-news-heading"
-      className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14"
+      className="mx-auto max-w-[1440px] px-4 pt-6 pb-8 sm:px-6 sm:pt-8 lg:px-8 lg:pt-8 lg:pb-10"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -90,7 +85,7 @@ export function LeadNews({ articles }: { articles: Article[] }) {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
       }}
     >
-      <div className="mb-6 flex items-end justify-between gap-4 border-b border-charcoal pb-4">
+      <div className="mb-5 flex items-end justify-between gap-4 border-b border-charcoal pb-3 sm:mb-6 sm:pb-4">
         <h2
           id="lead-news-heading"
           className="font-serif text-2xl font-extrabold text-white sm:text-3xl"
