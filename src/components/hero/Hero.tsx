@@ -10,7 +10,7 @@ export function Hero({
   imageAlt = "Scientists examining a sample under a microscope",
 }: HeroProps) {
   return (
-    <section className="relative min-h-[78vh] overflow-hidden bg-black lg:min-h-[72vh]">
+    <section className="relative min-h-[64vh] overflow-hidden bg-black sm:min-h-[60vh] lg:min-h-[58vh]">
       {imageSrc ? (
         <Image
           src={imageSrc}
@@ -27,7 +27,7 @@ export function Hero({
       <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/15 sm:via-black/75 lg:via-black/55 lg:to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 lg:hidden" />
 
-      <div className="relative mx-auto flex min-h-[78vh] max-w-[1440px] items-center px-5 py-16 sm:px-8 lg:min-h-[72vh] lg:px-12">
+      <div className="relative mx-auto flex min-h-[64vh] max-w-[1440px] items-center px-5 py-12 sm:min-h-[60vh] sm:px-8 lg:min-h-[58vh] lg:px-12">
         <div className="max-w-xl lg:w-1/2">
           <h1 className="font-serif text-[11vw] font-extrabold leading-[0.96] tracking-tight text-white sm:text-6xl lg:text-7xl">
             <span className="block">YOUR FRONT ROW TO</span>
@@ -37,8 +37,8 @@ export function Hero({
             The world's biggest health and medical stories explained as they happen
           </p>
 
-          {/* Tagline with small yellow underline — sits in the empty space below the subtitle */}
-          <div className="mt-8">
+          {/* Tagline with small yellow underline */}
+          <div className="mt-6">
             <p className="font-serif text-xl italic tracking-wide text-offwhite sm:text-2xl lg:text-3xl">
               If it's health, <span className="text-accent">it's here</span>
             </p>
