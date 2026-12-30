@@ -18,6 +18,8 @@ const displaySerif = Playfair_Display({
   display: "swap",
 });
 
+const LOGO = BRAND_LOGO_URL;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
@@ -38,13 +40,8 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   icons: {
-    icon: [
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
-      { url: BRAND_LOGO_URL, type: "image/jpeg" },
-    ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: LOGO, type: "image/jpeg" }],
+    apple: [{ url: LOGO, sizes: "180x180", type: "image/jpeg" }],
   },
 };
 
@@ -55,7 +52,6 @@ export const viewport: Viewport = {
 };
 
 const siteGraph = buildSiteGraph();
-
 export const revalidate = 21600;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -71,13 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script id="google-analytics" strategy="afterInteractive" dangerouslySetInnerHTML={{
           __html: "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-0237X6C4K5');",
         }} />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-        <link rel="icon" href={BRAND_LOGO_URL} type="image/jpeg" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png" />
+        <link rel="icon" href={LOGO} type="image/jpeg" />
+        <link rel="apple-touch-icon" href={LOGO} />
         <link rel="manifest" href="/site.webmanifest" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }} />
       </head>
