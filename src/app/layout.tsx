@@ -26,8 +26,6 @@ export const metadata: Metadata = {
     template: "%s | " + SITE_NAME,
   },
   description: SITE_DESCRIPTION,
-  // Do not set root canonical or openGraph.url to "/" — that forces every
-  // child page to inherit homepage URLs. Homepage sets its own in page.tsx.
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -41,14 +39,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: BRAND_LOGO_URL, type: "image/jpeg" },
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: BRAND_LOGO_URL, type: "image/jpeg" },
     ],
-    apple: [{ url: BRAND_LOGO_URL, sizes: "180x180", type: "image/jpeg" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -60,68 +56,35 @@ export const viewport: Viewport = {
 
 const siteGraph = buildSiteGraph();
 
-// 6 hours — public pages stay cached longer; publishing still calls revalidatePath.
-// Longer interval = less Fluid Active CPU and fewer ISR writes on free tier.
 export const revalidate = 21600;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const ticker = await getActiveTicker();
-  // Read on the server so the key is available even when the client bundle
-  // does not inline process.env.NEXT_PUBLIC_* (which was blocking the prompt).
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
   return (
     <html lang="en" className={"h-full antialiased " + displaySerif.variable}>
       <head>
-        {/* Bing Webmaster Tools Verification */}
         <meta name="msvalidate.01" content="247FF23E5CD84F2D25422610639BE5BF" />
-
-        {/* Google AdSense Meta Tag Verification */}
         <meta name="google-adsense-account" content="ca-pub-7003579645111885" />
-
-        {/* Google tag (gtag.js) */}
-        <Script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-0237X6C4K5"
-          strategy="afterInteractive"
-        />
-        <Script
-          id="google-analytics"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html:
-              "window.dataLayer = window.dataLayer || [];" +
-              "function gtag(){dataLayer.push(arguments);}" +
-              "gtag('js', new Date());" +
-              "gtag('config', 'G-0237X6C4K5');",
-          }}
-        />
-
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="icon" href={BRAND_LOGO_URL} type="image/jpeg" />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-0237X6C4K5" strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive" dangerouslySetInnerHTML={{
+          __html: "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-0237X6C4K5');",
+        }} />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href={BRAND_LOGO_URL} />
+        <link rel="icon" href={BRAND_LOGO_URL} type="image/jpeg" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
         <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }} />
       </head>
       <body className="min-h-full flex flex-col bg-black text-offwhite">
-        <SerwistProvider
-          swUrl="/sw.js"
-          disable={process.env.NODE_ENV !== "production"}
-          reloadOnOnline={false}
-        >
-          {/* Slim notification tab — top of viewport, first visit only */}
+        <SerwistProvider swUrl="/sw.js" disable={process.env.NODE_ENV !== "production"} reloadOnOnline={false}>
           <NotificationPrompt vapidPublicKey={vapidPublicKey} />
           <SiteChrome ticker={ticker}>{children}</SiteChrome>
-          {/* InstallPrompt is fixed itself when visible; no always-on wrapper that can intercept taps */}
           <InstallPrompt />
         </SerwistProvider>
         <Analytics />
