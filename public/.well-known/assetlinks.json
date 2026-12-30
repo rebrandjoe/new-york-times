@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.josephmmwa.twa",
+        "sha256_cert_fingerprints": ["2D:4A:C4:06:87:10:C7:E7:0A:BD:0D:DE:32:EA:5D:C7:F3:14:E9:FC:3D:DE:24:AA:AA:B8:DB:B6:62:26:D2:6A"]
+      }
+    }]
