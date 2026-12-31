@@ -49,6 +49,24 @@ const SUGGESTIONS = [
   "AI in healthcare",
 ];
 
+const PLACEHOLDER_HINTS = [
+  "HIV",
+  "Kenya",
+  "malaria",
+  "Nigeria",
+  "vaccines",
+  "South Africa",
+  "cancer",
+  "Uganda",
+  "mental health",
+  "Ghana",
+  "Ebola",
+  "Tanzania",
+  "diabetes",
+  "WHO",
+  "measles",
+];
+
 const TOPIC_NAMES = primaryTopics.map((t) => t.name);
 
 type Suggestion = { label: string; kind: "recent" | "topic" | "article" | "country" };
@@ -92,11 +110,20 @@ export function SearchBox({
   const [history, setHistory] = useState<string[]>([]);
   const [articles, setArticles] = useState<string[]>([]);
   const [active, setActive] = useState(0);
+  const [hintIndex, setHintIndex] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHistory(loadHistory());
   }, []);
+
+  useEffect(() => {
+    if (value.trim()) return;
+    const id = window.setInterval(() => {
+      setHintIndex((i) => (i + 1) % PLACEHOLDER_HINTS.length);
+    }, 2200);
+    return () => window.clearInterval(id);
+  }, [value]);
 
   useEffect(() => {
     const q = value.trim();
@@ -181,6 +208,8 @@ export function SearchBox({
     }
   }
 
+  const placeholder = value.trim() ? "" : `Try ${PLACEHOLDER_HINTS[hintIndex]}`;
+
   return (
     <div ref={boxRef} className="relative w-full">
       <form onSubmit={onSubmit} className={compact ? "flex gap-2" : "flex gap-3"}>
@@ -194,7 +223,7 @@ export function SearchBox({
           value={value}
           autoComplete="off"
           minLength={2}
-          placeholder="Search health news, topics, authors…"
+          placeholder={placeholder}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
             setValue(e.target.value);
