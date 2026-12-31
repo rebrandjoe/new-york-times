@@ -1,30 +1,20 @@
 /// <reference lib="webworker" />
-import { defaultCache } from "@serwist/next/worker";
-import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
 
-declare const self: ServiceWorkerGlobalScope &
-  SerwistGlobalConfig & {
-    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
-  };
+declare const self: ServiceWorkerGlobalScope;
 
-// Empty precache and no fallbacks so the browser can finish install immediately.
-const serwist = new Serwist({
-  precacheEntries: [],
-  skipWaiting: true,
-  clientsClaim: true,
-  navigationPreload: false,
-  runtimeCaching: defaultCache,
-});
-
-serwist.addEventListeners();
-
-self.addEventListener("install", () => {
-  void self.skipWaiting();
+// Minimal worker. No precache, so Android can finish install immediately.
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      await self.clients.claim();
+    })()
+  );
 });
 
 self.addEventListener("message", (event) => {
@@ -92,16 +82,12 @@ self.addEventListener("push", (event: PushEvent) => {
     actions: [{ action: "open", title: "Read more" }],
   };
 
-  if (preview) {
-    options.image = preview;
-  }
-
+  if (preview) options.image = preview;
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", (event: NotificationEvent) => {
   event.notification.close();
-
   const data = (event.notification.data || {}) as { path?: string; url?: string };
   const path = safeSameOriginPath(data.path || data.url, "/");
 
