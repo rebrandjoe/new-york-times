@@ -99,10 +99,18 @@ function Block({ block, sources }: { block: ContentBlock; sources?: ArticleSourc
       );
 
     case "image":
+      // In-body images (including screenshots of posts) must display at their
+      // natural aspect ratio so the full image is visible. Do not force a
+      // fixed crop. Preview/hero images are rendered separately and are unaffected.
       return (
         <figure className="my-8">
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-charcoal">
-            <Image src={block.url} alt={block.alt} fill sizes="720px" className="object-cover" />
+          <div className="w-full overflow-hidden bg-charcoal">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={block.url}
+              alt={block.alt}
+              className="mx-auto block h-auto max-h-[90vh] w-full max-w-full object-contain"
+            />
           </div>
           {(block.caption || block.credit) && (
             <figcaption className="mt-2 text-sm text-gray-muted">
