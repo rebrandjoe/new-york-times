@@ -6,6 +6,7 @@ import Script from "next/script";
 import "./globals.css";
 import { SiteChrome } from "@/components/SiteChrome";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { InstallReset } from "@/components/pwa/InstallReset";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { getActiveTicker } from "@/lib/cms/ticker";
 import { buildSiteGraph, serializeJsonLd } from "@/lib/seo/schema";
@@ -76,11 +77,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         }} />
         <link rel="icon" href={LOGO} type="image/jpeg" />
         <link rel="apple-touch-icon" href={LOGO} />
-        <link rel="manifest" href="/site.webmanifest?v=3" />
+        <link rel="manifest" href="/site.webmanifest" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }} />
       </head>
       <body className="min-h-full flex flex-col bg-black text-offwhite">
-        <SerwistProvider swUrl="/sw.js?v=3" disable={process.env.NODE_ENV !== "production"} reloadOnOnline={false}>
+        <SerwistProvider swUrl="/sw.js" disable={process.env.NODE_ENV !== "production"} reloadOnOnline={false}>
+          <InstallReset />
           <NotificationPrompt vapidPublicKey={vapidPublicKey} />
           <SiteChrome ticker={ticker}>{children}</SiteChrome>
           <InstallPrompt />
