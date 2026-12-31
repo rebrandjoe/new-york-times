@@ -8,22 +8,13 @@ declare const self: ServiceWorkerGlobalScope &
     __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
   };
 
-// Do not precache the full Next.js build. Precaching every asset keeps
-// Chrome on "Installing..." for minutes. Runtime cache covers offline use.
+// Empty precache and no fallbacks so the browser can finish install immediately.
 const serwist = new Serwist({
   precacheEntries: [],
   skipWaiting: true,
   clientsClaim: true,
-  navigationPreload: true,
+  navigationPreload: false,
   runtimeCaching: defaultCache,
-  fallbacks: {
-    entries: [
-      {
-        url: "/offline",
-        matcher: ({ request }) => request.destination === "document",
-      },
-    ],
-  },
 });
 
 serwist.addEventListeners();
@@ -36,6 +27,12 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") {
+    void self.skipWaiting();
+  }
+});
+
 type PushPayload = {
   title?: string;
   body?: string;
@@ -46,7 +43,6 @@ type PushPayload = {
   tag?: string;
 };
 
-/** Only allow same-origin paths so notification payloads cannot open arbitrary sites. */
 function safeSameOriginPath(raw: string | undefined, fallback = "/"): string {
   if (!raw) return fallback;
   try {
