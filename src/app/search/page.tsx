@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ListItemCard } from "@/components/ArticleCard";
 import { SearchBox } from "@/components/search/SearchBox";
+import { SearchBrief } from "@/components/search/SearchBrief";
 import { searchPublishedArticles } from "@/lib/cms/queries";
 import { toHomepageArticle } from "@/lib/cms/mappers";
 
@@ -37,9 +38,7 @@ export default async function SearchPage({
             Type at least {MIN_QUERY_LENGTH} characters to search.
           </p>
         ) : articles.length === 0 ? (
-          <p className="text-base text-gray-secondary-light">
-            No results for &ldquo;{query}&rdquo;. Try a different search term.
-          </p>
+          <SearchBrief query={query} />
         ) : (
           <>
             <p className="mb-4 text-sm text-gray-muted">
