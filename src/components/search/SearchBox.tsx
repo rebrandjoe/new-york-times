@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { COUNTRIES } from "@/lib/countries";
 import { primaryTopics } from "@/lib/nav";
 
 const HISTORY_KEY = "mmwa-search-history";
@@ -50,7 +51,7 @@ const SUGGESTIONS = [
 
 const TOPIC_NAMES = primaryTopics.map((t) => t.name);
 
-type Suggestion = { label: string; kind: "recent" | "topic" | "article" };
+type Suggestion = { label: string; kind: "recent" | "topic" | "article" | "country" };
 
 function loadHistory(): string[] {
   try {
@@ -129,16 +130,20 @@ export function SearchBox({
       label,
       kind: "recent" as const,
     }));
+    const countries = COUNTRIES.filter((name) => matches(name, q))
+      .slice(0, 6)
+      .map((label) => ({ label, kind: "country" as const }));
     const topics = [...SUGGESTIONS, ...TOPIC_NAMES]
       .filter((item) => matches(item, q))
       .filter((item, i, arr) => arr.findIndex((x) => x.toLowerCase() === item.toLowerCase()) === i)
+      .filter((item) => !countries.some((c) => c.label.toLowerCase() === item.toLowerCase()))
       .slice(0, 6)
       .map((label) => ({ label, kind: "topic" as const }));
     const titles = articles
-      .filter((title) => !topics.some((t) => t.label.toLowerCase() === title.toLowerCase()))
+      .filter((title) => ![...countries, ...topics].some((t) => t.label.toLowerCase() === title.toLowerCase()))
       .slice(0, 4)
       .map((label) => ({ label, kind: "article" as const }));
-    return [...recent, ...topics, ...titles].slice(0, 10);
+    return [...recent, ...countries, ...topics, ...titles].slice(0, 10);
   }, [value, history, articles]);
 
   useEffect(() => {
@@ -226,7 +231,13 @@ export function SearchBox({
               >
                 <span className="min-w-0 truncate">{item.label}</span>
                 <span className="shrink-0 text-[10px] uppercase tracking-wider text-gray-muted">
-                  {item.kind === "recent" ? "Recent" : item.kind === "article" ? "Article" : "Topic"}
+                  {item.kind === "recent"
+                    ? "Recent"
+                    : item.kind === "article"
+                      ? "Article"
+                      : item.kind === "country"
+                        ? "Country"
+                        : "Topic"}
                 </span>
               </button>
             </li>
