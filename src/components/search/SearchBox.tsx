@@ -50,21 +50,16 @@ const SUGGESTIONS = [
 ];
 
 const PLACEHOLDER_HINTS = [
-  "HIV",
-  "Kenya",
-  "malaria",
-  "Nigeria",
-  "vaccines",
-  "South Africa",
-  "cancer",
-  "Uganda",
-  "mental health",
-  "Ghana",
-  "Ebola",
-  "Tanzania",
-  "diabetes",
-  "WHO",
-  "measles",
+  "HIV treatment and prevention in Kenya",
+  "malaria outbreaks across East Africa",
+  "vaccine programmes in Nigeria",
+  "maternal health services in Uganda",
+  "cancer screening and treatment",
+  "mental health policy in South Africa",
+  "Ebola surveillance in the region",
+  "diabetes care and medicine access",
+  "measles vaccination campaigns",
+  "public health financing in Ghana",
 ];
 
 const TOPIC_NAMES = primaryTopics.map((t) => t.name);
@@ -121,7 +116,7 @@ export function SearchBox({
     if (value.trim()) return;
     const id = window.setInterval(() => {
       setHintIndex((i) => (i + 1) % PLACEHOLDER_HINTS.length);
-    }, 2200);
+    }, 5500);
     return () => window.clearInterval(id);
   }, [value]);
 
