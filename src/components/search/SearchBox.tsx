@@ -65,25 +65,34 @@ const SUGGESTIONS = [
 ];
 
 const PLACEHOLDER_HINTS = [
-  "measles cases in the USA",
-  "flu season in the United States",
-  "dengue outbreaks in Asia",
-  "air pollution and health in India",
-  "vaccine policy in Europe",
-  "mpox cases in the United Kingdom",
-  "cancer screening in Japan",
-  "malaria in Southeast Asia",
-  "HIV treatment in Brazil",
-  "mental health services in Canada",
-  "cholera in Latin America",
-  "maternal health in Pakistan",
-  "polio vaccination in Afghanistan",
-  "diabetes care in the Middle East",
-  "HIV treatment and prevention in Kenya",
-  "malaria outbreaks across East Africa",
-  "vaccine programmes in Nigeria",
-  "maternal health services in Uganda",
+  { text: "measles cases in the USA", region: "americas" },
+  { text: "flu season in the United States", region: "americas" },
+  { text: "HIV treatment in Brazil", region: "americas" },
+  { text: "cholera in Latin America", region: "americas" },
+  { text: "mental health services in Canada", region: "americas" },
+  { text: "dengue outbreaks in Asia", region: "asia" },
+  { text: "air pollution and health in India", region: "asia" },
+  { text: "cancer screening in Japan", region: "asia" },
+  { text: "malaria in Southeast Asia", region: "asia" },
+  { text: "maternal health in Pakistan", region: "asia" },
+  { text: "polio vaccination in Afghanistan", region: "asia" },
+  { text: "vaccine policy in Europe", region: "europe" },
+  { text: "mpox cases in the United Kingdom", region: "europe" },
+  { text: "diabetes care in the Middle East", region: "middle-east" },
+  { text: "HIV treatment and prevention in Kenya", region: "africa" },
+  { text: "malaria outbreaks across East Africa", region: "africa" },
+  { text: "vaccine programmes in Nigeria", region: "africa" },
+  { text: "maternal health services in Uganda", region: "africa" },
 ];
+
+function nextHintIndex(current: number) {
+  const currentRegion = PLACEHOLDER_HINTS[current]?.region;
+  const pool = PLACEHOLDER_HINTS.map((_, index) => index).filter(
+    (index) => index !== current && PLACEHOLDER_HINTS[index].region !== currentRegion
+  );
+  const choices = pool.length ? pool : PLACEHOLDER_HINTS.map((_, index) => index).filter((index) => index !== current);
+  return choices[Math.floor(Math.random() * choices.length)] ?? 0;
+}
 
 const TOPIC_NAMES = primaryTopics.map((t) => t.name);
 
@@ -133,12 +142,13 @@ export function SearchBox({
 
   useEffect(() => {
     setHistory(loadHistory());
+    setHintIndex(Math.floor(Math.random() * PLACEHOLDER_HINTS.length));
   }, []);
 
   useEffect(() => {
     if (value.trim()) return;
     const id = window.setInterval(() => {
-      setHintIndex((i) => (i + 1) % PLACEHOLDER_HINTS.length);
+      setHintIndex((current) => nextHintIndex(current));
     }, 5500);
     return () => window.clearInterval(id);
   }, [value]);
@@ -228,7 +238,7 @@ export function SearchBox({
     }
   }
 
-  const placeholder = value.trim() ? "" : `Try ${PLACEHOLDER_HINTS[hintIndex]}`;
+  const placeholder = value.trim() ? "" : `Try ${PLACEHOLDER_HINTS[hintIndex]?.text ?? PLACEHOLDER_HINTS[0].text}`;
 
   return (
     <div ref={boxRef} className="relative w-full">
