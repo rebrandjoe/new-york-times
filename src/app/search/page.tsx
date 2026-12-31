@@ -26,13 +26,8 @@ export default async function SearchPage({
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">The Mmwa Health Network</p>
       <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">Search</h1>
-      {!query && (
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-secondary-light">
-          Enter a search term to find articles, topics, and authors. Suggestions and your recent searches appear as you type.
-        </p>
-      )}
 
-      <div className="mt-6">
+      <div className="mt-8">
         <SearchBox initialQuery={query} />
       </div>
 
