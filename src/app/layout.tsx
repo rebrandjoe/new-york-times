@@ -6,7 +6,6 @@ import Script from "next/script";
 import "./globals.css";
 import { SiteChrome } from "@/components/SiteChrome";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
-import { InstallReset } from "@/components/pwa/InstallReset";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { getActiveTicker } from "@/lib/cms/ticker";
 import { buildSiteGraph, serializeJsonLd } from "@/lib/seo/schema";
@@ -82,7 +81,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-full flex flex-col bg-black text-offwhite">
         <SerwistProvider swUrl="/sw.js" disable={process.env.NODE_ENV !== "production"} reloadOnOnline={false}>
-          <InstallReset />
           <NotificationPrompt vapidPublicKey={vapidPublicKey} />
           <SiteChrome ticker={ticker}>{children}</SiteChrome>
           <InstallPrompt />
