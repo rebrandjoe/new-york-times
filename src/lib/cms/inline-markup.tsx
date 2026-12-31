@@ -116,36 +116,10 @@ function wordsBefore(
   return { start: located.index, label };
 }
 
-function buildSourceMatchers(
-  sources: ArticleSource[] | undefined
-): { pattern: RegExp; url: string; label: string }[] {
-  if (!sources?.length) return [];
-
-  const seen = new Set<string>();
-  const entries: { label: string; url: string }[] = [];
-
-  for (const source of sources) {
-    const url = source.url?.trim();
-    if (!url || (!looksLikeHttpUrl(url) && !url.startsWith("/"))) continue;
-
-    for (const raw of [source.publication, source.author]) {
-      const label = raw?.trim();
-      if (!label || label.length < 3) continue;
-      const key = label.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      entries.push({ label, url });
-    }
-  }
-
-  entries.sort((a, b) => b.label.length - a.label.length);
-
-  return entries.map(({ label, url }) => ({
-    label,
-    url,
-    pattern: new RegExp(`\\b${escapeRegExp(label)}\\b`, "gi"),
-  }));
-}
+// Source-name auto-linking has been removed. Previously, any occurrence of a
+// source publication or author name (e.g. "United Nations") was turned into a
+// link. That produced unwanted links on ordinary mentions. Explicit Markdown
+// links and bare URLs are still handled below.
 
 function buildUrlLabelMap(sources: ArticleSource[] | undefined): Map<string, string> {
   const map = new Map<string, string>();
@@ -233,11 +207,11 @@ function renderEmphasis(text: string, keyStart: number): { nodes: ReactNode[]; n
 
 /**
  * Plain segment after Markdown links have been removed:
- * source-name matches, bare URLs (last 3 words → gold link), emphasis.
+ * bare URLs (last 3 words → gold link), emphasis.
+ * Source-name auto-matching is intentionally disabled.
  */
 function linkPlainText(
   text: string,
-  matchers: { pattern: RegExp; url: string; label: string }[],
   urlLabels: Map<string, string>,
   keyStart: number
 ): { nodes: ReactNode[]; nextKey: number } {
@@ -251,23 +225,6 @@ function linkPlainText(
     className: string;
   };
   const hits: Hit[] = [];
-
-  for (const { pattern, url } of matchers) {
-    pattern.lastIndex = 0;
-    let m: RegExpExecArray | null;
-    while ((m = pattern.exec(text)) !== null) {
-      const start = m.index;
-      const end = start + m[0].length;
-      if (hits.some((h) => start < h.end && end > h.start)) continue;
-      hits.push({
-        start,
-        end,
-        url,
-        display: m[0],
-        className: SOURCE_LINK_CLASS,
-      });
-    }
-  }
 
   BARE_URL_PATTERN.lastIndex = 0;
   let urlMatch: RegExpExecArray | null;
@@ -341,7 +298,10 @@ function linkPlainText(
  * 1. Explicit [label](href) Markdown → inline gold link with that label.
  * 2. Bare URLs → last 3 words before the URL become the gold clickable text;
  *    the raw URL is not shown.
- * 3. Source names, bold, italic on remaining text.
+ * 3. Bold and italic on remaining text.
+ *
+ * Automatic linking of source publication/author names is disabled so that
+ * ordinary mentions (e.g. "United Nations") are not turned into links.
  */
 export function renderInlineMarkup(
   text: string,
@@ -349,7 +309,6 @@ export function renderInlineMarkup(
 ): ReactNode[] {
   if (!text) return [];
 
-  const matchers = buildSourceMatchers(sources);
   const urlLabels = buildUrlLabelMap(sources);
   const mdLinks = findMarkdownLinks(text);
   const nodes: ReactNode[] = [];
@@ -358,7 +317,7 @@ export function renderInlineMarkup(
 
   const pushPlain = (slice: string) => {
     if (!slice) return;
-    const linked = linkPlainText(slice, matchers, urlLabels, key);
+    const linked = linkPlainText(slice, urlLabels, key);
     nodes.push(...linked.nodes);
     key = linked.nextKey;
   };
