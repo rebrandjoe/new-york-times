@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ListItemCard } from "@/components/ArticleCard";
+import { SearchBox } from "@/components/search/SearchBox";
 import { searchPublishedArticles } from "@/lib/cms/queries";
 import { toHomepageArticle } from "@/lib/cms/mappers";
 
@@ -26,31 +27,14 @@ export default async function SearchPage({
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">The Mmwa Health Network</p>
       <h1 className="mt-3 font-serif text-4xl font-extrabold text-white sm:text-5xl">Search</h1>
 
-      <form method="get" className="mt-8 flex gap-3">
-        <label htmlFor="search-q" className="sr-only">
-          Search articles
-        </label>
-        <input
-          id="search-q"
-          type="search"
-          name="q"
-          defaultValue={query}
-          minLength={MIN_QUERY_LENGTH}
-          placeholder="Search health news, topics, authors…"
-          className="focus-ring w-full border border-white/10 bg-charcoal-deep px-4 py-3 text-sm text-offwhite placeholder:text-gray-muted focus:border-accent"
-        />
-        <button
-          type="submit"
-          className="focus-ring shrink-0 bg-accent px-6 py-3 text-sm font-bold text-black transition-opacity hover:opacity-90"
-        >
-          Search
-        </button>
-      </form>
+      <div className="mt-8">
+        <SearchBox initialQuery={query} />
+      </div>
 
       <div className="mt-10">
         {!query ? (
           <p className="text-base text-gray-secondary-light">
-            Enter a search term to find articles, topics, and authors.
+            Enter a search term to find articles, topics, and authors. Suggestions and your recent searches appear as you type.
           </p>
         ) : !canSearch ? (
           <p className="text-base text-gray-secondary-light">
