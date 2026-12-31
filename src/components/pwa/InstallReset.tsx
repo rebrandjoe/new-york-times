@@ -2,23 +2,23 @@
 
 import { useEffect } from "react";
 
-const RESET_KEY = "pwa-sw-reset-v5";
+const RESET_KEY = "pwa-sw-reset-v6";
 
-/** Drop a stuck mobile install so Chrome can start a clean one. */
+/** One-time clear of the old worker that left Android on Installing. */
 export function InstallReset() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    if (window.sessionStorage.getItem(RESET_KEY) === "1") return;
+    if (window.localStorage.getItem(RESET_KEY) === "1") return;
 
     void (async () => {
       const registrations = await navigator.serviceWorker.getRegistrations();
-      for (const registration of registrations) {
-        registration.waiting?.postMessage("SKIP_WAITING");
-        if (registration.installing && !registration.active) {
-          await registration.unregister();
-        }
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
       }
-      window.sessionStorage.setItem(RESET_KEY, "1");
+      window.localStorage.setItem(RESET_KEY, "1");
+      if (registrations.length > 0) window.location.reload();
     })();
   }, []);
 
