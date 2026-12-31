@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 
-const DISMISS_KEY = "pwa-install-dismissed";
 const SESSION_DISMISS_KEY = "pwa-install-dismissed-session";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -16,21 +15,11 @@ function isInstalled(): boolean {
   return window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
 }
 
-async function activateWaitingWorker() {
-  if (!("serviceWorker" in navigator)) return;
-  const registration = await navigator.serviceWorker.getRegistration();
-  registration?.waiting?.postMessage("SKIP_WAITING");
-  void registration?.update();
-}
-
-/**
- * Bottom install bar. Install opens the browser prompt immediately.
- */
+/** Bottom install bar. Install opens the browser prompt immediately. */
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (isInstalled()) {
@@ -39,10 +28,8 @@ export function InstallPrompt() {
       return;
     }
 
-    window.localStorage.removeItem(DISMISS_KEY);
     setDismissed(window.sessionStorage.getItem(SESSION_DISMISS_KEY) === "1");
     setHydrated(true);
-    void activateWaitingWorker();
 
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
@@ -57,13 +44,9 @@ export function InstallPrompt() {
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
-
-    const readyTimer = window.setTimeout(() => setReady(true), 200);
-
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("appinstalled", handleAppInstalled);
-      window.clearTimeout(readyTimer);
     };
   }, []);
 
@@ -77,19 +60,18 @@ export function InstallPrompt() {
     const event = deferredPrompt;
     setDeferredPrompt(null);
     setDismissed(true);
-    void activateWaitingWorker();
+    // Do not update the service worker here. Android hangs if an update starts
+    // at the same moment as the install.
     void event.prompt();
   }
 
-  if (!hydrated || dismissed || !ready || !deferredPrompt) return null;
+  if (!hydrated || dismissed || !deferredPrompt) return null;
 
   return (
     <div
       role="status"
       className="pointer-events-auto fixed inset-x-0 bottom-0 z-[45] border-t border-accent/25 bg-charcoal-deep/95 shadow-[0_-4px_24px_rgba(0,0,0,0.45)] backdrop-blur-md"
-      style={{
-        paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
-      }}
+      style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
         <p className="min-w-0 flex-1 text-[12px] leading-snug text-offwhite sm:text-sm">
