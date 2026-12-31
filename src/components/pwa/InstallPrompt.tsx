@@ -16,10 +16,15 @@ function isInstalled(): boolean {
   return window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
 }
 
+async function activateWaitingWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  registration?.waiting?.postMessage("SKIP_WAITING");
+  void registration?.update();
+}
+
 /**
- * Bottom install bar: copy + Install (native browser prompt) + dismiss.
- * Shown when the browser offers beforeinstallprompt and the app is not installed.
- * After uninstall, the permanent dismiss flag is cleared so the bar returns automatically.
+ * Bottom install bar. Install opens the browser prompt immediately.
  */
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -37,6 +42,7 @@ export function InstallPrompt() {
     window.localStorage.removeItem(DISMISS_KEY);
     setDismissed(window.sessionStorage.getItem(SESSION_DISMISS_KEY) === "1");
     setHydrated(true);
+    void activateWaitingWorker();
 
     function handleBeforeInstallPrompt(event: Event) {
       event.preventDefault();
@@ -52,7 +58,7 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
 
-    const readyTimer = window.setTimeout(() => setReady(true), 400);
+    const readyTimer = window.setTimeout(() => setReady(true), 200);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -71,6 +77,7 @@ export function InstallPrompt() {
     const event = deferredPrompt;
     setDeferredPrompt(null);
     setDismissed(true);
+    void activateWaitingWorker();
     void event.prompt();
   }
 
