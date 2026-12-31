@@ -17,7 +17,7 @@ function truncateBody(text: string, maxLen = 140): string {
   const slice = cleaned.slice(0, maxLen);
   const lastSpace = slice.lastIndexOf(" ");
   const base = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
-  return `${base.replace(/[.,;:]+$/, "")}…`;
+  return `${base.replace(/[.,;:]+$/, "")}\u2026`;
 }
 
 export type NewArticlePushInput = {
@@ -28,13 +28,24 @@ export type NewArticlePushInput = {
   imageUrl?: string | null;
 };
 
+function absoluteImage(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const normalized = normalizeMediaUrl(url);
+    const resolved = new URL(normalized, process.env.NEXT_PUBLIC_SITE_URL);
+    return resolved.protocol === "https:" ? resolved.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Pushes a new-article notification to every stored subscriber.
- * Title = publication name; body = headline + short excerpt when available.
+ * Title = article headline. Body = excerpt snippet. Image = featured image.
  */
 export async function sendNewArticlePush(article: NewArticlePushInput) {
   if (!isConfigured()) {
-    console.warn("[push] VAPID keys not configured — skipping push send.");
+    console.warn("[push] VAPID keys not configured \u2014 skipping push send.");
     return;
   }
 
@@ -53,26 +64,16 @@ export async function sendNewArticlePush(article: NewArticlePushInput) {
   const url = `${siteUrl}${articlePath}`;
 
   const headline = article.title.trim();
-  const excerpt = article.excerpt?.trim() || "";
-  const body = excerpt
-    ? truncateBody(`${headline} — ${excerpt}`, 160)
-    : truncateBody(headline, 160);
-
-  let image: string | undefined;
-  if (article.imageUrl) {
-    try {
-      image = normalizeMediaUrl(article.imageUrl);
-    } catch {
-      image = undefined;
-    }
-  }
+  const excerpt = truncateBody(article.excerpt?.trim() || "New story on The Mmwa Health Network.", 140);
+  const image = absoluteImage(article.imageUrl);
 
   const payload = JSON.stringify({
-    title: "The Mmwa Health Network",
-    body,
+    title: headline,
+    body: excerpt,
     url,
     path: articlePath,
-    image: image || null,
+    image,
+    icon: image,
     tag: `article-${article.slug}`,
   });
 
