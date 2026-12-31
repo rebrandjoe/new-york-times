@@ -1,27 +1,30 @@
 /// <reference lib="webworker" />
+import { defaultCache } from "@serwist/next/worker";
+import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
+import { Serwist } from "serwist";
 
-declare const self: ServiceWorkerGlobalScope;
+declare const self: ServiceWorkerGlobalScope &
+  SerwistGlobalConfig & {
+    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
+  };
 
-// Minimal worker. No precache, so Android can finish install immediately.
-self.addEventListener("install", (event) => {
-  event.waitUntil(self.skipWaiting());
+const serwist = new Serwist({
+  precacheEntries: self.__SW_MANIFEST,
+  skipWaiting: true,
+  clientsClaim: true,
+  navigationPreload: true,
+  runtimeCaching: defaultCache,
+  fallbacks: {
+    entries: [
+      {
+        url: "/offline",
+        matcher: ({ request }) => request.destination === "document",
+      },
+    ],
+  },
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((key) => caches.delete(key)));
-      await self.clients.claim();
-    })()
-  );
-});
-
-self.addEventListener("message", (event) => {
-  if (event.data === "SKIP_WAITING") {
-    void self.skipWaiting();
-  }
-});
+serwist.addEventListeners();
 
 type PushPayload = {
   title?: string;
@@ -33,6 +36,7 @@ type PushPayload = {
   tag?: string;
 };
 
+/** Only allow same-origin paths so notification payloads cannot open arbitrary sites. */
 function safeSameOriginPath(raw: string | undefined, fallback = "/"): string {
   if (!raw) return fallback;
   try {
@@ -55,6 +59,10 @@ function safeHttpsImage(raw: string | null | undefined): string | undefined {
   }
 }
 
+// Push notifications: shows a system notification when this app's server
+// sends one (a new article being published). Kept separate from Serwist's
+// own event listeners above — Serwist doesn't handle push/notificationclick
+// itself, so these are added directly on the service worker.
 self.addEventListener("push", (event: PushEvent) => {
   if (!event.data) return;
 
@@ -82,12 +90,16 @@ self.addEventListener("push", (event: PushEvent) => {
     actions: [{ action: "open", title: "Read more" }],
   };
 
-  if (preview) options.image = preview;
+  if (preview) {
+    options.image = preview;
+  }
+
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", (event: NotificationEvent) => {
   event.notification.close();
+
   const data = (event.notification.data || {}) as { path?: string; url?: string };
   const path = safeSameOriginPath(data.path || data.url, "/");
 
