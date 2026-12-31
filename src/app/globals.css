@@ -84,14 +84,14 @@ article h3,
   letter-spacing: -0.02em;
 }
 
-/* Article body uses clean modern serif for comfortable long reading */
+/* Article body: medium weight for sharper clarity without becoming heavy */
 .article-body,
 .article-body p,
 .article-body li,
 .article-body blockquote,
 .article-body figcaption {
   font-family: var(--brand-font-article);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.7;
 }
 
@@ -156,7 +156,7 @@ summary {
   margin: 0 0 1.5rem;
   font-size: 1.125rem;
   line-height: 1.7;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--brand-offwhite);
 }
 
@@ -209,6 +209,7 @@ summary {
   line-height: 1.7;
   color: var(--brand-gray-secondary-light);
   font-family: var(--brand-font-article);
+  font-weight: 500;
 }
 
 .tiptap-editor .ProseMirror hr {
