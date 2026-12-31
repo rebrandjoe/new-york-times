@@ -32,6 +32,7 @@ type PushPayload = {
   url?: string;
   path?: string;
   image?: string | null;
+  icon?: string | null;
   tag?: string;
 };
 
@@ -45,6 +46,16 @@ function safeSameOriginPath(raw: string | undefined, fallback = "/"): string {
     return `${resolved.pathname}${resolved.search}${resolved.hash}` || fallback;
   } catch {
     return fallback;
+  }
+}
+
+function safeHttpsImage(raw: string | null | undefined): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const img = new URL(raw, self.location.origin);
+    return img.protocol === "https:" ? img.href : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -66,28 +77,21 @@ self.addEventListener("push", (event: PushEvent) => {
   const body = (payload.body || "New story published.").trim();
   const path = safeSameOriginPath(payload.path || payload.url, "/");
   const tag = payload.tag || "mmwa-news";
+  const preview = safeHttpsImage(payload.image);
+  const icon = safeHttpsImage(payload.icon) || preview || "/android-chrome-192x192.png";
 
-  const options: NotificationOptions = {
+  const options: NotificationOptions & { image?: string } = {
     body,
-    icon: "/android-chrome-192x192.png",
+    icon,
     badge: "/favicon-32x32.png",
     tag,
     renotify: true,
     data: { path },
-    // Action buttons are ignored on some platforms (notably many iOS versions).
     actions: [{ action: "open", title: "Read more" }],
   };
 
-  // Rich image is best-effort; Android Chrome supports it, many desktop/iOS builds do not.
-  if (payload.image && typeof payload.image === "string") {
-    try {
-      const img = new URL(payload.image, self.location.origin);
-      if (img.protocol === "https:") {
-        (options as NotificationOptions & { image?: string }).image = img.href;
-      }
-    } catch {
-      /* skip invalid image */
-    }
+  if (preview) {
+    options.image = preview;
   }
 
   event.waitUntil(self.registration.showNotification(title, options));
