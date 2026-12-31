@@ -4,15 +4,22 @@ import { useEffect, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 
 const DISMISS_KEY = "pwa-install-dismissed";
+const SESSION_DISMISS_KEY = "pwa-install-dismissed-session";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+function isInstalled(): boolean {
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+}
+
 /**
  * Bottom install bar: copy + Install (native browser prompt) + dismiss.
- * Only shown when the browser exposes beforeinstallprompt so Install works in one click.
+ * Shown when the browser offers beforeinstallprompt and the app is not installed.
+ * After uninstall, the permanent dismiss flag is cleared so the bar returns automatically.
  */
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -22,17 +29,16 @@ export function InstallPrompt() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const nav = window.navigator as Navigator & { standalone?: boolean };
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
-
-    if (isStandalone) {
+    if (isInstalled()) {
       setHydrated(true);
       setDismissed(true);
       return;
     }
 
-    setDismissed(window.localStorage.getItem(DISMISS_KEY) === "1");
+    // App is not installed. Clear any permanent flag left by a previous install
+    // so the prompt can appear again after uninstall.
+    window.localStorage.removeItem(DISMISS_KEY);
+    setDismissed(window.sessionStorage.getItem(SESSION_DISMISS_KEY) === "1");
     setHydrated(true);
 
     function handleBeforeInstallPrompt(event: Event) {
@@ -43,13 +49,12 @@ export function InstallPrompt() {
     function handleAppInstalled() {
       setDeferredPrompt(null);
       setDismissed(true);
-      window.localStorage.setItem(DISMISS_KEY, "1");
+      window.sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
     }
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
 
-    // Short delay only to avoid flashing over first paint.
     const readyTimer = window.setTimeout(() => setReady(true), 400);
 
     return () => {
@@ -61,18 +66,17 @@ export function InstallPrompt() {
 
   function dismiss() {
     setDismissed(true);
-    window.localStorage.setItem(DISMISS_KEY, "1");
+    // Session only — next visit after uninstall will offer install again.
+    window.sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
   }
 
   async function install() {
     if (!deferredPrompt || busy) return;
     setBusy(true);
     const event = deferredPrompt;
-    // Clear immediately so we do not wait on the slow userChoice promise for UI.
     setDeferredPrompt(null);
     try {
       await event.prompt();
-      // Hide bar as soon as the native dialog is shown; finish in the background.
       dismiss();
       void event.userChoice.catch(() => {});
     } catch {
