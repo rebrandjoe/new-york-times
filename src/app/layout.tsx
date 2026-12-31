@@ -31,19 +31,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: SITE_NAME + " — If it's health, it's here",
+    default: SITE_NAME + " \u2014 If it's health, it's here",
     template: "%s | " + SITE_NAME,
   },
   description: SITE_DESCRIPTION,
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: SITE_NAME + " — If it's health, it's here",
+    title: SITE_NAME + " \u2014 If it's health, it's here",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_NAME + " — If it's health, it's here",
+    title: SITE_NAME + " \u2014 If it's health, it's here",
     description: SITE_DESCRIPTION,
   },
   icons: {
@@ -76,11 +76,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         }} />
         <link rel="icon" href={LOGO} type="image/jpeg" />
         <link rel="apple-touch-icon" href={LOGO} />
-        <link rel="manifest" href="/site.webmanifest" />
+        <link rel="manifest" href="/site.webmanifest?v=3" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }} />
       </head>
       <body className="min-h-full flex flex-col bg-black text-offwhite">
-        <SerwistProvider swUrl="/sw.js" disable={process.env.NODE_ENV !== "production"} reloadOnOnline={false}>
+        <SerwistProvider swUrl="/sw.js?v=3" disable={process.env.NODE_ENV !== "production"} reloadOnOnline={false}>
           <NotificationPrompt vapidPublicKey={vapidPublicKey} />
           <SiteChrome ticker={ticker}>{children}</SiteChrome>
           <InstallPrompt />
