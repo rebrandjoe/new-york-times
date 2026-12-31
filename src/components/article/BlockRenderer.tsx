@@ -80,8 +80,10 @@ function Block({ block, sources }: { block: ContentBlock; sources?: ArticleSourc
     }
 
     case "blockquote":
+      // Quoted speech: left vertical rule + italics, matching the treatment
+      // seen in professional health reporting (e.g. healthtimes.co.zw).
       return (
-        <blockquote className="mb-6 border-l-2 border-accent pl-5 text-lg italic leading-relaxed text-gray-secondary-light">
+        <blockquote className="mb-6 border-l-4 border-gray-400 pl-5 text-lg italic leading-relaxed text-gray-secondary-light">
           {renderInlineMarkup(block.text, sources)}
         </blockquote>
       );
