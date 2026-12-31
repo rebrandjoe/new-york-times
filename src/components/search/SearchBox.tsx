@@ -152,20 +152,22 @@ export function SearchBox({
       label,
       kind: "recent" as const,
     }));
-    const countries = COUNTRIES.filter((name) => matches(name, q))
-      .slice(0, 6)
-      .map((label) => ({ label, kind: "country" as const }));
     const topics = [...SUGGESTIONS, ...TOPIC_NAMES]
       .filter((item) => matches(item, q))
       .filter((item, i, arr) => arr.findIndex((x) => x.toLowerCase() === item.toLowerCase()) === i)
-      .filter((item) => !countries.some((c) => c.label.toLowerCase() === item.toLowerCase()))
       .slice(0, 6)
       .map((label) => ({ label, kind: "topic" as const }));
     const titles = articles
-      .filter((title) => ![...countries, ...topics].some((t) => t.label.toLowerCase() === title.toLowerCase()))
+      .filter((title) => !topics.some((t) => t.label.toLowerCase() === title.toLowerCase()))
       .slice(0, 4)
       .map((label) => ({ label, kind: "article" as const }));
-    return [...recent, ...countries, ...topics, ...titles].slice(0, 10);
+    const preferred = [...recent, ...topics, ...titles];
+    const used = new Set(preferred.map((item) => item.label.toLowerCase()));
+    const room = Math.max(0, 10 - preferred.length);
+    const countries = COUNTRIES.filter((name) => matches(name, q) && !used.has(name.toLowerCase()))
+      .slice(0, Math.min(2, room))
+      .map((label) => ({ label, kind: "country" as const }));
+    return [...preferred, ...countries].slice(0, 10);
   }, [value, history, articles]);
 
   useEffect(() => {
