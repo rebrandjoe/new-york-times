@@ -26,7 +26,6 @@ export function InstallPrompt() {
   const [dismissed, setDismissed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (isInstalled()) {
@@ -35,8 +34,6 @@ export function InstallPrompt() {
       return;
     }
 
-    // App is not installed. Clear any permanent flag left by a previous install
-    // so the prompt can appear again after uninstall.
     window.localStorage.removeItem(DISMISS_KEY);
     setDismissed(window.sessionStorage.getItem(SESSION_DISMISS_KEY) === "1");
     setHydrated(true);
@@ -66,22 +63,15 @@ export function InstallPrompt() {
 
   function dismiss() {
     setDismissed(true);
-    // Session only — next visit after uninstall will offer install again.
     window.sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
   }
 
-  async function install() {
-    if (!deferredPrompt || busy) return;
-    setBusy(true);
+  function install() {
+    if (!deferredPrompt) return;
     const event = deferredPrompt;
     setDeferredPrompt(null);
-    try {
-      await event.prompt();
-      dismiss();
-      void event.userChoice.catch(() => {});
-    } catch {
-      setBusy(false);
-    }
+    setDismissed(true);
+    void event.prompt();
   }
 
   if (!hydrated || dismissed || !ready || !deferredPrompt) return null;
@@ -102,8 +92,7 @@ export function InstallPrompt() {
           <button
             type="button"
             onClick={install}
-            disabled={busy}
-            className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-60 sm:px-4 sm:py-2 sm:text-sm"
+            className="focus-ring bg-accent px-3 py-1.5 text-xs font-bold text-black transition-opacity hover:opacity-90 sm:px-4 sm:py-2 sm:text-sm"
           >
             Install
           </button>
