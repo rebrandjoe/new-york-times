@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { LogoMark, Tagline, WordmarkLink } from "@/components/Wordmark";
+import { SearchBox } from "@/components/search/SearchBox";
 import { signOutAction } from "@/lib/actions/auth";
 import { ADMIN_EMAIL } from "@/lib/constants";
 import { useAuthUser } from "@/lib/hooks/useAuthUser";
@@ -17,6 +18,7 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
   const isAboutPage = pathname === "/about";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [topicsExpanded, setTopicsExpanded] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const user = useAuthUser();
   const isAdmin = user?.email === ADMIN_EMAIL;
 
@@ -26,6 +28,10 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
       document.body.style.overflow = "";
     };
   }, [drawerOpen]);
+
+  useEffect(() => {
+    setSearchOpen(false);
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-50 bg-black">
@@ -68,9 +74,15 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <Link href="/search" className="focus-ring p-1 text-white hover:text-accent" aria-label="Search">
+          <button
+            type="button"
+            className="focus-ring p-1 text-white hover:text-accent"
+            aria-label="Search"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+          >
             <SearchIcon className="h-5 w-5" />
-          </Link>
+          </button>
           {user === undefined ? (
             <span className="hidden h-8 w-20 lg:inline-block" aria-hidden="true" />
           ) : user ? (
@@ -111,6 +123,14 @@ export function Header({ ticker = null }: { ticker?: ActiveTicker | null }) {
           </button>
         </div>
       </div>
+
+      {searchOpen && (
+        <div className="border-t border-white/10 bg-black px-4 py-3 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl">
+            <SearchBox compact onSubmitted={() => setSearchOpen(false)} />
+          </div>
+        </div>
+      )}
 
       {/* Mobile drawer */}
       {drawerOpen && (
