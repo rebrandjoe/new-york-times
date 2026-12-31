@@ -16,6 +16,8 @@
   --brand-font-serif: var(--brand-font-serif-display, Georgia), "TeX Gyre Pagella",
     "Times New Roman", serif;
   --brand-font-sans: Arial, Poppins, Helvetica, sans-serif;
+  /* Editorial body face matching the classic serif used in the quoted-speech example */
+  --brand-font-article: Georgia, "Source Serif 4", "Libre Baskerville", "Times New Roman", serif;
 }
 
 @theme inline {
@@ -82,6 +84,15 @@ article h3,
   letter-spacing: -0.02em;
 }
 
+/* Article body uses the classic editorial serif shown in the quote example */
+.article-body,
+.article-body p,
+.article-body li,
+.article-body blockquote,
+.article-body figcaption {
+  font-family: var(--brand-font-article);
+}
+
 @layer base {
   * {
     border-color: var(--brand-charcoal);
@@ -135,7 +146,7 @@ summary {
   min-height: 50vh;
   outline: none;
   text-align: left;
-  font-family: var(--brand-font-sans);
+  font-family: var(--brand-font-article);
   color: var(--brand-offwhite);
 }
 
@@ -189,12 +200,13 @@ summary {
 
 .tiptap-editor .ProseMirror blockquote {
   margin: 0 0 1.5rem;
-  border-left: 2px solid var(--brand-accent);
+  border-left: 4px solid #9ca3af;
   padding-left: 1.25rem;
   font-size: 1.125rem;
   font-style: italic;
   line-height: 1.75;
   color: var(--brand-gray-secondary-light);
+  font-family: var(--brand-font-article);
 }
 
 .tiptap-editor .ProseMirror hr {
