@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "The Mmwa Health Network",
   "short_name": "Mmwa Health",
   "description": "Health news from Kenya, Africa and the world \u2014 clear, credible and accessible.",
@@ -19,12 +20,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/android-chrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
