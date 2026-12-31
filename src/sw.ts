@@ -8,8 +8,10 @@ declare const self: ServiceWorkerGlobalScope &
     __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
   };
 
+// Do not precache the full Next.js build. Precaching every asset keeps
+// Chrome on "Installing..." for minutes. Runtime cache covers offline use.
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: [],
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
@@ -25,6 +27,14 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+self.addEventListener("install", () => {
+  void self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
 
 type PushPayload = {
   title?: string;
@@ -59,10 +69,6 @@ function safeHttpsImage(raw: string | null | undefined): string | undefined {
   }
 }
 
-// Push notifications: shows a system notification when this app's server
-// sends one (a new article being published). Kept separate from Serwist's
-// own event listeners above — Serwist doesn't handle push/notificationclick
-// itself, so these are added directly on the service worker.
 self.addEventListener("push", (event: PushEvent) => {
   if (!event.data) return;
 
