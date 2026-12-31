@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display } from "next/font/google";
+import { Playfair_Display, Source_Serif_4 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SerwistProvider } from "@serwist/next/react";
 import Script from "next/script";
@@ -15,6 +15,13 @@ const displaySerif = Playfair_Display({
   variable: "--brand-font-serif-display",
   subsets: ["latin"],
   weight: ["700", "800", "900"],
+  display: "swap",
+});
+
+const articleSerif = Source_Serif_4({
+  variable: "--brand-font-article",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -59,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
   return (
-    <html lang="en" className={"h-full antialiased " + displaySerif.variable}>
+    <html lang="en" className={"h-full antialiased " + displaySerif.variable + " " + articleSerif.variable}>
       <head>
         <meta name="msvalidate.01" content="247FF23E5CD84F2D25422610639BE5BF" />
         <meta name="google-adsense-account" content="ca-pub-7003579645111885" />
