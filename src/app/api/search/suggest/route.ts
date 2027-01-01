@@ -8,9 +8,21 @@ function publicVisibilityFilter(): string {
   return `and(status.eq.published,publication_date.lte.${now}),and(status.eq.scheduled,scheduled_at.lte.${now})`;
 }
 
+function terms(query: string): string[] {
+  return [...new Set(
+    query
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .map((term) => term.trim())
+      .filter((term) => term.length >= 2)
+  )];
+}
+
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (q.length < 1 || q.length > 80) {
+  const words = terms(q);
+  if (q.length < 1 || q.length > 160 || words.length === 0) {
     return NextResponse.json({ titles: [] });
   }
 
@@ -19,14 +31,21 @@ export async function GET(request: NextRequest) {
     .from("articles")
     .select("title")
     .or(publicVisibilityFilter())
-    .ilike("title", `%${q}%`)
     .order("publication_date", { ascending: false })
-    .limit(6);
+    .limit(120);
 
   if (error || !data) {
     return NextResponse.json({ titles: [] });
   }
 
-  const titles = [...new Set(data.map((row) => String(row.title).trim()).filter(Boolean))];
-  return NextResponse.json({ titles });
+  const titles = data
+    .map((row) => String(row.title).trim())
+    .filter(Boolean)
+    .filter((title) => {
+      const haystack = title.toLowerCase();
+      return words.every((word) => haystack.includes(word));
+    })
+    .slice(0, 6);
+
+  return NextResponse.json({ titles: [...new Set(titles)] });
 }
