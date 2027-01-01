@@ -89,7 +89,7 @@ export function Footer() {
             isAboutPage ? "pt-2" : "mt-10 border-t border-charcoal pt-6"
           }`}
         >
-          <p className="text-xs text-gray-muted">© 2026 The Mmwa Health Network. All rights reserved</p>
+          <p className="text-xs text-gray-muted">© 2027 The Mmwa Health Network. All rights reserved</p>
         </div>
       </div>
     </footer>
