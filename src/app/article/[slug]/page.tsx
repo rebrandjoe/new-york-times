@@ -34,7 +34,8 @@ function toShareImageUrl(sourceUrl: string | undefined | null): string {
       const storageUrl = isSupabaseStorageUrl
         ? u
         : new URL(`${u.pathname}${u.search}`, SUPABASE_STORAGE_ORIGIN);
-      return `${SITE_URL}/share-image?u=${encodeURIComponent(storageUrl.toString())}`;
+      const publicPath = storageUrl.pathname.slice(PUBLIC_STORAGE_PATH.length);
+      return `${SITE_URL}/share-image/${publicPath}`;
     }
   } catch {
     // fall through
@@ -70,7 +71,7 @@ export async function generateMetadata({
       description,
       url: canonical,
       siteName: "The Mmwa Health Network",
-      images: [{ url: image, alt, width: 1200, height: 630 }],
+      images: [{ url: image, alt, width: 1200, height: 630, type: "image/jpeg" }],
       publishedTime: article.publicationDate,
       modifiedTime: article.updatedAt,
       authors: [article.author.name],
