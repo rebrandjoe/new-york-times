@@ -24,6 +24,14 @@ const RULES = [
   "Do not give personal medical advice. Direct individual medical decisions to a qualified clinician.",
 ];
 
+function publicMessage(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes("api") || lower.includes("key") || lower.includes("configured") || lower.includes("vercel")) {
+    return "Research Desk is not available for this search yet. No answer was generated.";
+  }
+  return message || "No verified sources were retrieved. No answer was generated.";
+}
+
 export async function searchBrief(query: string): Promise<SearchBrief> {
   const topic = query.replace(/\s+/g, " ").trim().slice(0, 180);
   const research = await liveResearch({
@@ -50,7 +58,7 @@ export async function searchBrief(query: string): Promise<SearchBrief> {
   return {
     ok: research.ok && Boolean(research.analysis.trim()),
     incomplete: research.incomplete || !research.analysis.trim(),
-    message: research.message,
+    message: publicMessage(research.message),
     answer: research.analysis.trim(),
     sources,
   };
