@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { subscribeToNewsletter } from "@/lib/actions/newsletter";
 import { initialNewsletterState } from "@/lib/actions/form-state";
 import { SuccessMessage } from "@/components/form/SuccessMessage";
@@ -8,10 +8,24 @@ import { SuccessMessage } from "@/components/form/SuccessMessage";
 export function Briefing() {
   const [state, formAction, isPending] = useActionState(subscribeToNewsletter, initialNewsletterState);
 
+  useEffect(() => {
+    const scrollToSignup = () => {
+      if (window.location.hash !== "#newsletter") return;
+      document.getElementById("newsletter")?.scrollIntoView({
+        behavior: "auto",
+        block: "start",
+      });
+    };
+    scrollToSignup();
+    window.addEventListener("hashchange", scrollToSignup);
+    return () => window.removeEventListener("hashchange", scrollToSignup);
+  }, []);
+
   return (
     <section
+      id="newsletter"
       aria-labelledby="briefing-heading"
-      className="border-t border-charcoal bg-charcoal-deep"
+      className="scroll-mt-20 border-t border-charcoal bg-charcoal-deep"
     >
       <div className="mx-auto max-w-[1440px] px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-20">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
