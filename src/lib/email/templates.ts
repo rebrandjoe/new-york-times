@@ -51,7 +51,7 @@ export function newsletterWelcomeEmail() {
 
 Thank you for subscribing! We're delighted to have you as part of our growing readership.
 
-Through The MMWA Briefing, you'll receive important health news, developments and insights shaping healthcare across Africa and around the world.
+Through The MMWA Briefing, you'll receive health news, the latest developments and in-depth insights shaping healthcare across Africa and around the world.
 
 We're glad you're here, and we look forward to keeping you informed.
 
@@ -61,7 +61,7 @@ The Mmwa Health Network`;
   const html = emailShell(
     `${hTitle("Welcome to The MMWA Briefing!", 22)}
      ${pBody("Thank you for subscribing! We're delighted to have you as part of our growing readership.")}
-     ${pBody("Through The MMWA Briefing, you'll receive important health news, developments and insights shaping healthcare across Africa and around the world.", { muted: true })}
+     ${pBody("Through The MMWA Briefing, you'll receive health news, the latest developments and in-depth insights shaping healthcare across Africa and around the world.", { muted: true })}
      ${pBody("We're glad you're here, and we look forward to keeping you informed.", { mb: 24 })}
      ${pBody("Warm regards,<br/>The Mmwa Health Network", { mb: 0 })}`
   );
