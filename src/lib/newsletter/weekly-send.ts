@@ -1,6 +1,7 @@
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { weeklyBriefingEmail } from "@/lib/email/templates";
+import { createBeehiivWeeklyPost } from "@/lib/email/beehiiv";
 import { ARTICLE_SELECT, mapRowToCmsArticle, type RawArticleRow } from "@/lib/cms/mappers";
 import type { CmsArticle } from "@/lib/cms/types";
 import { formatNairobiRange, weekWindowForSend, type WeekWindow } from "./week";
@@ -94,7 +95,6 @@ export async function getWeeklyPreview(ref = new Date()): Promise<WeeklyPreview>
 async function listConfirmedSubscribers(): Promise<{ email: string; token: string }[]> {
   const supabase = createServiceClient();
 
-  // Prefer unsubscribe_token; fall back to confirm_token for older rows.
   const primary = await supabase
     .from("newsletter_subscribers")
     .select("email, confirm_token, unsubscribe_token, confirmed_at, unsubscribed_at, status")
@@ -140,6 +140,7 @@ export type SendWeeklyResult = {
   recipientCount: number;
   successCount: number;
   failureCount: number;
+  beehiivPostId?: string;
   error?: string;
 };
 
@@ -167,6 +168,7 @@ export async function sendWeeklyBriefing(options: {
   const articles = articlesCms.map(toCard);
   const rangeLabel = formatNairobiRange(week.start, week.end);
   const subject = "The MMWA Briefing – Weekly Edition";
+  const intro = `Here is The MMWA Briefing for ${rangeLabel}, featuring the main stories that shaped health and healthcare in Kenya, across Africa and around the world this week.`;
 
   if (articles.length === 0 && options.triggeredBy !== "test") {
     await supabase.from("newsletter_editions").upsert(
@@ -194,7 +196,6 @@ export async function sendWeeklyBriefing(options: {
   }
 
   if (options.triggeredBy === "test" && options.testTo) {
-    // Use a real token for the admin's address when possible so the link can be tested.
     let testToken = "";
     const { data: self } = await supabase
       .from("newsletter_subscribers")
@@ -294,6 +295,17 @@ export async function sendWeeklyBriefing(options: {
   }
 
   const finalStatus = successCount > 0 ? "sent" : subscribers.length === 0 ? "skipped" : "failed";
+  let beehiivPostId: string | undefined;
+
+  if (finalStatus === "sent") {
+    const beehiiv = await createBeehiivWeeklyPost({
+      title: subject,
+      subtitle: rangeLabel,
+      intro,
+      articles,
+    });
+    if (beehiiv.ok) beehiivPostId = beehiiv.postId;
+  }
 
   await supabase
     .from("newsletter_editions")
@@ -308,7 +320,9 @@ export async function sendWeeklyBriefing(options: {
           ? "All sends failed"
           : finalStatus === "skipped"
             ? "No confirmed subscribers"
-            : null,
+            : beehiivPostId
+              ? `beehiiv:${beehiivPostId}`
+              : null,
     })
     .eq("week_key", week.weekKey);
 
@@ -320,6 +334,7 @@ export async function sendWeeklyBriefing(options: {
     recipientCount: subscribers.length,
     successCount,
     failureCount,
+    beehiivPostId,
   };
 }
 
