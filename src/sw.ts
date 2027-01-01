@@ -1,19 +1,46 @@
 /// <reference lib="webworker" />
 import { defaultCache } from "@serwist/next/worker";
-import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import type { PrecacheEntry, RuntimeCaching, SerwistGlobalConfig } from "serwist";
+import { Serwist, StaleWhileRevalidate } from "serwist";
 
 declare const self: ServiceWorkerGlobalScope &
   SerwistGlobalConfig & {
     __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
   };
 
+const PRIVATE_PREFIXES = [
+  "/admin",
+  "/account",
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+  "/api",
+  "/research",
+  "/preview",
+  "/auth",
+];
+
+/**
+ * Installed PWA opens must not wait for the network.
+ * Return the last cached page immediately, then refresh it in the background.
+ */
+const pages: RuntimeCaching = {
+  matcher: ({ request, url, sameOrigin }) =>
+    sameOrigin &&
+    request.mode === "navigate" &&
+    !PRIVATE_PREFIXES.some((prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)),
+  handler: new StaleWhileRevalidate({
+    cacheName: "pages",
+  }),
+};
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache,
+  runtimeCaching: [pages, ...defaultCache],
   fallbacks: {
     entries: [
       {
